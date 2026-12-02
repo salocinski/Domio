@@ -1,0 +1,33 @@
+# Domio
+
+Application mobile (iOS et Android) d'entretien résidentiel : elle indique au propriétaire quelles tâches d'entretien faire, quand et comment, selon sa propriété et ses composants (toiture, chauffage, plomberie, etc.).
+
+> **Statut : conception.** Aucun code applicatif pour l'instant. Les décisions de stack, d'authentification et de modèle de données sont en cours (voir `kanban.html`).
+
+## Fonctionnalités visées (MVP)
+
+- Gestion de plusieurs propriétés et de leurs composants.
+- Catalogue bilingue (FR/EN) de 65 tâches initiales réparties en 9 catégories, avec fiches complètes : fréquence, saison, matériel, sécurité, sources.
+- Moteur de règles : applicabilité par propriété et composants, échéances calculées, niveaux obligatoire, recommandée ou facultative.
+- Planificateur (calendrier mensuel, saisonnier, liste), rappels et historique des interventions (durée, coûts, photos).
+- Guides consultables hors connexion.
+- Abonnement in-app (iOS et Android).
+
+## Principes
+
+- **Mobile seul, données locales** : la base est chiffrée sur l'appareil et rien n'est envoyé à un serveur. Le serveur se limite au compte et à la vérification de l'abonnement.
+- **Sauvegarde par export** : archive `.domio` chiffrée, à la demande ou à cadence choisie, restaurable sur un autre appareil. Voir [ADR 0001](docs/adr/0001-sauvegarde-et-restauration.md).
+- **Conformité** : Loi 25 (Québec).
+- **Évolutions prévues** : assistant IA, météo dynamique, collaboration (V2) ; annuaire de professionnels, domotique (V3).
+
+## Organisation du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| `docs/adr/` | Décisions d'architecture |
+| `kanban.html` | Tableau de suivi (cartes `DOM-n`), géré par ATLAS |
+| `.atlas/` | Cache du tableau (généré, ne pas éditer) |
+
+## Contribuer
+
+Langue de travail : français (code, commentaires, commits, documentation). Tout travail part d'une carte du tableau, sur une branche `feat/DOM-n`, avec des commits courts `Type - DOM-nnn : …` et une PR relue avant fusion.
