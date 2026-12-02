@@ -5,3 +5,7 @@ CLAUDE.md
 
 # Sauvegarde locale du tableau
 kanban.html.bak
+
+# Tableau ATLAS : suivi par ATLAS, jamais par git (DOM-73)
+kanban.html
+.atlas/

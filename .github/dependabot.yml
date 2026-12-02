@@ -1,0 +1,7 @@
+# Mises à jour hebdomadaires des actions GitHub de la CI (épinglées par empreinte). Les dépendances applicatives viendront avec la stack (DOM-1).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

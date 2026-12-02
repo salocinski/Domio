@@ -1,0 +1,34 @@
+# Intégration continue de Domio (DOM-73) : à chaque pull request et push sur main, contrôles d'hygiène du dépôt.
+# shortcut: aucun code applicatif pour l'instant, donc pas de typecheck/tests ; à étendre quand la stack (DOM-1) sera décidée.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Lecture seule : aucune étape n'écrit dans le dépôt ni ne publie.
+permissions:
+  contents: read
+
+# Une exécution plus récente de la même PR annule la précédente ; sur main, chaque push va au bout.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  hygiene:
+    name: Hygiène du dépôt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Action épinglée par empreinte de commit (version en commentaire) ; Dependabot la met à jour.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Aucun secret ni fichier du tableau suivi
+        run: |
+          bad=$(git ls-files | grep -Ei '(^|/)(\.env($|\.)|[^/]*\.(pem|key|p12|keystore)$|kanban\.html|\.atlas/)' || true)
+          if [ -n "$bad" ]; then echo "Fichiers interdits suivis par git :"; echo "$bad"; exit 1; fi
+      - name: README présent
+        run: test -s README.md
