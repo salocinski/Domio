@@ -2,7 +2,7 @@
 
 Application mobile (iOS et Android) d'entretien résidentiel : elle indique au propriétaire quelles tâches d'entretien faire, quand et comment, selon sa propriété et ses composants (toiture, chauffage, plomberie, etc.).
 
-> **Statut : conception.** Aucun code applicatif pour l'instant. Les décisions de stack, d'authentification et de modèle de données sont en cours (voir `kanban.html`).
+> **Statut : conception.** Aucun code applicatif pour l'instant. La stack est décrite dans l'[ADR 0002](docs/adr/0002-stack-mobile-backend-infra.md) ; l'authentification et le modèle de données sont en cours (voir `kanban.html`).
 
 ## Fonctionnalités visées (MVP)
 
