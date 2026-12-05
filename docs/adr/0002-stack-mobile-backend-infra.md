@@ -32,9 +32,9 @@ Contraintes techniques imposées par l'ADR 0001 :
 | Cryptographie archive | **libsodium** (`react-native-libsodium`) : XChaCha20-Poly1305 et SHA-256 | primitives exactes de l'ADR 0001, pas de crypto maison |
 | Fichiers et sélecteur | `expo-document-picker`, `expo-file-system` (SAF), feuille de partage | aucun OAuth ni API de fournisseur cloud |
 | Notifications | **locales uniquement** (`expo-notifications`) | rappels planifiés sur l'appareil ; aucun serveur push, aucun jeton d'appareil collecté |
-| Abonnement in-app | achats natifs des stores, vérification côté serveur | choix du fournisseur laissé à **DOM-002** |
-| Backend | **fonctions serverless minimales** : compte, vérification d'abonnement, réception des webhooks des stores | aucune logique ni donnée métier côté serveur |
-| Hébergement | **Supabase (Auth + Postgres limité aux comptes et à l'état d'abonnement)**, région `ca-central-1` | hébergement managé, résidence canadienne pour la Loi 25 ; **conditionnel à DOM-002** (authentification) |
+| Compte et abonnement | **différés** : l'authentification sera une fonctionnalité d'entrée ajoutée plus tard | l'application fonctionne sans compte ; fournisseur et paiement laissés à **DOM-002** |
+| Backend | **aucun à ce stade** | aucune donnée ni logique côté serveur ; langage (Rust ou TypeScript) à trancher quand le compte sera implémenté |
+| Hébergement | **aucun à ce stade** ; à choisir avec le backend, en région canadienne (Loi 25) | rien à héberger tant qu'il n'y a ni compte ni abonnement |
 | Stockage de fichiers serveur | **aucun** | photos locales ; archives déposées par l'utilisateur via le sélecteur système |
 | Observabilité | rapports de plantage **Sentry** sans donnée personnelle (pas d'adresse, pas de photo, pas de contenu métier), consentement requis | détecter les plantages sans exfiltrer de données ; détail dans DOM-012 |
 | CI | GitHub Actions (déjà en place, DOM-073) | existant |
@@ -49,13 +49,14 @@ Contraintes techniques imposées par l'ADR 0001 :
 
 ## 4. Conséquences
 
-- Le périmètre de DOM-009 (« architecture API versionnée, PostgreSQL et stockage de fichiers ») doit être **réduit** à la lisière compte/abonnement ; DOM-003 et DOM-004 (modèle de données, offline-first) se réduisent au schéma local. À arbitrer par le propriétaire.
+- Aucun compte au lancement : l'accès n'est pas contrôlé côté serveur. À l'arrivée du compte, prévoir l'écran d'entrée, la vérification d'abonnement et le choix du backend (un service Rust minimal reste une option).
+- Le périmètre de DOM-009 (« architecture API versionnée, PostgreSQL et stockage de fichiers ») doit être **réduit** à zéro pour le moment, puis à la lisière compte/abonnement ; DOM-003 et DOM-004 (modèle de données, offline-first) se réduisent au schéma local. À arbitrer par le propriétaire.
 - Un **dev client Expo** est requis (SQLCipher et libsodium ne tournent pas dans Expo Go).
 - Les notifications locales iOS plafonnent à 64 planifiées : le moteur de rappels doit replanifier à l'ouverture.
 - Pas de sauvegarde automatique en arrière-plan : assumé (ADR 0001).
 
 ## 5. Questions ouvertes
 
-- **DOM-002** : fournisseur d'authentification et de paiement (confirme ou remplace Supabase).
+- **DOM-002** : fournisseur d'authentification et de paiement, à traiter quand le compte sera planifié ; il conditionne le choix du backend et de l'hébergement.
 - Versions exactes d'Expo SDK et de React Native à figer au scaffold, avec vérification que `op-sqlite` SQLCipher et `react-native-libsodium` supportent la version choisie.
 - Politique de consentement pour Sentry (Loi 25), à traiter dans DOM-011.
