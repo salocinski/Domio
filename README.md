@@ -20,6 +20,17 @@ Application mobile (iOS et Android) d'entretien résidentiel : elle indique au p
 - **Conformité** : Loi 25 (Québec).
 - **Évolutions prévues** : assistant IA, météo dynamique, collaboration (V2) ; annuaire de professionnels, domotique (V3).
 
+### Confidentialité de la sauvegarde
+
+Le chiffrement de l'archive `.domio` **protège d'une ouverture accidentelle, pas
+d'un attaquant déterminé** : la clé est embarquée dans l'application et peut être
+extraite du binaire. L'intégrité de l'archive est vérifiée avant toute
+restauration ; une archive corrompue est refusée. La protection du téléphone
+lui-même est assurée séparément par le chiffrement du système et SQLCipher. Le
+niveau de sensibilité retenu, les menaces couvertes et non couvertes, ainsi que
+l'estimation au titre de la Loi 25 sont consignés dans
+l'[ADR 0001](docs/adr/0001-sauvegarde-et-restauration.md).
+
 ## Organisation du dépôt
 
 | Chemin | Contenu |
