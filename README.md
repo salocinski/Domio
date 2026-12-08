@@ -16,7 +16,7 @@ Application mobile (iOS et Android) d'entretien résidentiel : elle indique au p
 ## Principes
 
 - **Mobile seul, données locales** : la base est chiffrée sur l'appareil et rien n'est envoyé à un serveur. Le serveur se limite au compte et à la vérification de l'abonnement.
-- **Sauvegarde par export** : archive `.domio` chiffrée, à la demande ou à cadence choisie, restaurable sur un autre appareil. Voir [ADR 0001](docs/adr/0001-sauvegarde-et-restauration.md).
+- **Sauvegarde par export** : archive `.domio` chiffrée, à la demande ou à cadence choisie, restaurable sur un autre appareil. Voir [ADR 0001](docs/adr/0001-sauvegarde-et-restauration.md) et l'[amendement du PRD v0.2](docs/prd/amendement-v0.2.md).
 - **Notifications de développement** : les agents préviennent le propriétaire par un bot Telegram (outillage, hors produit). Voir [ADR 0003](docs/adr/0003-notifications-developpement-telegram.md).
 - **Conformité** : Loi 25 (Québec).
 - **Évolutions prévues** : assistant IA, météo dynamique, collaboration (V2) ; annuaire de professionnels, domotique (V3).
