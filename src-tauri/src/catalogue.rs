@@ -13,6 +13,9 @@ pub struct Traduction {
     pub instructions: String,
     pub materiel: Option<String>,
     pub securite: Option<String>,
+    /// Critères de recours à un professionnel (DOM-025) ; requis si `recours` n'est pas « aucun ».
+    #[serde(default)]
+    pub recours_criteres: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -43,6 +46,9 @@ pub struct Fiche {
     /// Difficulté.
     pub competence: String,
     pub recours_pro: bool,
+    /// Seuil de recours : aucun, recommande, obligatoire (« obligatoire » bloque le mode guidé).
+    #[serde(default = "recours_aucun")]
+    pub recours: String,
     pub duree_minutes: i64,
     /// Conditions d'applicabilité (objet JSON libre, évalué par DOM-026).
     pub applicabilite: Value,
@@ -51,6 +57,10 @@ pub struct Fiche {
     pub valide_le: String,
     pub version: i64,
     pub traductions: Traductions,
+}
+
+fn recours_aucun() -> String {
+    "aucun".into()
 }
 
 fn date_valide(d: &str) -> bool {
@@ -87,6 +97,28 @@ pub fn valider(f: &Fiche) -> Result<(), String> {
             f.code
         ));
     }
+    if !["aucun", "recommande", "obligatoire"].contains(&f.recours.as_str()) {
+        return Err(format!("Fiche {} refusée : recours inconnu.", f.code));
+    }
+    if f.recours_pro != (f.recours != "aucun") {
+        return Err(format!(
+            "Fiche {} refusée : recours_pro incohérent avec recours.",
+            f.code
+        ));
+    }
+    if f.recours != "aucun" {
+        let critere_ok = |t: &Option<Traduction>| {
+            t.as_ref()
+                .and_then(|t| t.recours_criteres.as_deref())
+                .is_some_and(|c| !c.trim().is_empty())
+        };
+        if !critere_ok(&f.traductions.fr) || !critere_ok(&f.traductions.en) {
+            return Err(format!(
+                "Fiche {} refusée : critères de recours absents (FR et EN).",
+                f.code
+            ));
+        }
+    }
     if f.version < 1 || f.duree_minutes < 1 || !f.applicabilite.is_object() {
         return Err(format!(
             "Fiche {} refusée : version, durée ou applicabilité invalide.",
@@ -117,24 +149,24 @@ pub fn publier(conn: &mut Connection, fiches: &[Fiche]) -> Result<(), String> {
             })?;
         tx.execute(
             "INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, saison, niveau,
-               competence, recours_pro, duree_minutes, applicabilite, responsabilite, valide_le, version, retiree)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,0)
+               competence, recours_pro, recours, duree_minutes, applicabilite, responsabilite, valide_le, version, retiree)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?15,?10,?11,?12,?13,?14,0)
              ON CONFLICT(id) DO UPDATE SET code=?2, categorie_id=?3, frequence_valeur=?4, frequence_unite=?5,
-               saison=?6, niveau=?7, competence=?8, recours_pro=?9, duree_minutes=?10, applicabilite=?11,
+               saison=?6, niveau=?7, competence=?8, recours_pro=?9, recours=?15, duree_minutes=?10, applicabilite=?11,
                responsabilite=?12, valide_le=?13, version=?14, retiree=0",
             params![
                 f.id, f.code, categorie, f.frequence_valeur, f.frequence_unite, f.saison, f.niveau,
                 f.competence, f.recours_pro, f.duree_minutes, f.applicabilite.to_string(),
-                f.responsabilite, f.valide_le, f.version
+                f.responsabilite, f.valide_le, f.version, f.recours
             ],
         )
         .map_err(|_| format!("Fiche {} refusée : valeur hors contrainte.", f.code))?;
         for (langue, t) in [("fr", &f.traductions.fr), ("en", &f.traductions.en)] {
             let t = t.as_ref().expect("validée");
             tx.execute(
-                "INSERT OR REPLACE INTO tache_traduction (tache_id, langue, titre, instructions, materiel, securite)
-                 VALUES (?1,?2,?3,?4,?5,?6)",
-                params![f.id, langue, t.titre, t.instructions, t.materiel, t.securite],
+                "INSERT OR REPLACE INTO tache_traduction (tache_id, langue, titre, instructions, materiel, securite, recours_criteres)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7)",
+                params![f.id, langue, t.titre, t.instructions, t.materiel, t.securite, t.recours_criteres],
             )
             .map_err(erreur)?;
         }
@@ -232,6 +264,39 @@ mod tests {
         let mut f = fiche();
         f.valide_le = "11/12/2026".into();
         assert!(publier(&mut c, &[f]).is_err());
+    }
+
+    #[test]
+    fn le_seuil_de_recours_exige_des_criteres_et_un_recours_pro_coherent() {
+        let (_d, mut c) = base();
+        let mut f = fiche();
+        f.recours = "obligatoire".into();
+        f.recours_pro = true;
+        assert!(publier(&mut c, &[f]).unwrap_err().contains("critères"));
+        let mut f = fiche();
+        f.recours = "recommande".into(); // recours_pro reste false
+        assert!(publier(&mut c, &[f]).unwrap_err().contains("incohérent"));
+        let mut f = fiche();
+        f.recours = "tres".into();
+        assert!(publier(&mut c, &[f]).unwrap_err().contains("inconnu"));
+        let mut f = fiche();
+        f.recours = "obligatoire".into();
+        f.recours_pro = true;
+        for t in [&mut f.traductions.fr, &mut f.traductions.en] {
+            t.as_mut().unwrap().recours_criteres = Some("Gaz : technicien certifié.".into());
+        }
+        publier(&mut c, &[f]).unwrap();
+        assert_eq!(
+            nombre(&c, "SELECT count(*) FROM tache WHERE recours='obligatoire'"),
+            1
+        );
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT count(*) FROM tache_traduction WHERE recours_criteres IS NOT NULL"
+            ),
+            2
+        );
     }
 
     #[test]
