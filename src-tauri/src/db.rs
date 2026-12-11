@@ -123,6 +123,43 @@ mod tests {
     }
 
     #[test]
+    fn les_donnees_sont_introuvables_en_clair_et_isolees_par_cle() {
+        // Deux profils Windows = deux dossiers de données et deux clés (DOM-011).
+        let (_da, pa) = base();
+        let (_db, pb) = base();
+        let cle_b = "ab".repeat(32);
+        let a = ouvrir(&pa, CLE).unwrap();
+        let b = ouvrir(&pb, &cle_b).unwrap();
+        a.execute_batch(
+            "INSERT INTO propriete VALUES ('pa','SecretA','maison',NULL,NULL,NULL,NULL,'t','t');",
+        )
+        .unwrap();
+        b.execute_batch(
+            "INSERT INTO propriete VALUES ('pb','SecretB','maison',NULL,NULL,NULL,NULL,'t','t');",
+        )
+        .unwrap();
+        // Chaque base ne voit que ses propres données.
+        assert_eq!(
+            nombre(&a, "SELECT count(*) FROM propriete WHERE nom='SecretB'"),
+            0
+        );
+        assert_eq!(
+            nombre(&b, "SELECT count(*) FROM propriete WHERE nom='SecretA'"),
+            0
+        );
+        // La clé d'un compte n'ouvre pas la base d'un autre.
+        assert!(ouvrir(&pb, CLE).is_err());
+        assert!(ouvrir(&pa, &cle_b).is_err());
+        // Rien de lisible sur disque, journal WAL compris.
+        drop((a, b));
+        for p in [&pa, &pa.with_extension("db-wal")] {
+            if let Ok(brut) = std::fs::read(p) {
+                assert!(!brut.windows(7).any(|w| w == b"SecretA"));
+            }
+        }
+    }
+
+    #[test]
     fn une_base_plus_recente_est_refusee() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
