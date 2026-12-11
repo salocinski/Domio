@@ -1,4 +1,5 @@
 import { useI18n } from "./i18n";
+import Proprietes from "./Proprietes";
 import Parametres from "./Parametres";
 import SelecteurLangue from "./SelecteurLangue";
 import Preferences from "./Preferences";
@@ -11,6 +12,7 @@ export default function App() {
       <p>{t("app.sousTitre")}</p>
       <SelecteurLangue />
       <Preferences />
+      <Proprietes />
       <Parametres />
     </main>
   );
