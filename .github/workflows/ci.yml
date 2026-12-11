@@ -46,6 +46,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Le cache évite de recompiler les dépendances et OpenSSL (SQLCipher) à chaque exécution : DOM-84.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
       - name: Contrôles Rust
         working-directory: src-tauri
         run: |
