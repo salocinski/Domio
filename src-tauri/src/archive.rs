@@ -794,7 +794,8 @@ mod tests {
     const CLE_B: &str = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100";
     const CATALOGUE: &str = "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
         INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
-        INSERT INTO tache VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);";
+        INSERT INTO tache (id,code,categorie_id,article_id,frequence_valeur,frequence_unite,saison,niveau,competence,recours_pro,retiree)
+          VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);";
     const CTX: Contexte = Contexte {
         app_version: "0.1.0",
         schema_version: 1,
