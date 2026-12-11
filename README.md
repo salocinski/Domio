@@ -6,7 +6,7 @@ Application de bureau Windows d'entretien résidentiel : elle indique au propri�
 
 ## Développer
 
-Prérequis : Node, Rust (cible MSVC) et les Build Tools Visual Studio.
+Prérequis : Node, Rust (cible MSVC), les Build Tools Visual Studio et **Strawberry Perl** placé avant le Perl de Git dans le `PATH` (SQLCipher compile OpenSSL depuis les sources ; la première compilation prend plusieurs minutes).
 
 ```
 npm install
