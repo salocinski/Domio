@@ -1,5 +1,7 @@
+mod archive;
 mod db;
 mod journal;
+mod sauvegarde;
 mod secrets;
 mod telegram;
 
@@ -95,10 +97,14 @@ async fn telegram_tester() -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(sauvegarde::Etat::default())
         .setup(|app| {
             let dossier = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dossier)?;
             journal::init(&dossier);
+            // Temporaires d'un export ou d'une restauration interrompus par un arrêt brutal.
+            archive::purger_temporaires(&dossier);
             let chemin = dossier.join("domio.db");
             let cle = secrets::cle_base(chemin.exists())?;
             app.manage(Mutex::new(db::ouvrir(&chemin, &cle)?));
@@ -107,7 +113,16 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             telegram_etat,
             telegram_verifier,
-            telegram_tester
+            telegram_tester,
+            sauvegarde::sauvegarde_etat,
+            sauvegarde::sauvegarde_cadence,
+            sauvegarde::sauvegarde_reporter,
+            sauvegarde::sauvegarde_progression,
+            sauvegarde::sauvegarde_annuler,
+            sauvegarde::sauvegarde_exporter,
+            sauvegarde::restauration_choisir,
+            sauvegarde::restauration_abandonner,
+            sauvegarde::restauration_confirmer
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
