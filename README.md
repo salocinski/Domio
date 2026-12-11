@@ -1,8 +1,20 @@
 # Domio
 
-Application mobile (iOS et Android) d'entretien résidentiel : elle indique au propriétaire quelles tâches d'entretien faire, quand et comment, selon sa propriété et ses composants (toiture, chauffage, plomberie, etc.).
+Application de bureau Windows d'entretien résidentiel : elle indique au propriétaire quelles tâches d'entretien faire, quand et comment, selon sa propriété et ses composants (toiture, chauffage, plomberie, etc.).
 
-> **Statut : conception.** Aucun code applicatif pour l'instant. La stack est décrite dans l'[ADR 0002](docs/adr/0002-stack-mobile-backend-infra.md) ; l'authentification et le modèle de données sont en cours (voir `kanban.html`).
+> **Statut : conception, socle en place.** Stack : Tauri 2 (Rust, React, TypeScript), voir l'[ADR 0004](docs/adr/0004-pivot-bureau-telegram.md) (remplace l'ADR 0002). Le socle ne contient pas encore de fonctionnalité (voir `kanban.html`).
+
+## Développer
+
+Prérequis : Node, Rust (cible MSVC), les Build Tools Visual Studio et **Strawberry Perl** placé avant le Perl de Git dans le `PATH` (SQLCipher compile OpenSSL depuis les sources ; la première compilation prend plusieurs minutes).
+
+```
+npm install
+npm run tauri dev     # lancer l'application
+npm run lint          # ESLint et Prettier
+npm run typecheck && npm test
+cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+```
 
 ## Fonctionnalités visées (MVP)
 

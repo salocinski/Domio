@@ -1,5 +1,5 @@
 # Intégration continue de Domio (DOM-73) : à chaque pull request et push sur main, contrôles d'hygiène du dépôt.
-# shortcut: aucun code applicatif pour l'instant, donc pas de typecheck/tests ; à étendre quand la stack (DOM-1) sera décidée.
+# DOM-81 : socle Tauri. shortcut: pas de build du bundle NSIS ni de SQLCipher en CI ; à ajouter avec DOM-3 et DOM-69.
 name: CI
 
 on:
@@ -32,3 +32,23 @@ jobs:
           if [ -n "$bad" ]; then echo "Fichiers interdits suivis par git :"; echo "$bad"; exit 1; fi
       - name: README présent
         run: test -s README.md
+
+  application:
+    name: Application (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Contrôles Rust
+        working-directory: src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
