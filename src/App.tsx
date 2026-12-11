@@ -1,6 +1,7 @@
 import { useI18n } from "./i18n";
 import Parametres from "./Parametres";
 import SelecteurLangue from "./SelecteurLangue";
+import Preferences from "./Preferences";
 
 export default function App() {
   const { t } = useI18n();
@@ -9,6 +10,7 @@ export default function App() {
       <h1>Domio</h1>
       <p>{t("app.sousTitre")}</p>
       <SelecteurLangue />
+      <Preferences />
       <Parametres />
     </main>
   );

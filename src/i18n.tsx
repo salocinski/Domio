@@ -19,6 +19,13 @@ const fr = {
   "tg.aLier":
     "Bot {bot} vérifié. Envoyez le code {code} au bot dans Telegram, puis relancez la vérification.",
   "tg.testEnvoye": "Message de test envoyé. Vérifiez Telegram.",
+  "pref.titre": "Préférences de notification",
+  "pref.consentement": "Autoriser l'envoi de messages Telegram",
+  "pref.cadence": "Cadence",
+  "pref.quotidienne": "Quotidienne",
+  "pref.hebdomadaire": "Hebdomadaire",
+  "pref.heure": "Heure d'envoi",
+  "pref.echec": "Préférences non enregistrées : stockage indisponible.",
 } as const;
 
 export type Cle = keyof typeof fr;
@@ -36,6 +43,13 @@ const en: Record<Cle, string> = {
   "tg.liee": "Bot {bot} verified, conversation linked.",
   "tg.aLier": "Bot {bot} verified. Send the code {code} to the bot in Telegram, then check again.",
   "tg.testEnvoye": "Test message sent. Check Telegram.",
+  "pref.titre": "Notification preferences",
+  "pref.consentement": "Allow sending Telegram messages",
+  "pref.cadence": "Frequency",
+  "pref.quotidienne": "Daily",
+  "pref.hebdomadaire": "Weekly",
+  "pref.heure": "Send time",
+  "pref.echec": "Preferences not saved: storage unavailable.",
 };
 
 const dictionnaires: Record<Langue, Record<Cle, string>> = { fr, en };
