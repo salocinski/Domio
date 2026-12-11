@@ -1,6 +1,98 @@
+mod secrets;
+mod telegram;
+
+use serde::Serialize;
+
+const JETON: &str = "telegram_jeton";
+const CONVERSATION: &str = "telegram_conversation";
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Etat {
+    jeton_enregistre: bool,
+    conversation_liee: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Verification {
+    bot: String,
+    conversation_liee: bool,
+}
+
+fn jeton_effectif(saisi: Option<String>) -> Result<String, String> {
+    match saisi
+        .map(|j| j.trim().to_string())
+        .filter(|j| !j.is_empty())
+    {
+        Some(j) => Ok(j),
+        None => secrets::lire(JETON)?.ok_or_else(|| "Aucun jeton enregistré.".to_string()),
+    }
+}
+
+fn conversation() -> Result<i64, String> {
+    secrets::lire(CONVERSATION)?
+        .and_then(|c| c.parse().ok())
+        .ok_or_else(|| "Conversation non liée : vérifiez le bot d'abord.".to_string())
+}
+
+#[tauri::command]
+fn telegram_etat() -> Result<Etat, String> {
+    Ok(Etat {
+        jeton_enregistre: secrets::lire(JETON)?.is_some(),
+        conversation_liee: secrets::lire(CONVERSATION)?.is_some(),
+    })
+}
+
+/// Valide le jeton (saisi, sinon enregistré), l'enregistre s'il est bon, puis lie la
+/// conversation de l'utilisateur d'après le code qu'il a envoyé au bot.
+#[tauri::command]
+async fn telegram_verifier(jeton: Option<String>, code: String) -> Result<Verification, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let jeton = jeton_effectif(jeton)?;
+        let client = telegram::Client::new(&jeton);
+        let bot = client.bot().map_err(|e| e.to_string())?;
+        secrets::ecrire(JETON, &jeton)?;
+        let maj = client.mises_a_jour().map_err(|e| e.to_string())?;
+        let liee = match telegram::conversation_liee(&maj, code.trim()) {
+            Some(id) => {
+                secrets::ecrire(CONVERSATION, &id.to_string())?;
+                true
+            }
+            None => secrets::lire(CONVERSATION)?.is_some(),
+        };
+        Ok(Verification {
+            bot,
+            conversation_liee: liee,
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn telegram_tester() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let client = telegram::Client::new(&jeton_effectif(None)?);
+        client
+            .envoyer(
+                conversation()?,
+                "Domio : message de test. L'envoi fonctionne.",
+            )
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            telegram_etat,
+            telegram_verifier,
+            telegram_tester
+        ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
 }
