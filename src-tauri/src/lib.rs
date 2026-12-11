@@ -1,7 +1,10 @@
+mod db;
 mod secrets;
 mod telegram;
 
 use serde::Serialize;
+use std::sync::Mutex;
+use tauri::Manager;
 
 const JETON: &str = "telegram_jeton";
 const CONVERSATION: &str = "telegram_conversation";
@@ -88,6 +91,14 @@ async fn telegram_tester() -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .setup(|app| {
+            let dossier = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dossier)?;
+            let chemin = dossier.join("domio.db");
+            let cle = secrets::cle_base(chemin.exists())?;
+            app.manage(Mutex::new(db::ouvrir(&chemin, &cle)?));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             telegram_etat,
             telegram_verifier,
