@@ -8,6 +8,7 @@ use std::time::Duration;
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_init.sql"),
     include_str!("../migrations/0002_propriete_champs.sql"),
+    include_str!("../migrations/0003_tache_fiche.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -91,7 +92,7 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 2);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 3);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
             16
@@ -110,7 +111,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 2);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 3);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
@@ -191,7 +192,8 @@ mod tests {
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','Maison','maison','t','t');
              INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
              INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
-             INSERT INTO tache VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);
+             INSERT INTO tache (id,code,categorie_id,article_id,frequence_valeur,frequence_unite,saison,niveau,competence,recours_pro,retiree)
+               VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);
              INSERT INTO composant VALUES ('co','p','tc',NULL,NULL,NULL,'a_verifier','t','t');
              INSERT INTO occurrence VALUES ('o1','p','co','t','2027-01-01',NULL,'a_faire','t','t');",
         )

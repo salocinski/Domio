@@ -1,3 +1,6 @@
+// shortcut: pas encore appelé (l'import au démarrage viendra avec les fiches, DOM-026 et suivantes).
+#[allow(dead_code)]
+mod catalogue;
 mod db;
 mod journal;
 mod propriete;
