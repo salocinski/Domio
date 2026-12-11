@@ -30,7 +30,10 @@ fn ecrire(chemin: &Path, code: &str) -> std::io::Result<()> {
     let t = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let mut f = std::fs::OpenOptions::new().create(true).append(true).open(chemin)?;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(chemin)?;
     writeln!(f, "{t}\t{code}")
 }
 
