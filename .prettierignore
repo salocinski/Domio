@@ -1,0 +1,8 @@
+dist
+src-tauri
+package-lock.json
+# Documentation et tableau : hors périmètre du formateur
+docs
+*.md
+kanban.html*
+.atlas

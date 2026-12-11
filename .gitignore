@@ -9,3 +9,9 @@ kanban.html.bak
 # Tableau ATLAS : suivi par ATLAS, jamais par git (DOM-73)
 kanban.html
 .atlas/
+
+# Dépendances et sorties de build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
