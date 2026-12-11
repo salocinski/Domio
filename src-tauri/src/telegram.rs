@@ -7,6 +7,10 @@ use serde_json::{Value, json};
 use std::time::Duration;
 
 const API: &str = "https://api.telegram.org";
+const _: () = assert!(
+    API.as_bytes()[4] == b's',
+    "Telegram : HTTPS obligatoire (DOM-011)"
+);
 
 #[derive(Debug, PartialEq)]
 pub enum Erreur {
