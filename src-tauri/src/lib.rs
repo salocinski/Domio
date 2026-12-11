@@ -1,4 +1,5 @@
 mod db;
+mod journal;
 mod secrets;
 mod telegram;
 
@@ -82,7 +83,10 @@ async fn telegram_tester() -> Result<(), String> {
                 conversation()?,
                 "Domio : message de test. L'envoi fonctionne.",
             )
-            .map_err(|e| e.to_string())
+            .map_err(|e| {
+                journal::consigner("telegram_test_echec");
+                e.to_string()
+            })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -94,6 +98,7 @@ pub fn run() {
         .setup(|app| {
             let dossier = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dossier)?;
+            journal::init(&dossier);
             let chemin = dossier.join("domio.db");
             let cle = secrets::cle_base(chemin.exists())?;
             app.manage(Mutex::new(db::ouvrir(&chemin, &cle)?));
