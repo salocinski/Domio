@@ -170,6 +170,6 @@ Cela suppose un backend, donc une nouvelle décision à ce moment-là.
 
 ## 8. Questions ouvertes
 
-- Liste des `type_logement` et des `region` (régions administratives du Québec) : à fixer avec DOM-016.
+- Liste des `type_logement` et des `region` (régions administratives du Québec) : fixées par DOM-016 : `type_logement` = `maison`, `jumelee`, `rangee`, `condo` ; `region` = codes `01` à `17` ; `sous_sol` = `aucun`, `non_fini`, `fini` (migration 0002, validées par l'application).
 - Index supplémentaires : à mesurer avec de vraies données (DOM-012).
 - Besoin d'un journal local des envois Telegram pour l'indicateur « taux d'échec » : écarté ici, à rouvrir avec DOM-060 si l'indicateur est retenu.

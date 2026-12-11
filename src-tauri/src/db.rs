@@ -5,7 +5,10 @@ use std::path::Path;
 use std::time::Duration;
 
 /// Migrations numérotées, appliquées dans l'ordre. Elles n'avancent que : jamais de retour arrière.
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_init.sql"),
+    include_str!("../migrations/0002_propriete_champs.sql"),
+];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
     ouvrir_avec(chemin, cle_hex, MIGRATIONS)
@@ -88,7 +91,7 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 1);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 2);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
             16
@@ -107,7 +110,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 1);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 2);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
@@ -131,11 +134,11 @@ mod tests {
         let a = ouvrir(&pa, CLE).unwrap();
         let b = ouvrir(&pb, &cle_b).unwrap();
         a.execute_batch(
-            "INSERT INTO propriete VALUES ('pa','SecretA','maison',NULL,NULL,NULL,NULL,'t','t');",
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('pa','SecretA','maison','t','t');",
         )
         .unwrap();
         b.execute_batch(
-            "INSERT INTO propriete VALUES ('pb','SecretB','maison',NULL,NULL,NULL,NULL,'t','t');",
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('pb','SecretB','maison','t','t');",
         )
         .unwrap();
         // Chaque base ne voit que ses propres données.
@@ -185,7 +188,7 @@ mod tests {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
         c.execute_batch(
-            "INSERT INTO propriete VALUES ('p','Maison','maison',NULL,NULL,NULL,NULL,'t','t');
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','Maison','maison','t','t');
              INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
              INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
              INSERT INTO tache VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);
