@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { useI18n } from "./i18n";
 
 type Etat = { jetonEnregistre: boolean; conversationLiee: boolean };
 type Verification = { bot: string; conversationLiee: boolean };
@@ -11,6 +12,7 @@ const nouveauCode = () =>
     .toUpperCase();
 
 export default function Parametres() {
+  const { t } = useI18n();
   const [etat, setEtat] = useState<Etat | null>(null);
   const [jeton, setJeton] = useState("");
   const [code] = useState(nouveauCode);
@@ -40,39 +42,37 @@ export default function Parametres() {
       setJeton("");
       setEtat(await invoke<Etat>("telegram_etat"));
       return v.conversationLiee
-        ? `Bot ${v.bot} vérifié, conversation liée.`
-        : `Bot ${v.bot} vérifié. Envoyez le code ${code} au bot dans Telegram, puis relancez la vérification.`;
+        ? t("tg.liee", { bot: v.bot })
+        : t("tg.aLier", { bot: v.bot, code });
     });
 
   const tester = () =>
     agir(async () => {
       await invoke("telegram_tester");
-      return "Message de test envoyé. Vérifiez Telegram.";
+      return t("tg.testEnvoye");
     });
 
   return (
     <section aria-labelledby="titre-telegram">
-      <h2 id="titre-telegram">Notifications Telegram</h2>
+      <h2 id="titre-telegram">{t("tg.titre")}</h2>
       <label>
-        Jeton du bot
+        {t("tg.jeton")}
         <input
           type="password"
           autoComplete="off"
           value={jeton}
-          placeholder={
-            etat?.jetonEnregistre ? "Jeton enregistré (laisser vide pour le garder)" : ""
-          }
+          placeholder={etat?.jetonEnregistre ? t("tg.jetonEnregistre") : ""}
           onChange={(e) => setJeton(e.currentTarget.value)}
         />
       </label>
       <p>
-        Code de liaison : <strong>{code}</strong> (à envoyer au bot dans Telegram)
+        {t("tg.code")} <strong>{code}</strong> {t("tg.codeAide")}
       </p>
       <button onClick={verifier} disabled={occupe}>
-        Vérifier le bot
+        {t("tg.verifier")}
       </button>
       <button onClick={tester} disabled={occupe || !etat?.conversationLiee}>
-        Tester l'envoi
+        {t("tg.tester")}
       </button>
       {message && <p role={message.ok ? "status" : "alert"}>{message.texte}</p>}
     </section>

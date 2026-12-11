@@ -1,18 +1,26 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { I18nProvider } from "./i18n";
 import Parametres from "./Parametres";
+
+const Appli = () => (
+  <I18nProvider>
+    <Parametres />
+  </I18nProvider>
+);
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...a) }));
 
 beforeEach(() => {
+  localStorage.setItem("domio.langue", "fr");
   invoke.mockReset();
   document.body.innerHTML = "";
 });
 
 it("le bouton de test est inactif tant que la conversation n'est pas liée", async () => {
   invoke.mockResolvedValue({ jetonEnregistre: true, conversationLiee: false });
-  render(<Parametres />);
+  render(<Appli />);
   await waitFor(() => expect(invoke).toHaveBeenCalledWith("telegram_etat"));
   expect((screen.getByText("Tester l'envoi") as HTMLButtonElement).disabled).toBe(true);
 });
@@ -23,7 +31,7 @@ it("vérifie le bot avec le jeton saisi et le code de liaison, puis efface le je
       ? { bot: "@domio_bot", conversationLiee: true }
       : { jetonEnregistre: true, conversationLiee: true },
   );
-  render(<Parametres />);
+  render(<Appli />);
   const champ = screen.getByLabelText("Jeton du bot") as HTMLInputElement;
   fireEvent.change(champ, { target: { value: "123:abc" } });
   fireEvent.click(screen.getByText("Vérifier le bot"));
@@ -40,7 +48,7 @@ it("affiche l'erreur renvoyée par le test d'envoi", async () => {
     if (cmd === "telegram_tester") throw "Jeton invalide ou révoqué.";
     return { jetonEnregistre: true, conversationLiee: true };
   });
-  render(<Parametres />);
+  render(<Appli />);
   await waitFor(() =>
     expect((screen.getByText("Tester l'envoi") as HTMLButtonElement).disabled).toBe(false),
   );
