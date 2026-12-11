@@ -825,7 +825,7 @@ mod tests {
         std::fs::write(p.dossier.path().join(format!("photos/{s}.jpg")), photo).unwrap();
         c.execute_batch(CATALOGUE).unwrap();
         c.execute_batch(&format!(
-            "INSERT INTO propriete VALUES ('p','{nom}','maison',NULL,NULL,NULL,NULL,'t','t');
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','{nom}','maison','t','t');
              INSERT INTO composant VALUES ('co','p','tc',NULL,NULL,NULL,'a_verifier','t','t');
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
@@ -885,7 +885,7 @@ mod tests {
         b.conn.lock().unwrap().execute_batch(CATALOGUE).unwrap();
         b.conn.lock().unwrap().execute_batch(
             "INSERT INTO preference VALUES ('telegram_chat_id','99'),('device_id','local-b'),('langue','en');
-             INSERT INTO propriete VALUES ('ancien','Ancien','maison',NULL,NULL,NULL,NULL,'t','t');",
+             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('ancien','Ancien','maison','t','t');",
         ).unwrap();
         restaurer(&b, &dest, 1).unwrap();
         // Remplacement, pas de fusion.
@@ -1063,7 +1063,7 @@ mod tests {
         // Poste sans catalogue : l'échéance de l'archive viole une clé étrangère.
         let b = poste(CLE_B);
         b.conn.lock().unwrap().execute_batch(
-            "INSERT INTO propriete VALUES ('garde','Garde','maison',NULL,NULL,NULL,NULL,'t','t');",
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('garde','Garde','maison','t','t');",
         ).unwrap();
         assert!(restaurer(&b, &dest, 1).is_err());
         assert_eq!(

@@ -1,6 +1,7 @@
 mod archive;
 mod db;
 mod journal;
+mod propriete;
 mod sauvegarde;
 mod secrets;
 mod telegram;
@@ -94,6 +95,37 @@ async fn telegram_tester() -> Result<(), String> {
     .map_err(|e| e.to_string())?
 }
 
+type Base<'a> = tauri::State<'a, Mutex<rusqlite::Connection>>;
+
+fn verrou<'a>(b: &'a Base) -> Result<std::sync::MutexGuard<'a, rusqlite::Connection>, String> {
+    b.lock()
+        .map_err(|_| "Base locale indisponible.".to_string())
+}
+
+#[tauri::command]
+fn propriete_lister(b: Base) -> Result<Vec<propriete::Propriete>, String> {
+    propriete::lister(&*verrou(&b)?)
+}
+
+#[tauri::command]
+fn propriete_creer(b: Base, saisie: propriete::Saisie) -> Result<propriete::Propriete, String> {
+    propriete::creer(&*verrou(&b)?, &saisie)
+}
+
+#[tauri::command]
+fn propriete_modifier(
+    b: Base,
+    id: String,
+    saisie: propriete::Saisie,
+) -> Result<propriete::Propriete, String> {
+    propriete::modifier(&*verrou(&b)?, &id, &saisie)
+}
+
+#[tauri::command]
+fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
+    propriete::supprimer(&*verrou(&b)?, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -122,7 +154,11 @@ pub fn run() {
             sauvegarde::sauvegarde_exporter,
             sauvegarde::restauration_choisir,
             sauvegarde::restauration_abandonner,
-            sauvegarde::restauration_confirmer
+            sauvegarde::restauration_confirmer,
+            propriete_lister,
+            propriete_creer,
+            propriete_modifier,
+            propriete_supprimer
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
