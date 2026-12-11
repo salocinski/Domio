@@ -73,6 +73,14 @@ const fr = {
   "pr.sousSol.aucun": "Aucun",
   "pr.sousSol.non_fini": "Non fini",
   "pr.sousSol.fini": "Fini",
+  "niv.titre": "Niveau de compétence",
+  "niv.debutant": "Débutant",
+  "niv.intermediaire": "Intermédiaire",
+  "niv.avance": "Avancé",
+  "niv.pro_recommande": "Professionnel recommandé",
+  "niv.pro_obligatoire": "Professionnel obligatoire",
+  "niv.criteres": "Quand faire appel à un professionnel",
+  "niv.guideBloque": "Mode guidé indisponible : cette tâche doit être confiée à un professionnel.",
 } as const;
 
 export type Cle = keyof typeof fr;
@@ -144,6 +152,14 @@ const en: Record<Cle, string> = {
   "pr.sousSol.aucun": "None",
   "pr.sousSol.non_fini": "Unfinished",
   "pr.sousSol.fini": "Finished",
+  "niv.titre": "Skill level",
+  "niv.debutant": "Beginner",
+  "niv.intermediaire": "Intermediate",
+  "niv.avance": "Advanced",
+  "niv.pro_recommande": "Professional recommended",
+  "niv.pro_obligatoire": "Professional required",
+  "niv.criteres": "When to call a professional",
+  "niv.guideBloque": "Guided mode unavailable: this task must be handled by a professional.",
 };
 
 const dictionnaires: Record<Langue, Record<Cle, string>> = { fr, en };
