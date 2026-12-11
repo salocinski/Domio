@@ -26,6 +26,9 @@ rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"]
 ureq = { version = "3", features = ["json"] }
 keyring = { version = "3", features = ["windows-native"] }
 getrandom = "0.4.4"
+chacha20poly1305 = "0.11.0"
+sha2 = "0.11.3"
+tauri-plugin-dialog = "2.9.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
