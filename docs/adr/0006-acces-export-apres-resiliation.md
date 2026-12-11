@@ -1,6 +1,6 @@
 # ADR 0006 — Accès et export des données après résiliation
 
-- **Statut** : proposé (à valider par le propriétaire à la fusion de la PR)
+- **Statut** : accepté (points validés par le propriétaire le 2026-12-11) — **étude seule**, mise en place reportée au dernier jalon
 - **Date** : 2026-12-11
 - **Carte** : DOM-006
 - **S'appuie sur** : [ADR 0001](0001-sauvegarde-et-restauration.md), [ADR 0004](0004-pivot-bureau-telegram.md), [ADR 0005](0005-schema-base-locale.md)
@@ -61,6 +61,8 @@ au-delà du compte.
   peut pas les atteindre (à indiquer dans l'écran de confirmation).
 
 ## 3. Conséquences
+
+**Périmètre** : aucune commercialisation prévue pour le moment. Ce document est une étude ; aucun processus (lecture seule, « Effacer mes données », purge de compte, politique de confidentialité) n'est mis en place avant le **dernier jalon**. Les points ouverts du §4 (durée comptable de 6 ans, arrêt des rappels Telegram, période de grâce) sont validés tels que proposés.
 
 - Le contrôle d'état d'abonnement doit être un **mode lecture seule** applicatif, jamais un
   verrou de base ni une purge. À implémenter avec l'abonnement (DOM-055 à 057).
