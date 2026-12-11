@@ -21,6 +21,24 @@ pub fn lire(nom: &str) -> Result<Option<String>, String> {
     }
 }
 
+const CLE_BASE: &str = "base_cle";
+
+/// Clé de la base locale. Créée au premier lancement ; si la base existe mais pas sa clé,
+/// on refuse d'en inventer une (cela rendrait les données illisibles sans prévenir).
+pub fn cle_base(base_existe: bool) -> Result<String, String> {
+    if let Some(cle) = lire(CLE_BASE)? {
+        return Ok(cle);
+    }
+    if base_existe {
+        return Err("Clé de la base introuvable : restaurez une archive .domio.".to_string());
+    }
+    let mut octets = [0u8; 32];
+    getrandom::fill(&mut octets).map_err(|_| "Génération de la clé impossible.".to_string())?;
+    let cle: String = octets.iter().map(|b| format!("{b:02x}")).collect();
+    ecrire(CLE_BASE, &cle)?;
+    Ok(cle)
+}
+
 pub fn ecrire(nom: &str, valeur: &str) -> Result<(), String> {
     entree(nom)?
         .set_password(valeur)
