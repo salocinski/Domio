@@ -1,0 +1,3364 @@
+{
+  "categories": [
+    {
+      "code": "toiture_gouttieres",
+      "ordre": 1,
+      "libelle_fr": "Toiture et gouttières",
+      "libelle_en": "Roof and gutters"
+    },
+    {
+      "code": "fondations_drainage",
+      "ordre": 2,
+      "libelle_fr": "Fondations et drainage",
+      "libelle_en": "Foundations and drainage"
+    },
+    {
+      "code": "portes_fenetres",
+      "ordre": 3,
+      "libelle_fr": "Portes et fenêtres",
+      "libelle_en": "Doors and windows"
+    },
+    {
+      "code": "chauffage_climatisation",
+      "ordre": 4,
+      "libelle_fr": "Chauffage et climatisation",
+      "libelle_en": "Heating and cooling"
+    },
+    {
+      "code": "ventilation_qualite_air",
+      "ordre": 5,
+      "libelle_fr": "Ventilation et qualité de l'air",
+      "libelle_en": "Ventilation and air quality"
+    },
+    {
+      "code": "plomberie",
+      "ordre": 6,
+      "libelle_fr": "Plomberie",
+      "libelle_en": "Plumbing"
+    },
+    {
+      "code": "electricite_securite",
+      "ordre": 7,
+      "libelle_fr": "Électricité et sécurité",
+      "libelle_en": "Electricity and safety"
+    },
+    {
+      "code": "exterieur_amenagement",
+      "ordre": 8,
+      "libelle_fr": "Extérieur et aménagement",
+      "libelle_en": "Exterior and landscaping"
+    },
+    {
+      "code": "interieur_prevention",
+      "ordre": 9,
+      "libelle_fr": "Intérieur et prévention",
+      "libelle_en": "Interior and prevention"
+    }
+  ],
+  "fiches": [
+    {
+      "id": "t-001",
+      "code": "gouttieres_printemps",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "gouttieres"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-06",
+          "titre": "L'entretien et le nettoyage des gouttières, un mal nécessaire (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/lentretien-et-le-nettoyage-des-gouttieres-un-mal-necessaire-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-22",
+          "titre": "Gouttières : guide de nettoyage et d'entretien (2024-10-17)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/gouttieres-guide-de-nettoyage-et-dentretien",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer les gouttières au printemps",
+          "instructions": "Retirer feuilles, branches et débris des gouttières une fois les bourgeons et fruits tombés. Verser de l'eau et vérifier qu'elle s'écoule bien par les descentes. Le nettoyage est recommandé au printemps et à l'automne, plus souvent sous des arbres.",
+          "materiel": "Échelle, gants, seau ou pelle de jardinier, tuyau d'arrosage",
+          "securite": "Échelle stable sur sol plan, sur la dernière section de travail jamais au sommet; ne pas travailler seul en hauteur."
+        },
+        "en": {
+          "titre": "Clean the gutters in spring",
+          "instructions": "Remove leaves, twigs and debris from the gutters once buds and fruit have dropped. Run water through and check that it flows freely down the downspouts. Cleaning is recommended in spring and fall, more often under trees.",
+          "materiel": "Ladder, gloves, bucket or garden trowel, garden hose",
+          "securite": "Stable ladder on level ground; never stand on the top step; do not work alone at height."
+        }
+      }
+    },
+    {
+      "id": "t-002",
+      "code": "gouttieres_automne",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "gouttieres"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-06",
+          "titre": "L'entretien et le nettoyage des gouttières, un mal nécessaire (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/lentretien-et-le-nettoyage-des-gouttieres-un-mal-necessaire-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-22",
+          "titre": "Gouttières : guide de nettoyage et d'entretien (2024-10-17)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/gouttieres-guide-de-nettoyage-et-dentretien",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer les gouttières à l'automne",
+          "instructions": "Après la chute des feuilles, retirer les débris, tester la solidité des ancrages et verser de l'eau dans la descente pour confirmer l'écoulement. Détacher la section basse des descentes raccordées à un drain souterrain pour éviter l'accumulation.",
+          "materiel": "Échelle, gants, seau, tuyau d'arrosage",
+          "securite": "Échelle stable sur sol plan, sur la dernière section de travail jamais au sommet; ne pas travailler seul en hauteur."
+        },
+        "en": {
+          "titre": "Clean the gutters in fall",
+          "instructions": "After the leaves have fallen, remove debris, check that the brackets are solid and run water into the downspout to confirm it drains. Detach the lower section of downspouts connected to an underground drain so debris does not build up.",
+          "materiel": "Ladder, gloves, bucket, garden hose",
+          "securite": "Stable ladder on level ground; never stand on the top step; do not work alone at height."
+        }
+      }
+    },
+    {
+      "id": "t-003",
+      "code": "descentes_pluviales",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "gouttieres"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-06",
+          "titre": "L'entretien et le nettoyage des gouttières, un mal nécessaire (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/lentretien-et-le-nettoyage-des-gouttieres-un-mal-necessaire-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier les descentes pluviales",
+          "instructions": "Vérifier que chaque descente déverse l'eau à au moins six pieds (environ 1,8 m) des murs du sous-sol. Contrôler la pente du tuyau (environ 3 mm par mètre), les supports, les joints et les coudes, et dégager boue et débris.",
+          "materiel": "Gants, niveau, mètre à ruban",
+          "securite": "Travailler au sol quand c'est possible; échelle stable sinon."
+        },
+        "en": {
+          "titre": "Check the downspouts",
+          "instructions": "Check that each downspout discharges water at least six feet (about 1.8 m) away from the basement walls. Inspect the pipe slope (about 3 mm per metre), brackets, joints and elbows, and clear mud and debris.",
+          "materiel": "Gloves, level, tape measure",
+          "securite": "Work from the ground when possible; use a stable ladder otherwise."
+        }
+      }
+    },
+    {
+      "id": "t-004",
+      "code": "toit_inspection_printemps",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "toit"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-30",
+          "titre": "Bilan de santé des immeubles et entretien préventif : deux types d'inspection distincts (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/bilan-de-sante-des-immeubles-et-entretien-preventif-deux-types-dinspection-distincts-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter la toiture au printemps",
+          "instructions": "Depuis le sol (jumelles) ou avec précaution, examiner le revêtement (bardeaux, tôle), les joints d'étanchéité et les éléments qui traversent le toit : cheminée, évent de plomberie, solins, puits de lumière. Chercher bardeaux manquants, débris, ancrages lâches.",
+          "materiel": "Jumelles, carnet de notes, photos",
+          "securite": "Ne jamais monter sur un toit mouillé, glacé ou à forte pente; préférer l'inspection depuis le sol.",
+          "recours_criteres": "Faire appel à un couvreur dès qu'une réparation exige de monter sur le toit, ou si l'on constate des bardeaux manquants, des solins déplacés ou des infiltrations."
+        },
+        "en": {
+          "titre": "Inspect the roof in spring",
+          "instructions": "From the ground (binoculars) or with great care, examine the roofing (shingles, metal), sealing joints and anything that passes through the roof: chimney, plumbing vent, flashing, skylights. Look for missing shingles, debris and loose anchors.",
+          "materiel": "Binoculars, notebook, photos",
+          "securite": "Never climb on a wet, icy or steep roof; prefer inspecting from the ground.",
+          "recours_criteres": "Call a roofer whenever a repair requires climbing onto the roof, or if you see missing shingles, displaced flashing or leaks."
+        }
+      }
+    },
+    {
+      "id": "t-005",
+      "code": "toit_inspection_automne",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "toit"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-30",
+          "titre": "Bilan de santé des immeubles et entretien préventif : deux types d'inspection distincts (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/bilan-de-sante-des-immeubles-et-entretien-preventif-deux-types-dinspection-distincts-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter la toiture à l'automne",
+          "instructions": "Avant l'hiver, vérifier la couverture, les solins métalliques, les puits de lumière et les joints d'étanchéité. Repérer ancrages de cheminée ou d'antenne lâches, bardeaux soulevés et débris accumulés.",
+          "materiel": "Jumelles, carnet de notes",
+          "securite": "Ne jamais monter sur un toit mouillé ou glacé; préférer l'inspection depuis le sol.",
+          "recours_criteres": "Faire appel à un couvreur pour toute réparation en hauteur ou toute anomalie constatée."
+        },
+        "en": {
+          "titre": "Inspect the roof in fall",
+          "instructions": "Before winter, check the roof covering, metal flashing, skylights and sealing joints. Look for loose chimney or antenna anchors, lifted shingles and accumulated debris.",
+          "materiel": "Binoculars, notebook",
+          "securite": "Never climb on a wet or icy roof; prefer inspecting from the ground.",
+          "recours_criteres": "Call a roofer for any repair at height or any anomaly found."
+        }
+      }
+    },
+    {
+      "id": "t-006",
+      "code": "toit_apres_orage",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "toit"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-30",
+          "titre": "Bilan de santé des immeubles et entretien préventif : deux types d'inspection distincts (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/bilan-de-sante-des-immeubles-et-entretien-preventif-deux-types-dinspection-distincts-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Contrôler la toiture après un violent orage",
+          "instructions": "Après de violents orages, inspecter depuis le sol le toit de la maison, du garage et du cabanon : bardeaux manquants, solins déplacés ou brisés. Sur un toit plat à gravier, repérer les zones où le feutre est visible. Si l'eau stagne plus de 48 heures après une pluie, appeler un couvreur.",
+          "materiel": "Jumelles",
+          "securite": "Ne pas monter sur le toit après un orage."
+        },
+        "en": {
+          "titre": "Check the roof after a severe storm",
+          "instructions": "After violent storms, inspect the roof of the house, garage and shed from the ground: missing shingles, displaced or broken flashing. On a flat gravel roof, look for areas where the felt shows. If water still stands 48 hours after rain, call a roofer.",
+          "materiel": "Binoculars",
+          "securite": "Do not climb onto the roof after a storm."
+        }
+      }
+    },
+    {
+      "id": "t-007",
+      "code": "combles_inspection",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "combles"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-30",
+          "titre": "Bilan de santé des immeubles et entretien préventif : deux types d'inspection distincts (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/bilan-de-sante-des-immeubles-et-entretien-preventif-deux-types-dinspection-distincts-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter les combles",
+          "instructions": "Inspecter les combles une fois par an : infiltration d'eau, givre, clous rouillés, moisissures sous le support de toiture, traces de rongeurs ou d'insectes. Vérifier l'étanchéité de la trappe d'accès (coupe-froid compressible au besoin).",
+          "materiel": "Lampe frontale, masque, gants, coupe-froid",
+          "securite": "Marcher sur les solives seulement; porter un masque contre la poussière et les moisissures."
+        },
+        "en": {
+          "titre": "Inspect the attic",
+          "instructions": "Inspect the attic once a year: water infiltration, frost, rusty nails, mould under the roof deck, signs of rodents or insects. Check the access hatch seal (compressible weatherstrip if needed).",
+          "materiel": "Headlamp, mask, gloves, weatherstrip",
+          "securite": "Step only on the joists; wear a mask against dust and mould."
+        }
+      }
+    },
+    {
+      "id": "t-008",
+      "code": "cheminee_inspection_exterieure",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "cheminee"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-03",
+          "titre": "Prévenir les risques d'incendie lorsque vous utilisez un foyer ou un poêle à bois (Québec.ca, mis à jour le 2026-02-12)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/appareil-de-chauffage/chauffage-au-bois",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter l'extérieur de la cheminée",
+          "instructions": "Vérifier l'état de la maçonnerie, des ancrages et du chapeau de cheminée, et l'absence d'obstruction. À l'intérieur, avant la première flambée, inspecter avec un petit miroir l'absence de débris et l'état des briques réfractaires.",
+          "materiel": "Jumelles, petit miroir, lampe de poche",
+          "securite": "Ne pas monter sur le toit pour inspecter la cheminée.",
+          "recours_criteres": "Faire inspecter et ramoner par un professionnel si la maçonnerie est fissurée, si la cheminée est obstruée ou en cas de doute."
+        },
+        "en": {
+          "titre": "Inspect the chimney exterior",
+          "instructions": "Check the condition of the masonry, anchors and chimney cap, and make sure nothing blocks the flue. Before the first fire, use a small mirror to check inside for debris and the state of the firebricks.",
+          "materiel": "Binoculars, small mirror, flashlight",
+          "securite": "Do not climb on the roof to inspect the chimney.",
+          "recours_criteres": "Have a professional inspect and sweep it if the masonry is cracked, the chimney is blocked, or in case of doubt."
+        }
+      }
+    },
+    {
+      "id": "t-009",
+      "code": "toit_plat_drain",
+      "categorie": "toiture_gouttieres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "toit_plat"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Entretenir le drain et le gravier d'un toit plat",
+          "instructions": "Dégager le drain du toit et vérifier que la crépine est bien en place. Sur une couverture multicouche, s'assurer que le gravier protège entièrement le bitume; en ajouter là où le feutre est visible.",
+          "materiel": "Gants, gravier, pelle",
+          "securite": "Accès au toit sécurisé uniquement; ne pas travailler seul.",
+          "recours_criteres": "Appeler un couvreur si des granules se détachent d'une membrane, si le gravier est insuffisant ou si l'eau stagne."
+        },
+        "en": {
+          "titre": "Maintain a flat roof drain and gravel",
+          "instructions": "Clear the roof drain and check that the strainer is in place. On a built-up roof, make sure the gravel fully covers the bitumen; add some where the felt is visible.",
+          "materiel": "Gloves, gravel, shovel",
+          "securite": "Secure roof access only; do not work alone.",
+          "recours_criteres": "Call a roofer if granules are coming off a membrane, gravel is insufficient or water ponds."
+        }
+      }
+    },
+    {
+      "id": "t-010",
+      "code": "fondation_fissures_inspection",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "fondation"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter les fondations",
+          "instructions": "Rechercher fissures, dépôts blanchâtres (efflorescence), traces d'infiltration ou d'humidité sur les murs de fondation, à l'intérieur et à l'extérieur. Noter et photographier les fissures pour suivre leur évolution.",
+          "materiel": "Lampe de poche, appareil photo, règle",
+          "securite": null,
+          "recours_criteres": "Consulter un spécialiste si une fissure s'élargit, laisse passer l'eau ou si le mur se déforme."
+        },
+        "en": {
+          "titre": "Inspect the foundations",
+          "instructions": "Look for cracks, whitish deposits (efflorescence) and traces of infiltration or moisture on the foundation walls, inside and outside. Note and photograph cracks to track their changes.",
+          "materiel": "Flashlight, camera, ruler",
+          "securite": null,
+          "recours_criteres": "See a specialist if a crack widens, lets water through or the wall deforms."
+        }
+      }
+    },
+    {
+      "id": "t-011",
+      "code": "maconnerie_parement_inspection",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "parement_maconnerie"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter le parement de brique ou de pierre",
+          "instructions": "Repérer éléments effrités ou éclatés, joints fissurés ou dégarnis et gonflements vers l'extérieur. Réparer avant l'hiver.",
+          "materiel": "Jumelles, appareil photo",
+          "securite": "Ne pas se tenir sous un parement qui se détache.",
+          "recours_criteres": "Consulter un entrepreneur en maçonnerie en cas d'anomalie."
+        },
+        "en": {
+          "titre": "Inspect brick or stone cladding",
+          "instructions": "Look for crumbling or spalled units, cracked or missing mortar joints and outward bulging. Repair before winter.",
+          "materiel": "Binoculars, camera",
+          "securite": "Do not stand under cladding that is coming loose.",
+          "recours_criteres": "Consult a masonry contractor if you find any anomaly."
+        }
+      }
+    },
+    {
+      "id": "t-012",
+      "code": "pente_sol_fondation",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 60,
+      "applicabilite": {
+        "type_composant": "fondation"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier la pente du sol autour de la maison",
+          "instructions": "Contrôler que le terrain s'éloigne de la fondation et corriger la pente au besoin avec de la terre compactée. Les eaux des descentes doivent être dirigées à au moins six pieds des murs du sous-sol.",
+          "materiel": "Pelle, terre de remblai, niveau",
+          "securite": "Faire repérer les services souterrains avant de creuser."
+        },
+        "en": {
+          "titre": "Check the ground slope around the house",
+          "instructions": "Check that the ground slopes away from the foundation and correct the grade with compacted soil if needed. Downspout water must be directed at least six feet from the basement walls.",
+          "materiel": "Shovel, fill soil, level",
+          "securite": "Have underground utilities located before digging."
+        }
+      }
+    },
+    {
+      "id": "t-013",
+      "code": "puisard_pompe_test",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "puisard"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester la pompe du puisard",
+          "instructions": "Verser de l'eau dans le puisard pour vérifier que la pompe démarre, évacue l'eau et que le tuyau d'évacuation est libre. Vérifier que le puisard a un couvercle, idéalement hermétique. Une pompe avec batterie de secours est recommandée.",
+          "materiel": "Seau d'eau, gants",
+          "securite": "Débrancher la pompe avant de la manipuler; ne pas toucher l'appareil avec les mains mouillées."
+        },
+        "en": {
+          "titre": "Test the sump pump",
+          "instructions": "Pour water into the sump pit to check that the pump starts, discharges the water and that the discharge pipe is clear. Check that the pit has a lid, ideally airtight. A pump with a backup battery is recommended.",
+          "materiel": "Bucket of water, gloves",
+          "securite": "Unplug the pump before handling it; do not touch it with wet hands."
+        }
+      }
+    },
+    {
+      "id": "t-014",
+      "code": "margelles_nettoyage",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "margelle"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer les margelles",
+          "instructions": "Désencombrer les margelles (puits de fenêtre) de feuilles et débris, et nettoyer au besoin leur colonne de drainage.",
+          "materiel": "Gants, pelle à main",
+          "securite": null
+        },
+        "en": {
+          "titre": "Clean the window wells",
+          "instructions": "Clear leaves and debris from the window wells and clean their drainage column if needed.",
+          "materiel": "Gloves, hand shovel",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-015",
+      "code": "drains_plancher_siphons",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 6,
+      "frequence_unite": "mois",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 5,
+      "applicabilite": {
+        "type_composant": "drain_plancher"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Réamorcer les siphons des drains de plancher",
+          "instructions": "Verser de l'eau dans les drains de plancher et les appareils sanitaires peu utilisés pour remplir les siphons et éviter les odeurs d'égout.",
+          "materiel": "Seau d'eau",
+          "securite": null
+        },
+        "en": {
+          "titre": "Refill floor-drain traps",
+          "instructions": "Pour water into floor drains and rarely used fixtures to refill the traps and prevent sewer odours.",
+          "materiel": "Bucket of water",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-016",
+      "code": "clapet_antiretour_verification",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "clapet_antiretour"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier le clapet antiretour",
+          "instructions": "S'il y en a un, vérifier que le clapet anti-refoulement est dégagé et en bon état, et respecter les exigences de la municipalité à son sujet (installation, subventions).",
+          "materiel": "Lampe de poche, gants",
+          "securite": "Ne pas ouvrir le regard d'égout sans équipement adéquat.",
+          "recours_criteres": "Faire inspecter par un plombier si le clapet est bloqué, corrodé ou si des refoulements se sont produits."
+        },
+        "en": {
+          "titre": "Check the backwater valve",
+          "instructions": "If you have one, check that the backwater valve is clear and in good condition, and follow your municipality's requirements for it (installation, grants).",
+          "materiel": "Flashlight, gloves",
+          "securite": "Do not open the sewer access without proper equipment.",
+          "recours_criteres": "Have a plumber inspect it if the valve is stuck, corroded or if backups have occurred."
+        }
+      }
+    },
+    {
+      "id": "t-017",
+      "code": "humidite_soussol_ete",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "sous_sol"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-26",
+          "titre": "Comment régler les problèmes d'humidité dans la maison (Protégez-Vous, 2022-12-15)",
+          "organisme": "Protégez-Vous (Option consommateurs)",
+          "url": "https://www.protegez-vous.ca/nouvelles/maison-et-environnement/comment-regler-les-problemes-d-humidite-dans-la-maison",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-29",
+          "titre": "Inspection en cas de présence de moisissures (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/inspection-en-cas-de-presence-de-moisissures-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Surveiller l'humidité du sous-sol en été",
+          "instructions": "Viser une humidité relative proche de 50 % au sous-sol à l'aide d'un hygromètre; aérer sauf en canicule. En cas de condensation, dégager le mobilier des murs extérieurs et ouvrir les portes des placards.",
+          "materiel": "Hygromètre, déshumidificateur au besoin",
+          "securite": null
+        },
+        "en": {
+          "titre": "Monitor basement humidity in summer",
+          "instructions": "Aim for a relative humidity close to 50% in the basement using a hygrometer; ventilate except during heat waves. If condensation appears, move furniture away from exterior walls and open closet doors.",
+          "materiel": "Hygrometer, dehumidifier if needed",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-018",
+      "code": "vide_sanitaire_soupiraux",
+      "categorie": "fondations_drainage",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "vide_sanitaire"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Gérer les soupiraux du vide sanitaire",
+          "instructions": "Au retour du temps chaud, ouvrir les soupiraux et vérifier que le grillage est intact; les boucher à l'approche de l'hiver et garder le vide sanitaire entre 10 et 15 °C.",
+          "materiel": "Gants, grillage de rechange",
+          "securite": null
+        },
+        "en": {
+          "titre": "Manage crawl-space vents",
+          "instructions": "When warm weather returns, open the vents and check that the screen is intact; close them as winter approaches and keep the crawl space between 10 and 15 °C.",
+          "materiel": "Gloves, spare mesh",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-019",
+      "code": "etancheite_allumette",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-13",
+          "titre": "Fenêtres, chauffage et climatisation (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/fenetres-chauffage-climatisation/",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester l'étanchéité des portes et fenêtres",
+          "instructions": "Passer une allumette allumée ou un bâton d'encens autour des cadres : si la flamme bouge, l'air passe. Refaire le calfeutrage et remplacer les coupe-froids aux endroits fautifs. Les fuites d'air peuvent représenter jusqu'à 25 % des pertes de chaleur.",
+          "materiel": "Allumettes ou encens, calfeutrant, coupe-froid",
+          "securite": "Attention à la flamme près des rideaux et matériaux inflammables."
+        },
+        "en": {
+          "titre": "Test door and window airtightness",
+          "instructions": "Move a lit match or incense stick around the frames: if the flame flickers, air is leaking. Redo caulking and replace weatherstripping where needed. Air leaks can account for up to 25% of heat loss.",
+          "materiel": "Matches or incense, caulk, weatherstripping",
+          "securite": "Keep the flame away from curtains and flammable materials."
+        }
+      }
+    },
+    {
+      "id": "t-020",
+      "code": "joints_scellant_fenetres",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "fenetre"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-13",
+          "titre": "Fenêtres, chauffage et climatisation (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/fenetres-chauffage-climatisation/",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Examiner les joints de scellant des fenêtres",
+          "instructions": "Inspecter les joints de scellant autour des fenêtres et des portes, et refaire ceux qui sont fissurés ou décollés. Nettoyer les vitres et réinstaller les moustiquaires.",
+          "materiel": "Pistolet à calfeutrer, scellant extérieur, grattoir",
+          "securite": "Échelle stable pour les fenêtres en hauteur."
+        },
+        "en": {
+          "titre": "Examine window sealant joints",
+          "instructions": "Inspect the sealant joints around windows and doors and redo any that are cracked or peeling. Clean the glass and reinstall the screens.",
+          "materiel": "Caulking gun, exterior sealant, scraper",
+          "securite": "Stable ladder for upper windows."
+        }
+      }
+    },
+    {
+      "id": "t-021",
+      "code": "coupe_froid_portes",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "porte"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-13",
+          "titre": "Fenêtres, chauffage et climatisation (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/fenetres-chauffage-climatisation/",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Remplacer les coupe-froids des portes",
+          "instructions": "Vérifier l'état des coupe-froids et du seuil de chaque porte extérieure; remplacer ceux qui sont écrasés ou fendus.",
+          "materiel": "Coupe-froid, ciseaux, tournevis",
+          "securite": null
+        },
+        "en": {
+          "titre": "Replace door weatherstripping",
+          "instructions": "Check the weatherstripping and threshold on each exterior door; replace any that is crushed or split.",
+          "materiel": "Weatherstripping, scissors, screwdriver",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-022",
+      "code": "contre_fenetres_moustiquaires",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "fenetre"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Changer moustiquaires et contre-fenêtres",
+          "instructions": "À l'automne, retirer les moustiquaires pour laisser l'air chaud atteindre le vitrage et limiter la condensation, puis installer les contre-fenêtres s'il y en a. Les réinstaller au printemps.",
+          "materiel": "Escabeau, chiffon",
+          "securite": "Échelle stable pour les fenêtres en hauteur."
+        },
+        "en": {
+          "titre": "Swap screens and storm windows",
+          "instructions": "In fall, remove screens so warm air can reach the glass and limit condensation, then install storm windows if you have them. Put the screens back in spring.",
+          "materiel": "Step ladder, cloth",
+          "securite": "Stable ladder for upper windows."
+        }
+      }
+    },
+    {
+      "id": "t-023",
+      "code": "mecanismes_lubrification",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Ajuster et lubrifier portes et fenêtres",
+          "instructions": "Ajuster et lubrifier les mécanismes (charnières, manivelles, glissières) des portes et fenêtres, et corriger celles qui s'ouvrent difficilement.",
+          "materiel": "Lubrifiant en silicone, tournevis",
+          "securite": null
+        },
+        "en": {
+          "titre": "Adjust and lubricate doors and windows",
+          "instructions": "Adjust and lubricate door and window mechanisms (hinges, cranks, tracks) and fix any that open with difficulty.",
+          "materiel": "Silicone lubricant, screwdriver",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-024",
+      "code": "condensation_vitrages",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "fenetre"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-26",
+          "titre": "Comment régler les problèmes d'humidité dans la maison (Protégez-Vous, 2022-12-15)",
+          "organisme": "Protégez-Vous (Option consommateurs)",
+          "url": "https://www.protegez-vous.ca/nouvelles/maison-et-environnement/comment-regler-les-problemes-d-humidite-dans-la-maison",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-29",
+          "titre": "Inspection en cas de présence de moisissures (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/inspection-en-cas-de-presence-de-moisissures-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Surveiller la condensation sur les vitrages",
+          "instructions": "En cas de condensation fréquente, mesurer l'humidité avec un hygromètre (viser 30 à 50 %) et corriger : aérer, utiliser les ventilateurs, déshumidifier. Repérer les infiltrations d'air par grands froids.",
+          "materiel": "Hygromètre",
+          "securite": null
+        },
+        "en": {
+          "titre": "Watch for window condensation",
+          "instructions": "If condensation is frequent, measure humidity with a hygrometer (aim for 30 to 50%) and fix it: ventilate, use exhaust fans, dehumidify. Spot air leaks during cold snaps.",
+          "materiel": "Hygrometer",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-025",
+      "code": "porte_garage_maison",
+      "categorie": "portes_fenetres",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "garage"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-05",
+          "titre": "Prévenir les risques d'incendie dans un garage résidentiel (Québec.ca, mis à jour le 2026-09-17)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-dans-un-garage-residentiel",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier les portes du garage",
+          "instructions": "Vérifier que la porte de garage ferme complètement et que la porte entre le garage et la maison est étanche et se referme automatiquement (limite le passage du monoxyde de carbone et de la fumée).",
+          "materiel": null,
+          "securite": "Ne jamais laisser un véhicule en marche dans le garage, même porte ouverte."
+        },
+        "en": {
+          "titre": "Check the garage doors",
+          "instructions": "Check that the garage door closes completely and that the door between garage and house is airtight and self-closing (limits the passage of carbon monoxide and smoke).",
+          "materiel": null,
+          "securite": "Never leave a vehicle running in the garage, even with the door open."
+        }
+      }
+    },
+    {
+      "id": "t-026",
+      "code": "thermopompe_filtres",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "thermopompe"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-12",
+          "titre": "Thermopompe en hiver : chauffage et économies (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/thermopompe-chauffage-hiver.html",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier et nettoyer les filtres de la thermopompe",
+          "instructions": "Vérifier les filtres chaque mois et les nettoyer avant chaque saison, ou selon le fabricant. Nettoyer à l'eau à température ambiante, sans détergent, et laisser sécher complètement.",
+          "materiel": "Eau tiède, brosse douce",
+          "securite": "Éteindre l'appareil avant de retirer les filtres."
+        },
+        "en": {
+          "titre": "Check and clean heat pump filters",
+          "instructions": "Check filters monthly and clean them before each season, or as the manufacturer advises. Wash with room-temperature water, no detergent, and let dry completely.",
+          "materiel": "Lukewarm water, soft brush",
+          "securite": "Turn the unit off before removing the filters."
+        }
+      }
+    },
+    {
+      "id": "t-027",
+      "code": "thermopompe_neige",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "thermopompe"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-12",
+          "titre": "Thermopompe en hiver : chauffage et économies (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/thermopompe-chauffage-hiver.html",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Dégager l'unité extérieure de la thermopompe",
+          "instructions": "En hiver, retirer délicatement la neige et le givre autour de l'unité extérieure et garder l'espace dégagé.",
+          "materiel": "Balai souple",
+          "securite": "Ne pas frapper ni gratter l'unité avec un outil dur."
+        },
+        "en": {
+          "titre": "Clear the heat pump outdoor unit",
+          "instructions": "In winter, gently remove snow and frost around the outdoor unit and keep the area clear.",
+          "materiel": "Soft broom",
+          "securite": "Do not hit or scrape the unit with a hard tool."
+        }
+      }
+    },
+    {
+      "id": "t-028",
+      "code": "thermopompe_inspection_pro",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 2,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "avance",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 60,
+      "applicabilite": {
+        "type_composant": "thermopompe"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-12",
+          "titre": "Thermopompe en hiver : chauffage et économies (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/thermopompe-chauffage-hiver.html",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Faire inspecter la thermopompe",
+          "instructions": "Faire inspecter l'appareil par un professionnel tous les deux ans (Hydro-Québec); certains guides recommandent une inspection annuelle au-delà de 5 ans. Une thermopompe mal entretenue peut consommer jusqu'à 25 % d'électricité de plus.",
+          "materiel": null,
+          "securite": "Ne pas ouvrir le circuit de frigorigène soi-même.",
+          "recours_criteres": "Toute vérification du frigorigène, des composants électriques ou du circuit scellé relève d'un technicien qualifié."
+        },
+        "en": {
+          "titre": "Have the heat pump inspected",
+          "instructions": "Have a professional inspect the unit every two years (Hydro-Québec); some guides recommend a yearly check beyond 5 years. A poorly maintained heat pump can use up to 25% more electricity.",
+          "materiel": null,
+          "securite": "Do not open the refrigerant circuit yourself.",
+          "recours_criteres": "Any check of the refrigerant, electrical components or sealed circuit is for a qualified technician."
+        }
+      }
+    },
+    {
+      "id": "t-029",
+      "code": "climatiseur_serpentin",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "climatiseur"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer le serpentin du climatiseur",
+          "instructions": "Nettoyer le serpentin extérieur du climatiseur ou de la thermopompe et nettoyer ou remplacer le filtre. Lubrifier le ventilateur si le fabricant le recommande.",
+          "materiel": "Brosse douce, tuyau d'arrosage, filtre de rechange",
+          "securite": "Couper l'alimentation électrique avant tout nettoyage."
+        },
+        "en": {
+          "titre": "Clean the air conditioner coil",
+          "instructions": "Clean the outdoor coil of the air conditioner or heat pump and clean or replace the filter. Lubricate the fan if the manufacturer recommends it.",
+          "materiel": "Soft brush, garden hose, spare filter",
+          "securite": "Cut the power before cleaning."
+        }
+      }
+    },
+    {
+      "id": "t-030",
+      "code": "fournaise_filtre_air_chaud",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "fournaise_air_pulse"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer ou remplacer le filtre du système à air chaud",
+          "instructions": "Nettoyer les filtres à air chaque mois pendant la saison de chauffage, ou les remplacer au besoin; nettoyer aussi grilles et bouches.",
+          "materiel": "Filtre de rechange, aspirateur",
+          "securite": "Couper le chauffage avant de retirer le filtre."
+        },
+        "en": {
+          "titre": "Clean or replace the forced-air filter",
+          "instructions": "Clean air filters monthly during the heating season, or replace them as needed; also clean grilles and registers.",
+          "materiel": "Spare filter, vacuum",
+          "securite": "Turn off the heating before removing the filter."
+        }
+      }
+    },
+    {
+      "id": "t-031",
+      "code": "chauffage_combustion_inspection_pro",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "avance",
+      "recours_pro": true,
+      "recours": "obligatoire",
+      "duree_minutes": 60,
+      "applicabilite": {
+        "type_composant": "chauffage_combustion"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-11",
+          "titre": "Halte-O-Risques : le sous-sol (modifié le 2018-01-16)",
+          "organisme": "Santé Canada",
+          "url": "https://sante.canada.ca/fr/sante-canada/services/healthy-living/environmental-health/home-garden-safety/halte-o-risques.html?r=5",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Faire inspecter l'appareil de chauffage à combustion",
+          "instructions": "Faire inspecter et nettoyer l'appareil de chauffage central à combustion (bois, mazout ou gaz) par un entrepreneur licencié au moins une fois par an, de préférence avant l'hiver; changer les filtres.",
+          "materiel": null,
+          "securite": "Les appareils mal entretenus ou mal ventilés peuvent émettre du monoxyde de carbone; garder un avertisseur de CO fonctionnel.",
+          "recours_criteres": "Gaz, mazout et combustion : l'inspection, le nettoyage et toute réparation relèvent obligatoirement d'un entrepreneur licencié."
+        },
+        "en": {
+          "titre": "Have the combustion heating appliance inspected",
+          "instructions": "Have the central combustion heating appliance (wood, oil or gas) inspected and cleaned by a licensed contractor at least once a year, preferably before winter; change the filters.",
+          "materiel": null,
+          "securite": "Poorly maintained or poorly vented appliances can emit carbon monoxide; keep a working CO alarm.",
+          "recours_criteres": "Gas, oil and combustion: inspection, cleaning and any repair must be done by a licensed contractor."
+        }
+      }
+    },
+    {
+      "id": "t-032",
+      "code": "radiateurs_purge",
+      "categorie": "chauffage_climatisation",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "facultative",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "chauffage_eau_chaude"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Purger les radiateurs et lubrifier la pompe",
+          "instructions": "Pour un chauffage à eau chaude, purger l'air des radiateurs et lubrifier la pompe de circulation avant l'hiver.",
+          "materiel": "Clé de purge, chiffon, huile pour pompe",
+          "securite": "Système chaud sous pression : laisser refroidir avant de purger; protéger les planchers de l'eau."
+        },
+        "en": {
+          "titre": "Bleed radiators and lubricate the pump",
+          "instructions": "For hot-water heating, bleed air from the radiators and lubricate the circulation pump before winter.",
+          "materiel": "Bleed key, cloth, pump oil",
+          "securite": "Hot pressurized system: let it cool before bleeding; protect floors from water."
+        }
+      }
+    },
+    {
+      "id": "t-033",
+      "code": "secheuse_conduit_charpie",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "secheuse"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-04",
+          "titre": "Prévenir les risques d'incendie en lien avec les appareils électriques (Québec.ca, mis à jour le 2026-11-25)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-en-lien-avec-les-appareils-electriques",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer le conduit de la sécheuse",
+          "instructions": "Nettoyer au moins une fois par année le conduit de ventilation et la bouche extérieure de la sécheuse : la charpie est hautement inflammable et réduit la circulation d'air.",
+          "materiel": "Aspirateur, brosse pour conduit",
+          "securite": "Débrancher la sécheuse avant de déplacer l'appareil."
+        },
+        "en": {
+          "titre": "Clean the dryer vent",
+          "instructions": "At least once a year, clean the dryer's vent duct and outside hood: lint is highly flammable and reduces airflow.",
+          "materiel": "Vacuum, vent brush",
+          "securite": "Unplug the dryer before moving it."
+        }
+      }
+    },
+    {
+      "id": "t-034",
+      "code": "secheuse_filtre",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "jour",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 2,
+      "applicabilite": {
+        "type_composant": "secheuse"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-04",
+          "titre": "Prévenir les risques d'incendie en lien avec les appareils électriques (Québec.ca, mis à jour le 2026-11-25)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-en-lien-avec-les-appareils-electriques",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer le filtre à charpie de la sécheuse",
+          "instructions": "Retirer la charpie du filtre après chaque utilisation.",
+          "materiel": null,
+          "securite": null
+        },
+        "en": {
+          "titre": "Clean the dryer lint filter",
+          "instructions": "Remove the lint from the filter after each use.",
+          "materiel": null,
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-035",
+      "code": "vrc_entretien",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "vrc"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-10",
+          "titre": "Fiche de renseignements : La ventilation et le milieu intérieur (2018)",
+          "organisme": "Santé Canada",
+          "url": "https://www.canada.ca/fr/sante-canada/services/publications/vie-saine/fiche-de-renseignements-ventilation-milieu-interieur.html",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Entretenir l'échangeur d'air (VRC)",
+          "instructions": "Nettoyer et remplacer au besoin le filtre de l'échangeur d'air ou VRC, et suivre le manuel du fabricant. Dégager neige et givre des prises d'air et des bouches d'évacuation.",
+          "materiel": "Manuel du propriétaire, filtre de rechange, aspirateur",
+          "securite": "Couper l'alimentation de l'appareil avant d'ouvrir le boîtier."
+        },
+        "en": {
+          "titre": "Maintain the air exchanger (HRV)",
+          "instructions": "Clean and replace the air exchanger or HRV filter as needed, and follow the manufacturer's manual. Clear snow and frost from air intakes and exhausts.",
+          "materiel": "Owner's manual, spare filter, vacuum",
+          "securite": "Cut power to the unit before opening the casing."
+        }
+      }
+    },
+    {
+      "id": "t-036",
+      "code": "hotte_ventilateur_sdb",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-10",
+          "titre": "Fiche de renseignements : La ventilation et le milieu intérieur (2018)",
+          "organisme": "Santé Canada",
+          "url": "https://www.canada.ca/fr/sante-canada/services/publications/vie-saine/fiche-de-renseignements-ventilation-milieu-interieur.html",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Nettoyer la hotte et le ventilateur de salle de bains",
+          "instructions": "Nettoyer ou remplacer les filtres de la hotte de cuisinière, et nettoyer la grille d'extraction du ventilateur de salle de bains. Faire fonctionner le ventilateur après une douche et pendant la cuisson.",
+          "materiel": "Dégraissant, chiffon, filtre de rechange",
+          "securite": "Couper l'alimentation avant de démonter."
+        },
+        "en": {
+          "titre": "Clean the range hood and bathroom fan",
+          "instructions": "Clean or replace the range hood filters and clean the bathroom fan's exhaust grille. Run the fan after showers and while cooking.",
+          "materiel": "Degreaser, cloth, spare filter",
+          "securite": "Cut power before disassembling."
+        }
+      }
+    },
+    {
+      "id": "t-037",
+      "code": "prises_air_degagees",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Dégager les prises d'air et bouches d'évacuation",
+          "instructions": "Dégager neige, givre et végétation des prises d'air et bouches d'évacuation (échangeur d'air, sécheuse, hotte, salle de bains) et vérifier l'étanchéité de leurs clapets.",
+          "materiel": "Pelle à main, balai souple",
+          "securite": null
+        },
+        "en": {
+          "titre": "Keep air intakes and exhausts clear",
+          "instructions": "Clear snow, frost and vegetation from air intakes and exhaust vents (air exchanger, dryer, range hood, bathroom) and check that their dampers seal.",
+          "materiel": "Hand shovel, soft broom",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-038",
+      "code": "humidite_relative_hiver",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 5,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-26",
+          "titre": "Comment régler les problèmes d'humidité dans la maison (Protégez-Vous, 2022-12-15)",
+          "organisme": "Protégez-Vous (Option consommateurs)",
+          "url": "https://www.protegez-vous.ca/nouvelles/maison-et-environnement/comment-regler-les-problemes-d-humidite-dans-la-maison",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-29",
+          "titre": "Inspection en cas de présence de moisissures (Québec.ca, mis à jour le 2026-05-25)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/expertise-technique-habitation/fiches-dinformation-technique/inspection-en-cas-de-presence-de-moisissures-partenaires-en-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-10",
+          "titre": "Fiche de renseignements : La ventilation et le milieu intérieur (2018)",
+          "organisme": "Santé Canada",
+          "url": "https://www.canada.ca/fr/sante-canada/services/publications/vie-saine/fiche-de-renseignements-ventilation-milieu-interieur.html",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Surveiller l'humidité relative de la maison",
+          "instructions": "Mesurer l'humidité avec un hygromètre et la garder entre 30 et 50 %. Au-delà de 50 %, bactéries, moisissures et acariens prolifèrent; agir : ventiler, déshumidifier, chercher la source d'eau.",
+          "materiel": "Hygromètre, déshumidificateur",
+          "securite": null
+        },
+        "en": {
+          "titre": "Monitor the home's relative humidity",
+          "instructions": "Measure humidity with a hygrometer and keep it between 30 and 50%. Above 50%, bacteria, mould and mites thrive; act by ventilating, dehumidifying and looking for the water source.",
+          "materiel": "Hygrometer, dehumidifier",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-039",
+      "code": "radon_test",
+      "categorie": "ventilation_qualite_air",
+      "frequence_valeur": 5,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 20,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-09",
+          "titre": "Guide pour la mesure du radon dans les maisons (page du 2026-12-02)",
+          "organisme": "Santé Canada",
+          "url": "https://www.canada.ca/fr/sante-canada/services/publications/securite-et-risque-pour-sante/guide-mesures-radon-maisons.html",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-24",
+          "titre": "Détecter le radon dans une maison : test et conseils (2026-05-29)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/le-radon/comment-detecter-le-radon-dans-une-maison",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Mesurer le radon",
+          "instructions": "Mesurer le radon avec un dispositif à long terme d'au moins 91 jours, dont 91 jours en saison de chauffage (idéalement 3 à 12 mois). Niveau d'action : 200 Bq/m³ en moyenne annuelle. Refaire le test après des rénovations ou travaux près des fondations, et tous les cinq ans avec un système d'atténuation.",
+          "materiel": "Trousse de mesure du radon à long terme (laboratoire certifié)",
+          "securite": null,
+          "recours_criteres": "Au-delà de 200 Bq/m³, faire appel à un professionnel certifié pour installer un système d'atténuation, dans l'année."
+        },
+        "en": {
+          "titre": "Measure radon",
+          "instructions": "Measure radon with a long-term device for at least 91 days, with 91 days in the heating season (ideally 3 to 12 months). Action level: 200 Bq/m³ annual average. Retest after renovations or work near the foundation, and every five years with a mitigation system.",
+          "materiel": "Long-term radon test kit (certified laboratory)",
+          "securite": null,
+          "recours_criteres": "Above 200 Bq/m³, hire a certified professional to install a mitigation system within a year."
+        }
+      }
+    },
+    {
+      "id": "t-040",
+      "code": "chauffe_eau_entretien",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "recommandee",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "chauffe_eau"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-25",
+          "titre": "Comment bien entretenir un chauffe-eau (Protégez-Vous, 2024-01-25)",
+          "organisme": "Protégez-Vous (Option consommateurs)",
+          "url": "https://www.protegez-vous.ca/habitation/entretien-chauffe-eau",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Entretenir le chauffe-eau",
+          "instructions": "Une fois par an, actionner la soupape de sûreté pour éliminer le calcaire; vidanger selon la source d'eau (non nécessaire à l'eau municipale; tous les 2 à 3 ans si l'eau est calcaire ou de puits, chaque année pour un appareil au gaz ou au mazout). Garder l'eau entre 50 et 60 °C.",
+          "materiel": "Tuyau d'arrosage, seau, gants",
+          "securite": "Eau très chaude : couper l'alimentation (courant ou gaz) et laisser refroidir avant la vidange; attention aux brûlures."
+        },
+        "en": {
+          "titre": "Maintain the water heater",
+          "instructions": "Once a year, operate the safety valve to remove scale; drain according to the water source (not needed with municipal water; every 2 to 3 years if the water is hard or from a well, yearly for a gas or oil unit). Keep water between 50 and 60 °C.",
+          "materiel": "Garden hose, bucket, gloves",
+          "securite": "Very hot water: cut power (electric or gas) and let it cool before draining; beware of burns."
+        }
+      }
+    },
+    {
+      "id": "t-041",
+      "code": "chauffe_eau_inspection_visuelle",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "chauffe_eau"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-25",
+          "titre": "Comment bien entretenir un chauffe-eau (Protégez-Vous, 2024-01-25)",
+          "organisme": "Protégez-Vous (Option consommateurs)",
+          "url": "https://www.protegez-vous.ca/habitation/entretien-chauffe-eau",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter visuellement le chauffe-eau",
+          "instructions": "Une fois par an, chercher fuites, corrosion, humidité ou traces d'eau à la base et aux raccords du chauffe-eau. Relever la date de fabrication sur la plaque : on remplace en général un chauffe-eau vers 15 ans, et certains assureurs l'exigent après 10 à 12 ans.",
+          "materiel": "Lampe de poche",
+          "securite": "Ne pas toucher aux raccords électriques ou de gaz; en cas de fuite, couper l'eau et l'alimentation puis appeler un plombier."
+        },
+        "en": {
+          "titre": "Visually inspect the water heater",
+          "instructions": "Once a year, look for leaks, corrosion, moisture or water marks at the base and connections of the water heater. Note the manufacture date on the label: a water heater is generally replaced at around 15 years, and some insurers require it after 10 to 12 years.",
+          "materiel": "Flashlight",
+          "securite": "Do not touch electrical or gas connections; if it leaks, shut off the water and power, then call a plumber."
+        }
+      }
+    },
+    {
+      "id": "t-042",
+      "code": "robinet_arret_principal",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester le robinet d'arrêt principal",
+          "instructions": "Repérer le robinet d'arrivée d'eau principale, informer les occupants de son emplacement et le manœuvrer une fois par an pour s'assurer qu'il ferme et rouvre.",
+          "materiel": null,
+          "securite": "Ne pas forcer un robinet grippé."
+        },
+        "en": {
+          "titre": "Test the main shut-off valve",
+          "instructions": "Locate the main water shut-off valve, tell all occupants where it is and operate it once a year to make sure it closes and reopens.",
+          "materiel": null,
+          "securite": "Do not force a seized valve."
+        }
+      }
+    },
+    {
+      "id": "t-043",
+      "code": "boyaux_electromenagers",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 20,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter les boyaux de la laveuse et du lave-vaisselle",
+          "instructions": "Inspecter les boyaux de raccordement, remplacer les rondelles d'étanchéité au besoin, tester les robinets d'arrêt et vérifier les joints de caoutchouc du lave-vaisselle.",
+          "materiel": "Rondelles, clé à molette",
+          "securite": "Fermer l'eau avant de débrancher un boyau."
+        },
+        "en": {
+          "titre": "Inspect washer and dishwasher hoses",
+          "instructions": "Inspect the supply hoses, replace washers as needed, test the shut-off valves and check the dishwasher's rubber door seals.",
+          "materiel": "Washers, adjustable wrench",
+          "securite": "Shut off the water before disconnecting a hose."
+        }
+      }
+    },
+    {
+      "id": "t-044",
+      "code": "robinets_exterieurs_hivernage",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 20,
+      "applicabilite": {
+        "type_composant": "robinet_exterieur"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Préparer les robinets extérieurs pour l'hiver",
+          "instructions": "Débrancher, vider et ranger les boyaux d'arrosage, purger au besoin boyaux et robinets d'alimentation. Pour un système d'irrigation, vidanger et purger à l'air comprimé.",
+          "materiel": "Clé, compresseur (irrigation)",
+          "securite": null
+        },
+        "en": {
+          "titre": "Prepare outdoor taps for winter",
+          "instructions": "Disconnect, drain and store garden hoses; drain hoses and supply taps if needed. For an irrigation system, drain and purge with compressed air.",
+          "materiel": "Wrench, compressor (irrigation)",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-045",
+      "code": "robinets_exterieurs_remise_service",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "robinet_exterieur"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Remettre en service les robinets extérieurs",
+          "instructions": "Rétablir l'alimentation des robinets extérieurs et installer les boyaux dès qu'il n'y a plus de risque de gel au sol; vérifier l'absence de fuite.",
+          "materiel": "Boyaux, clé",
+          "securite": null
+        },
+        "en": {
+          "titre": "Turn outdoor taps back on",
+          "instructions": "Restore supply to the outdoor taps and install hoses once there is no more risk of ground frost; check for leaks.",
+          "materiel": "Hoses, wrench",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-046",
+      "code": "joints_salle_bain",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter les joints de la salle de bains",
+          "instructions": "Inspecter les joints de céramique autour du bain et de la douche et le scellant de la baignoire; refaire les joints abîmés pour éviter les infiltrations d'eau et les moisissures.",
+          "materiel": "Scellant, grattoir, chiffon",
+          "securite": "Aérer pendant l'application du scellant."
+        },
+        "en": {
+          "titre": "Inspect bathroom grout and sealant",
+          "instructions": "Inspect the tile grout around the tub and shower and the tub sealant; redo damaged joints to prevent water infiltration and mould.",
+          "materiel": "Sealant, scraper, cloth",
+          "securite": "Ventilate while applying sealant."
+        }
+      }
+    },
+    {
+      "id": "t-047",
+      "code": "gel_tuyaux_prevention",
+      "categorie": "plomberie",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-14",
+          "titre": "Protection contre les dégâts d'eau et les inondations (page sans date)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/protegez-vous/securite-en-cas-de-phenomene-meteorologique-violent/protection-contre-les-degats-d-eau-et-les-inondations",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Protéger la plomberie du gel",
+          "instructions": "Par grand froid, laisser couler un filet d'eau la nuit dans les tuyaux exposés et ouvrir les portes des placards près d'un mur extérieur. En cas d'absence en hiver, vidanger la plomberie ou faire vérifier la maison régulièrement : le gel n'est pas toujours couvert par l'assurance.",
+          "materiel": null,
+          "securite": null
+        },
+        "en": {
+          "titre": "Protect plumbing from freezing",
+          "instructions": "In extreme cold, let a trickle of water run overnight in exposed pipes and open cabinet doors along exterior walls. If you are away in winter, drain the plumbing or have the house checked regularly: freeze damage may not be covered by insurance.",
+          "materiel": null,
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-048",
+      "code": "avertisseur_fumee_test",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 5,
+      "applicabilite": {
+        "type_composant": "avertisseur_fumee"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-01",
+          "titre": "Avertisseurs de fumée (Québec.ca, mis à jour le 2024-07-26)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/equipements-securite-incendie-maison/avertisseurs-de-fumee",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-17",
+          "titre": "Avertisseur de fumée (page sans date)",
+          "organisme": "Ville de Québec, Protection contre l'incendie",
+          "url": "https://www.ville.quebec.qc.ca/citoyens/incendie/prevention/conseils/conseils-avertisseur-fumee.aspx",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester les avertisseurs de fumée",
+          "instructions": "Appuyer sur le bouton d'essai de chaque avertisseur plusieurs secondes, une fois par mois. Il faut au moins un avertisseur par étage (sous-sol compris), près des chambres. Informer le centre de télésurveillance avant l'essai si l'appareil y est relié.",
+          "materiel": null,
+          "securite": "Bruit fort : prévenir les occupants; ne jamais peindre un avertisseur."
+        },
+        "en": {
+          "titre": "Test the smoke alarms",
+          "instructions": "Press and hold each alarm's test button for a few seconds once a month. You need at least one alarm per floor (basement included), near bedrooms. Notify the monitoring centre before testing if the alarm is connected to one.",
+          "materiel": null,
+          "securite": "Loud noise: warn occupants; never paint an alarm."
+        }
+      }
+    },
+    {
+      "id": "t-049",
+      "code": "avertisseur_fumee_piles",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 6,
+      "frequence_unite": "mois",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "avertisseur_fumee"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-17",
+          "titre": "Avertisseur de fumée (page sans date)",
+          "organisme": "Ville de Québec, Protection contre l'incendie",
+          "url": "https://www.ville.quebec.qc.ca/citoyens/incendie/prevention/conseils/conseils-avertisseur-fumee.aspx",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-01",
+          "titre": "Avertisseurs de fumée (Québec.ca, mis à jour le 2024-07-26)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/equipements-securite-incendie-maison/avertisseurs-de-fumee",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Remplacer les piles des avertisseurs de fumée",
+          "instructions": "Remplacer la pile des appareils à pile tous les six mois (Ville de Québec) et dès qu'un bip intermittent retentit ou à l'emménagement dans un nouveau logement. Les piles au lithium durent environ 10 ans.",
+          "materiel": "Piles neuves, escabeau",
+          "securite": "Échelle stable sur sol plan; ne jamais se tenir sur la dernière marche."
+        },
+        "en": {
+          "titre": "Replace smoke alarm batteries",
+          "instructions": "Replace the battery in battery-powered units every six months (Ville de Québec) and whenever an intermittent chirp sounds or when moving into a new home. Lithium batteries last about 10 years.",
+          "materiel": "New batteries, step ladder",
+          "securite": "Stable step ladder on level ground; never stand on the top step."
+        }
+      }
+    },
+    {
+      "id": "t-050",
+      "code": "avertisseur_fumee_remplacement",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 10,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "avertisseur_fumee"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-01",
+          "titre": "Avertisseurs de fumée (Québec.ca, mis à jour le 2024-07-26)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/equipements-securite-incendie-maison/avertisseurs-de-fumee",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-17",
+          "titre": "Avertisseur de fumée (page sans date)",
+          "organisme": "Ville de Québec, Protection contre l'incendie",
+          "url": "https://www.ville.quebec.qc.ca/citoyens/incendie/prevention/conseils/conseils-avertisseur-fumee.aspx",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Remplacer les avertisseurs de fumée",
+          "instructions": "Remplacer chaque avertisseur 10 ans après sa date de fabrication, ou plus tôt s'il est défectueux, peint ou endommagé. Nettoyer chaque année : aspirer délicatement le boîtier; ne jamais ouvrir un appareil photoélectrique.",
+          "materiel": "Avertisseur neuf, escabeau, aspirateur",
+          "securite": "Couper le courant avant de remplacer un appareil câblé."
+        },
+        "en": {
+          "titre": "Replace the smoke alarms",
+          "instructions": "Replace each alarm 10 years after its manufacture date, or sooner if it is faulty, painted or damaged. Clean yearly: gently vacuum the casing; never open a photoelectric unit.",
+          "materiel": "New alarm, step ladder, vacuum",
+          "securite": "Cut power before replacing a hardwired unit."
+        }
+      }
+    },
+    {
+      "id": "t-051",
+      "code": "avertisseur_co_test",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 1,
+      "frequence_unite": "mois",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 5,
+      "applicabilite": {
+        "type_composant": "avertisseur_co"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-02",
+          "titre": "Avertisseurs de monoxyde de carbone (Québec.ca, mis à jour le 2025-07-29)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/equipements-securite-incendie-maison/avertisseurs-de-monoxyde-de-carbone",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-15",
+          "titre": "Respirez sans risque grâce à un détecteur de monoxyde de carbone (2024-11-08)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/actualites-et-perspectives/au-point/respirez-sans-risque-grace-a-un-detecteur-de-monoxyde-de-carbone",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester les avertisseurs de monoxyde de carbone",
+          "instructions": "Tester chaque mois en appuyant sur le bouton d'essai; nettoyer chaque année en aspirant délicatement l'extérieur du boîtier. Installer un avertisseur à chaque étage, près des chambres et de la porte du garage attenant.",
+          "materiel": null,
+          "securite": "Ne jamais peindre l'appareil; en cas d'alarme réelle, sortir et appeler le 911."
+        },
+        "en": {
+          "titre": "Test carbon monoxide alarms",
+          "instructions": "Test monthly by pressing the test button; clean yearly by gently vacuuming the outside of the casing. Install an alarm on every floor, near bedrooms and the attached-garage door.",
+          "materiel": null,
+          "securite": "Never paint the unit; if a real alarm sounds, get out and call 911."
+        }
+      }
+    },
+    {
+      "id": "t-052",
+      "code": "avertisseur_co_remplacement",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 5,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "avertisseur_co"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-02",
+          "titre": "Avertisseurs de monoxyde de carbone (Québec.ca, mis à jour le 2025-07-29)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/equipements-securite-incendie-maison/avertisseurs-de-monoxyde-de-carbone",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-15",
+          "titre": "Respirez sans risque grâce à un détecteur de monoxyde de carbone (2024-11-08)",
+          "organisme": "Bureau d'assurance du Canada",
+          "url": "https://bac.ibc.ca/actualites-et-perspectives/au-point/respirez-sans-risque-grace-a-un-detecteur-de-monoxyde-de-carbone",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Remplacer les avertisseurs de monoxyde de carbone",
+          "instructions": "Remplacer l'appareil à la date indiquée par le fabricant (durée de vie limitée; les guides citent 5 à 10 ans) et les piles lors d'un bip intermittent.",
+          "materiel": "Avertisseur neuf",
+          "securite": "Remplacer immédiatement un appareil qui bipe encore avec des piles neuves."
+        },
+        "en": {
+          "titre": "Replace carbon monoxide alarms",
+          "instructions": "Replace the unit by the manufacturer's date (limited lifespan; guides cite 5 to 10 years) and its batteries on an intermittent chirp.",
+          "materiel": "New alarm",
+          "securite": "Replace immediately a unit that keeps beeping with new batteries."
+        }
+      }
+    },
+    {
+      "id": "t-053",
+      "code": "prises_exterieures_ddft",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "prise_exterieure"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-28",
+          "titre": "Prévenir les risques d'incendie liés à l'électricité (Québec.ca, mis à jour le 2026-11-16)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/electricite",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Tester les prises extérieures",
+          "instructions": "Tester les prises extérieures : elles doivent avoir un couvercle protecteur étanche et un disjoncteur différentiel (DDFT). Remplacer immédiatement tout couvercle endommagé.",
+          "materiel": "Testeur de prise ou lampe",
+          "securite": "Mains sèches; ne pas toucher des fils dénudés.",
+          "recours_criteres": "Tout dysfonctionnement ou travail sur le câblage relève d'un maître électricien."
+        },
+        "en": {
+          "titre": "Test outdoor outlets",
+          "instructions": "Test the outdoor outlets: they must have a weatherproof cover and a ground-fault circuit interrupter (GFCI). Replace any damaged cover immediately.",
+          "materiel": "Outlet tester or lamp",
+          "securite": "Dry hands; never touch bare wires.",
+          "recours_criteres": "Any malfunction or wiring work is for a master electrician."
+        }
+      }
+    },
+    {
+      "id": "t-054",
+      "code": "panneau_electrique_inspection",
+      "categorie": "electricite_securite",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "panneau_electrique"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-28",
+          "titre": "Prévenir les risques d'incendie liés à l'électricité (Québec.ca, mis à jour le 2026-11-16)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/electricite",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-27",
+          "titre": "Entretien préventif des immeubles (Québec.ca, mis à jour le 2026-10-08)",
+          "organisme": "Gouvernement du Québec, Société d'habitation du Québec",
+          "url": "https://www.quebec.ca/habitation-territoire/espace-partenaires-informations-habitation/guides-references-partenaires-habitation/entretien-preventif-immeubles-partenaires-habitation",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter le panneau électrique",
+          "instructions": "Vérifier que le couvercle protecteur est en place, qu'il n'est ni peint ni anormalement chaud et que rien ne l'obstrue. Si un fusible saute, chercher d'abord une surcharge du circuit.",
+          "materiel": "Lampe de poche",
+          "securite": "Ne jamais ouvrir le couvercle interne du panneau.",
+          "recours_criteres": "Faire appel à un maître électricien si le panneau chauffe, si un fusible ou disjoncteur saute sans cause apparente, ou pour tout travail."
+        },
+        "en": {
+          "titre": "Inspect the electrical panel",
+          "instructions": "Check that the protective cover is in place, not painted, not abnormally hot and not obstructed. If a fuse blows, first look for an overloaded circuit.",
+          "materiel": "Flashlight",
+          "securite": "Never open the panel's inner cover.",
+          "recours_criteres": "Call a master electrician if the panel is hot, if a fuse or breaker trips with no apparent cause, or for any work."
+        }
+      }
+    },
+    {
+      "id": "t-055",
+      "code": "garde_corps_terrasse",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "terrasse"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier escaliers, balcons et garde-corps",
+          "instructions": "Examiner l'état des escaliers, balcons, rampes et garde-corps; tester leur solidité et réparer au besoin.",
+          "materiel": "Tournevis, vis, niveau",
+          "securite": "Ne pas s'appuyer sur un garde-corps douteux."
+        },
+        "en": {
+          "titre": "Check stairs, balconies and railings",
+          "instructions": "Examine the condition of stairs, balconies, handrails and guardrails; test their solidity and repair as needed.",
+          "materiel": "Screwdriver, screws, level",
+          "securite": "Do not lean on a doubtful railing."
+        }
+      }
+    },
+    {
+      "id": "t-056",
+      "code": "parements_inspection",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "parement"
+      },
+      "responsabilite": "a_verifier",
+      "sources": [
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter les parements extérieurs",
+          "instructions": "Inspecter les parements (aluminium, vinyle, bois); réparer les éléments mal ancrés, remplacer ceux qui sont fissurés, écaillés ou moisis, et colmater les ouvertures où entrent animaux et insectes.",
+          "materiel": "Jumelles, marteau, scellant",
+          "securite": null
+        },
+        "en": {
+          "titre": "Inspect exterior cladding",
+          "instructions": "Inspect the cladding (aluminum, vinyl, wood); repair loose pieces, replace those that are cracked, flaking or mouldy, and seal openings where animals and insects can enter.",
+          "materiel": "Binoculars, hammer, sealant",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-057",
+      "code": "entree_asphalte",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "automne",
+      "niveau": "facultative",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 45,
+      "applicabilite": {
+        "type_composant": "entree_asphalte"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Réparer l'entrée d'asphalte",
+          "instructions": "Réparer fissures et nids-de-poule de l'entrée avant l'hiver, et au printemps récupérer le sable et le gravier et arroser abondamment les traces de sels.",
+          "materiel": "Scellant à asphalte, pelle, balai",
+          "securite": null
+        },
+        "en": {
+          "titre": "Repair the asphalt driveway",
+          "instructions": "Repair cracks and potholes before winter, and in spring collect sand and gravel and rinse off salt residue generously.",
+          "materiel": "Asphalt sealant, shovel, broom",
+          "securite": null
+        }
+      }
+    },
+    {
+      "id": "t-058",
+      "code": "piscine_securite",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "obligatoire",
+      "competence": "intermediaire",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "piscine"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-08",
+          "titre": "Sécurisez votre piscine extérieure pour prévenir tout risque de noyade (Québec.ca, mis à jour le 2025-08-20)",
+          "organisme": "Gouvernement du Québec, ministère des Affaires municipales et de l'Habitation",
+          "url": "https://www.quebec.ca/habitation-territoire/piscines-et-spas/securite-piscines-residentielles/securisez-piscine",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier la sécurité de la piscine",
+          "instructions": "Piscine extérieure de 60 cm de profondeur ou plus : le Règlement sur la sécurité des piscines résidentielles s'applique (conformité obligatoire, piscines antérieures à 2010 au plus tard le 30 septembre 2027). Vérifier le mécanisme de verrouillage de la porte et de l'échelle et cadenasser les produits dangereux (chlore, carburant).",
+          "materiel": "Formulaire d'autoévaluation de la municipalité, guide d'application",
+          "securite": "Risque de noyade : surveillance constante des enfants."
+        },
+        "en": {
+          "titre": "Check pool safety",
+          "instructions": "Outdoor pool 60 cm deep or more: the Residential Swimming Pool Safety Regulation applies (compliance is mandatory, pools installed before 2010 by September 30, 2027 at the latest). Check the gate and ladder locking mechanism and lock up hazardous products (chlorine, fuel).",
+          "materiel": "Municipal self-assessment form, application guide",
+          "securite": "Drowning risk: constant supervision of children."
+        }
+      }
+    },
+    {
+      "id": "t-059",
+      "code": "bbq_propane_verification",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {
+        "type_composant": "bbq"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-16",
+          "titre": "Barbecue et propane (page sans date)",
+          "organisme": "Ville de Québec, Protection contre l'incendie",
+          "url": "https://www.ville.quebec.qc.ca/citoyens/incendie/prevention/conseils/conseils-barbecue.aspx",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-05",
+          "titre": "Prévenir les risques d'incendie dans un garage résidentiel (Québec.ca, mis à jour le 2026-09-17)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-dans-un-garage-residentiel",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-18",
+          "titre": "Entretien de votre maison en automne (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-automne",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier le barbecue au propane",
+          "instructions": "Au moins une fois par an, vaporiser de l'eau savonneuse sur les raccords et le tuyau : des bulles indiquent une fuite. Fermer la bonbonne, purger le tuyau, réparer ou remplacer. Ranger les bonbonnes à l'extérieur, jamais dans la maison, le garage ou un cabanon.",
+          "materiel": "Eau savonneuse, vaporisateur",
+          "securite": "Propane inflammable : aucune flamme pendant le test; garder le BBQ à plus de 60 cm des ouvertures."
+        },
+        "en": {
+          "titre": "Check the propane barbecue",
+          "instructions": "At least once a year, spray soapy water on the fittings and hose: bubbles mean a leak. Close the cylinder, purge the hose, repair or replace. Store cylinders outdoors, never inside the house, garage or shed.",
+          "materiel": "Soapy water, spray bottle",
+          "securite": "Propane is flammable: no flame during the test; keep the BBQ more than 60 cm from openings."
+        }
+      }
+    },
+    {
+      "id": "t-060",
+      "code": "arbres_degagement",
+      "categorie": "exterieur_amenagement",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "ete",
+      "niveau": "facultative",
+      "competence": "intermediaire",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 60,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-20",
+          "titre": "Entretien de votre maison en été (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-ete",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-12",
+          "titre": "Thermopompe en hiver : chauffage et économies (page sans date)",
+          "organisme": "Hydro-Québec",
+          "url": "https://www.hydroquebec.com/residentiel/mieux-consommer/conseils/thermopompe-chauffage-hiver.html",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Dégager les arbres et arbustes",
+          "instructions": "Tailler arbres et arbustes qui touchent la maison, le garage ou le cabanon, bloquent un passage ou une prise d'air, ou s'approchent de la thermopompe, qu'il faut garder dégagée.",
+          "materiel": "Sécateur, scie à élaguer",
+          "securite": "Rester loin des fils électriques; échelle stable.",
+          "recours_criteres": "Faire appel à un émondeur ou à Hydro-Québec près des fils électriques ou pour les gros arbres."
+        },
+        "en": {
+          "titre": "Clear trees and shrubs",
+          "instructions": "Trim trees and shrubs that touch the house, garage or shed, block a path or air intake, or approach the heat pump, which must be kept clear.",
+          "materiel": "Pruners, pruning saw",
+          "securite": "Stay away from power lines; stable ladder.",
+          "recours_criteres": "Call an arborist or Hydro-Québec near power lines or for large trees."
+        }
+      }
+    },
+    {
+      "id": "t-061",
+      "code": "extincteur_verification",
+      "categorie": "interieur_prevention",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 10,
+      "applicabilite": {
+        "type_composant": "extincteur"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-05",
+          "titre": "Prévenir les risques d'incendie dans un garage résidentiel (Québec.ca, mis à jour le 2026-09-17)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-dans-un-garage-residentiel",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier les extincteurs",
+          "instructions": "Vérifier la pression et l'état des extincteurs et les faire recharger ou remplacer au besoin. Au garage, garder un extincteur tout usage de cote 2A 10BC.",
+          "materiel": null,
+          "securite": "Ne pas utiliser un extincteur périmé; en cas d'incendie, sortir et appeler le 911."
+        },
+        "en": {
+          "titre": "Check fire extinguishers",
+          "instructions": "Check pressure and condition of extinguishers and have them recharged or replaced as needed. In the garage, keep a multipurpose extinguisher rated 2A 10BC.",
+          "materiel": null,
+          "securite": "Do not use an expired extinguisher; in a fire, get out and call 911."
+        }
+      }
+    },
+    {
+      "id": "t-062",
+      "code": "plan_evacuation_exercice",
+      "categorie": "interieur_prevention",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-07",
+          "titre": "Drawing up a home evacuation plan in case of fire (Québec.ca, mis à jour le 2025-10-10)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/en/public-safety-emergencies/emergency-situations-disasters-and-natural-hazards/what-to-do-before-during-after-emergency-disaster/evacuate-home/home-evacuation-plan-fire",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Faire un exercice d'évacuation incendie",
+          "instructions": "Dessiner le plan de chaque étage (issues, deux sorties par pièce, point de rassemblement en tout temps, emplacement des avertisseurs et extincteurs) puis faire un exercice avec tous les occupants au moins une fois par an, en visant moins de trois minutes.",
+          "materiel": "Papier, crayons",
+          "securite": "Vérifier d'abord le bon fonctionnement des avertisseurs."
+        },
+        "en": {
+          "titre": "Hold a fire evacuation drill",
+          "instructions": "Draw the plan of each floor (exits, two ways out of each room, all-season meeting point, locations of alarms and extinguishers), then run a drill with everyone at least once a year, aiming for under three minutes.",
+          "materiel": "Paper, pencils",
+          "securite": "First check that the alarms work."
+        }
+      }
+    },
+    {
+      "id": "t-063",
+      "code": "rallonges_multiprises",
+      "categorie": "interieur_prevention",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": null,
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": true,
+      "recours": "recommande",
+      "duree_minutes": 15,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-28",
+          "titre": "Prévenir les risques d'incendie liés à l'électricité (Québec.ca, mis à jour le 2026-11-16)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/electricite",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-04",
+          "titre": "Prévenir les risques d'incendie en lien avec les appareils électriques (Québec.ca, mis à jour le 2026-11-25)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-en-lien-avec-les-appareils-electriques",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Inspecter rallonges et multiprises",
+          "instructions": "Remplacer toute rallonge endommagée ou qui chauffe; n'utiliser que des rallonges certifiées (ULC ou CSA), temporaires, déroulées en entier; ne pas les coincer sous un tapis. Réserver les multiprises aux appareils à faible consommation.",
+          "materiel": null,
+          "securite": "Débrancher en tirant sur la fiche, jamais sur le câble; ne jamais couper la troisième broche.",
+          "recours_criteres": "Pour un usage permanent, faire installer des prises supplémentaires par un maître électricien."
+        },
+        "en": {
+          "titre": "Inspect extension cords and power strips",
+          "instructions": "Replace any damaged or warm extension cord; use only certified cords (ULC or CSA), temporary and fully unrolled; do not pinch them under a rug. Reserve power strips for low-consumption devices.",
+          "materiel": null,
+          "securite": "Unplug by the plug, never the cord; never cut the third prong.",
+          "recours_criteres": "For permanent use, have extra outlets installed by a master electrician."
+        }
+      }
+    },
+    {
+      "id": "t-064",
+      "code": "produits_dangereux_garage",
+      "categorie": "interieur_prevention",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "printemps",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 30,
+      "applicabilite": {
+        "type_composant": "garage"
+      },
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-05",
+          "titre": "Prévenir les risques d'incendie dans un garage résidentiel (Québec.ca, mis à jour le 2026-09-17)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/prevenir-les-risques-dincendie-dans-un-garage-residentiel",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-19",
+          "titre": "Entretien de votre maison au printemps (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-au-printemps",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Trier les produits dangereux du garage",
+          "instructions": "Regrouper les produits par catégorie, utiliser des contenants homologués, ne pas dépasser 50 L de liquides combustibles (dont 30 L d'inflammables) au garage ou cabanon, jeter les chiffons huileux dans un contenant métallique à couvercle et porter huile, peinture et solvants au centre de récupération.",
+          "materiel": "Contenants homologués, contenant métallique à couvercle",
+          "securite": "Aucune bouteille de propane à l'intérieur; garder les allées dégagées."
+        },
+        "en": {
+          "titre": "Sort hazardous products in the garage",
+          "instructions": "Group products by category, use approved containers, stay under 50 L of combustible liquids (30 L flammable at most) in the garage or shed, put oily rags in a lidded metal container and take oil, paint and solvents to the collection centre.",
+          "materiel": "Approved containers, lidded metal container",
+          "securite": "No propane cylinders indoors; keep walkways clear."
+        }
+      }
+    },
+    {
+      "id": "t-065",
+      "code": "issues_secours_verrouillage",
+      "categorie": "interieur_prevention",
+      "frequence_valeur": 1,
+      "frequence_unite": "annee",
+      "saison": "hiver",
+      "niveau": "recommandee",
+      "competence": "debutant",
+      "recours_pro": false,
+      "recours": "aucun",
+      "duree_minutes": 15,
+      "applicabilite": {},
+      "responsabilite": "privative",
+      "sources": [
+        {
+          "id": "src-21",
+          "titre": "Guide d'entretien de votre maison en hiver (2020-09-28)",
+          "organisme": "CAA-Québec",
+          "url": "https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/entretien-de-la-maison-guide-par-saison/entretien-de-votre-maison-en-hiver",
+          "consultee_le": "2026-12-12"
+        },
+        {
+          "id": "src-07",
+          "titre": "Drawing up a home evacuation plan in case of fire (Québec.ca, mis à jour le 2025-10-10)",
+          "organisme": "Gouvernement du Québec, ministère de la Sécurité publique",
+          "url": "https://www.quebec.ca/en/public-safety-emergencies/emergency-situations-disasters-and-natural-hazards/what-to-do-before-during-after-emergency-disaster/evacuate-home/home-evacuation-plan-fire",
+          "consultee_le": "2026-12-12"
+        }
+      ],
+      "valide_le": "2026-12-12",
+      "version": 1,
+      "traductions": {
+        "fr": {
+          "titre": "Vérifier les issues de secours",
+          "instructions": "Vérifier que portes et fenêtres servant d'issues de secours s'ouvrent librement et que leurs dispositifs de verrouillage fonctionnent; déneiger les issues du sous-sol; vérifier garde-corps et mains courantes.",
+          "materiel": null,
+          "securite": null
+        },
+        "en": {
+          "titre": "Check emergency exits",
+          "instructions": "Check that doors and windows used as emergency exits open freely and that their locking devices work; clear snow from basement exits; check guardrails and handrails.",
+          "materiel": null,
+          "securite": null
+        }
+      }
+    }
+  ]
+}
