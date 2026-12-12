@@ -22,6 +22,8 @@ const toit = {
   dureeVieAns: 25,
   statut: "en_service",
   remplacementPrevu: "2045-03-15",
+  responsabilite: "a_verifier",
+  alerteResponsabilite: true,
 };
 
 const rendre = () =>
@@ -48,12 +50,14 @@ it("convertit le formulaire : vide devient null, durée convertie", () => {
     dateRemplacement: "",
     dureeVieAns: "15",
     statut: "en_service",
+    responsabilite: "",
   });
   expect(s).toMatchObject({
     proprieteId: "p1",
     marque: null,
     dateRemplacement: null,
     dureeVieAns: 15,
+    responsabilite: null,
   });
 });
 
@@ -97,6 +101,49 @@ it("modifie puis ne supprime qu'après confirmation", async () => {
   expect(invoke).not.toHaveBeenCalledWith("composant_supprimer", expect.anything());
   fireEvent.click(screen.getByText("Confirmer la suppression du composant"));
   await waitFor(() => expect(invoke).toHaveBeenCalledWith("composant_supprimer", { id: "k1" }));
+});
+
+it("alerte pour un composant à vérifier et permet de saisir la responsabilité", async () => {
+  invoke.mockImplementation(async (cmd: string) =>
+    cmd === "type_composant_lister" ? types : cmd === "composant_lister" ? [toit] : toit,
+  );
+  rendre();
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Responsabilité à vérifier \(1/);
+  fireEvent.click(screen.getByText("Modifier"));
+  fireEvent.change(screen.getByLabelText("Responsabilité"), {
+    target: { value: "commune_restreinte" },
+  });
+  fireEvent.click(screen.getByText("Enregistrer"));
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith("composant_modifier", {
+      id: "k1",
+      saisie: expect.objectContaining({ responsabilite: "commune_restreinte" }),
+    }),
+  );
+});
+
+it("adapte une règle de copropriété de la propriété", async () => {
+  invoke.mockImplementation(async (cmd: string) =>
+    cmd === "type_composant_lister"
+      ? types
+      : cmd === "regle_copropriete_definir"
+        ? { "tc-toiture": "commune" }
+        : cmd === "regles_copropriete"
+          ? {}
+          : [],
+  );
+  rendre();
+  fireEvent.change(await screen.findByLabelText("Toiture"), { target: { value: "commune" } });
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith("regle_copropriete_definir", {
+      proprieteId: "p1",
+      typeId: "tc-toiture",
+      responsabilite: "commune",
+    }),
+  );
+  await waitFor(() =>
+    expect((screen.getByLabelText("Toiture") as HTMLSelectElement).value).toBe("commune"),
+  );
 });
 
 it("affiche l'erreur de validation du backend et garde le formulaire", async () => {
