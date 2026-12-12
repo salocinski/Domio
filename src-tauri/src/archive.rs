@@ -36,7 +36,7 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 7] = [
+const TABLES: [(&str, &str); 9] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
@@ -44,6 +44,8 @@ const TABLES: [(&str, &str); 7] = [
     ("propriete", ""),
     ("propriete_info", ""),
     ("composant", ""),
+    ("composant_garantie", ""),
+    ("composant_document", ""),
     ("occurrence", ""),
     ("realisation", ""),
     ("photo", ""),
@@ -151,7 +153,7 @@ pub fn hex(octets: &[u8]) -> String {
     octets.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn sha256_hex(donnees: &[u8]) -> String {
+pub(crate) fn sha256_hex(donnees: &[u8]) -> String {
     hex(&Sha256::digest(donnees))
 }
 
@@ -261,7 +263,7 @@ fn construire_index(conn: &Connection) -> Result<Index, Echec> {
             for (i, nom) in noms.iter().enumerate() {
                 d.insert(nom.clone(), json_de(l.get_ref(i)?)?);
             }
-            if table == "photo" {
+            if matches!(table, "photo" | "composant_document") {
                 let (sha, taille, chemin) = (
                     d["sha256"].as_str().unwrap_or_default().to_string(),
                     d["taille"].as_u64().unwrap_or(u64::MAX),
@@ -696,7 +698,7 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
         if d.is_empty() || d.keys().any(|k| !colonnes[table].contains(k)) {
             return Err(Echec::msg("Archive incompatible avec le schéma local."));
         }
-        if table == "photo" {
+        if matches!(table, "photo" | "composant_document") {
             let chemin = d.get("chemin").and_then(Value::as_str).unwrap_or_default();
             let sha = d.get("sha256").and_then(Value::as_str).unwrap_or_default();
             if !chemin_sur(chemin) || !p.blobs.contains(sha) {
@@ -822,6 +824,10 @@ mod tests {
     /// Une propriété avec une réalisation et une photo (fichier réel), plus des préférences.
     fn remplir(p: &Poste, nom: &str, photo: &[u8]) {
         let c = p.conn.lock().unwrap();
+        let doc = b"doc-1";
+        let d = sha256_hex(doc);
+        std::fs::create_dir_all(p.dossier.path().join("documents")).unwrap();
+        std::fs::write(p.dossier.path().join(format!("documents/{d}.pdf")), doc).unwrap();
         let s = sha256_hex(photo);
         std::fs::create_dir_all(p.dossier.path().join("photos")).unwrap();
         std::fs::write(p.dossier.path().join(format!("photos/{s}.jpg")), photo).unwrap();
@@ -830,10 +836,13 @@ mod tests {
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','{nom}','maison','t','t');
              INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','p','tc','a_verifier','t','t');
              INSERT INTO propriete_info VALUES ('p','toiture','Bardeaux',2015,NULL,'t','t');
+             INSERT INTO composant_garantie (composant_id, fin, updated_at) VALUES ('co','2030-05-01','t');
+             INSERT INTO composant_document (id, composant_id, nom, chemin, sha256, taille, created_at) VALUES ('d','co','facture.pdf','documents/{d}.pdf','{d}',{},'t');
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
              INSERT INTO photo VALUES ('ph','r','photos/{s}.jpg','{s}',{},'t');
              INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');",
+            doc.len(),
             photo.len()
         ))
         .unwrap();
@@ -908,6 +917,12 @@ mod tests {
             2015
         );
         assert_eq!(nombre(&b, "SELECT cout_cents FROM realisation"), 1250);
+        assert_eq!(nombre(&b, "SELECT count(*) FROM composant_garantie"), 1);
+        let d = sha256_hex(b"doc-1");
+        assert_eq!(
+            std::fs::read(b.dossier.path().join(format!("documents/{d}.pdf"))).unwrap(),
+            b"doc-1"
+        );
         assert_eq!(
             nombre(
                 &b,

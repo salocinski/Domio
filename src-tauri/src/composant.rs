@@ -121,7 +121,7 @@ pub fn remplacement_prevu(
     Some(format!("{a:04}-{m:02}-{j:02}"))
 }
 
-fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
+pub(crate) fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
     let v = v.as_deref().map(str::trim).filter(|s| !s.is_empty());
     match v {
         Some(s) if s.chars().count() > max => Err(format!("{champ} : {max} caractères au plus.")),
@@ -129,15 +129,19 @@ fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, 
     }
 }
 
-fn date(v: &Option<String>, champ: &str) -> Result<Option<String>, String> {
+pub(crate) fn date(v: &Option<String>, champ: &str) -> Result<Option<String>, String> {
     match v.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         Some(s) if jour(s).is_none() => Err(format!("{champ} : date AAAA-MM-JJ attendue.")),
         other => Ok(other.map(String::from)),
     }
 }
 
-fn erreur_base<E>(_: E) -> String {
+pub(crate) fn erreur_base<E>(_: E) -> String {
     "Base locale : opération impossible.".into()
+}
+
+pub(crate) fn existe_composant(c: &Connection, id: &str) -> Result<bool, String> {
+    existe(c, "SELECT 1 FROM composant WHERE id=?1", id)
 }
 
 fn existe(c: &Connection, sql: &str, id: &str) -> Result<bool, String> {
@@ -200,7 +204,7 @@ fn valider(c: &Connection, s: &Saisie) -> Result<Composant, String> {
     Ok(p)
 }
 
-fn nouvel_id() -> Result<String, String> {
+pub(crate) fn nouvel_id() -> Result<String, String> {
     let mut o = [0u8; 16];
     getrandom::fill(&mut o).map_err(|_| "Génération d'identifiant impossible.".to_string())?;
     Ok(o.iter().map(|b| format!("{b:02x}")).collect())
