@@ -4,6 +4,7 @@ import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/composant.rs (qui revalide tout).
 const STATUTS = ["en_service", "a_remplacer", "remplace"] as const;
+const RESPONSABILITES = ["privative", "commune", "commune_restreinte", "a_verifier"] as const;
 
 type TypeComposant = { id: string; code: string; libelleFr: string; libelleEn: string };
 type Composant = {
@@ -18,6 +19,8 @@ type Composant = {
   dureeVieAns: number | null;
   statut: string;
   remplacementPrevu: string | null;
+  responsabilite: string;
+  alerteResponsabilite: boolean;
 };
 
 type Formulaire = Record<
@@ -29,7 +32,8 @@ type Formulaire = Record<
   | "dateInstallation"
   | "dateRemplacement"
   | "dureeVieAns"
-  | "statut",
+  | "statut"
+  | "responsabilite",
   string
 >;
 
@@ -43,6 +47,7 @@ const VIDE: Formulaire = {
   dateRemplacement: "",
   dureeVieAns: "",
   statut: "en_service",
+  responsabilite: "",
 };
 
 const enFormulaire = (c: Composant): Formulaire => ({
@@ -55,6 +60,7 @@ const enFormulaire = (c: Composant): Formulaire => ({
   dateRemplacement: c.dateRemplacement ?? "",
   dureeVieAns: c.dureeVieAns?.toString() ?? "",
   statut: c.statut,
+  responsabilite: c.responsabilite,
 });
 
 const texte = (v: string) => v.trim() || null;
@@ -71,6 +77,7 @@ export const versSaisie = (proprieteId: string, f: Formulaire) => ({
   dateRemplacement: texte(f.dateRemplacement),
   dureeVieAns: f.dureeVieAns.trim() === "" ? null : Number(f.dureeVieAns),
   statut: f.statut,
+  responsabilite: f.responsabilite || null, // vide : règle de la propriété, sinon « à vérifier »
 });
 
 export default function Composants({ proprieteId, nom }: { proprieteId: string; nom: string }) {
@@ -81,6 +88,7 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
   const [edite, setEdite] = useState<string | null>(null);
   const [aSupprimer, setASupprimer] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [regles, setRegles] = useState<Record<string, string>>({});
 
   const charger = useCallback(
     () =>
@@ -91,10 +99,13 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
   );
   useEffect(() => {
     void charger();
+    invoke<Record<string, string>>("regles_copropriete", { proprieteId })
+      .then(setRegles)
+      .catch((e) => setErreur(String(e)));
     invoke<TypeComposant[]>("type_composant_lister")
       .then(setTypes)
       .catch((e) => setErreur(String(e)));
-  }, [charger]);
+  }, [charger, proprieteId]);
 
   const libelleType = (id: string) => {
     const x = types.find((y) => y.id === id);
@@ -125,6 +136,23 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
     }
   }
 
+  async function definirRegle(typeId: string, responsabilite: string) {
+    try {
+      setRegles(
+        await invoke<Record<string, string>>("regle_copropriete_definir", {
+          proprieteId,
+          typeId,
+          responsabilite: responsabilite || null,
+        }),
+      );
+      setErreur(null);
+    } catch (err) {
+      setErreur(String(err));
+    }
+  }
+
+  const aVerifier = liste.filter((c) => c.alerteResponsabilite).length;
+
   async function supprimer(id: string) {
     try {
       await invoke("composant_supprimer", { id });
@@ -139,12 +167,13 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
   return (
     <section aria-label={t("co.titre", { nom })}>
       <h3>{t("co.titre", { nom })}</h3>
+      {aVerifier > 0 && <p role="alert">{t("co.alerteResp", { n: String(aVerifier) })}</p>}
       {liste.length === 0 && <p>{t("co.aucun")}</p>}
       <ul>
         {liste.map((c) => (
           <li key={c.id}>
             <strong>{c.libelle ?? libelleType(c.typeId)}</strong> — {libelleType(c.typeId)} (
-            {t(`co.statut.${c.statut}` as Cle)})
+            {t(`co.statut.${c.statut}` as Cle)}) · {t(`co.resp.${c.responsabilite}` as Cle)}
             {c.remplacementPrevu && ` · ${t("co.prevu", { date: c.remplacementPrevu })}`}{" "}
             <button
               onClick={() => {
@@ -223,6 +252,17 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
             </select>
           </label>
           <label>
+            {t("co.resp")}
+            <select {...champ("responsabilite")}>
+              <option value="">{t("co.regle.aucune")}</option>
+              {RESPONSABILITES.map((v) => (
+                <option key={v} value={v}>
+                  {t(`co.resp.${v}` as Cle)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
             {t("co.description")}
             <textarea maxLength={2000} {...champ("description")} />
           </label>
@@ -239,6 +279,26 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
           </button>
         </form>
       )}
+      <details>
+        <summary>{t("co.regles")}</summary>
+        <p>{t("co.reglesAide")}</p>
+        {types.map((x) => (
+          <label key={x.id}>
+            {langue === "fr" ? x.libelleFr : x.libelleEn}
+            <select
+              value={regles[x.id] ?? ""}
+              onChange={(e) => void definirRegle(x.id, e.currentTarget.value)}
+            >
+              <option value="">{t("co.regle.aucune")}</option>
+              {RESPONSABILITES.map((v) => (
+                <option key={v} value={v}>
+                  {t(`co.resp.${v}` as Cle)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </details>
       {erreur && <p role="alert">{erreur}</p>}
     </section>
   );

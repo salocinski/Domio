@@ -171,6 +171,29 @@ fn composant_modifier(
 }
 
 #[tauri::command]
+fn regles_copropriete(
+    b: Base,
+    propriete_id: String,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::regles(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn regle_copropriete_definir(
+    b: Base,
+    propriete_id: String,
+    type_id: String,
+    responsabilite: Option<String>,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::definir_regle(
+        &*verrou(&b)?,
+        &propriete_id,
+        &type_id,
+        responsabilite.as_deref(),
+    )
+}
+
+#[tauri::command]
 fn composant_supprimer(b: Base, id: String) -> Result<(), String> {
     composant::supprimer(&*verrou(&b)?, &id)
 }
@@ -214,7 +237,9 @@ pub fn run() {
             composant_lister,
             composant_creer,
             composant_modifier,
-            composant_supprimer
+            composant_supprimer,
+            regles_copropriete,
+            regle_copropriete_definir
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
