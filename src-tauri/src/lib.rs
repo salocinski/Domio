@@ -6,6 +6,7 @@ mod composant;
 mod db;
 mod journal;
 mod propriete;
+mod propriete_info;
 mod sauvegarde;
 mod secrets;
 mod telegram;
@@ -131,6 +132,21 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn propriete_info_lister(b: Base, id: String) -> Result<Vec<propriete_info::Info>, String> {
+    propriete_info::lister(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn propriete_info_enregistrer(
+    b: Base,
+    id: String,
+    rubrique: String,
+    saisie: propriete_info::Saisie,
+) -> Result<(), String> {
+    propriete_info::enregistrer(&*verrou(&b)?, &id, &rubrique, &saisie)
+}
+
+#[tauri::command]
 fn type_composant_lister(b: Base) -> Result<Vec<composant::TypeComposant>, String> {
     composant::types(&*verrou(&b)?)
 }
@@ -192,6 +208,8 @@ pub fn run() {
             propriete_creer,
             propriete_modifier,
             propriete_supprimer,
+            propriete_info_lister,
+            propriete_info_enregistrer,
             type_composant_lister,
             composant_lister,
             composant_creer,
