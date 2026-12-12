@@ -10,6 +10,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0002_propriete_champs.sql"),
     include_str!("../migrations/0003_tache_fiche.sql"),
     include_str!("../migrations/0004_tache_recours.sql"),
+    include_str!("../migrations/0005_propriete_info.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -93,10 +94,10 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 4);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 5);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
-            16
+            17
         );
         assert_eq!(
             nombre(
@@ -112,7 +113,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 4);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 5);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
