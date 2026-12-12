@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import InfosComplementaires from "./InfosComplementaires";
 import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/propriete.rs (qui revalide tout).
@@ -104,6 +105,7 @@ export default function Proprietes() {
   const [form, setForm] = useState<Formulaire | null>(null);
   const [edite, setEdite] = useState<string | null>(null); // id en cours de modification
   const [aSupprimer, setASupprimer] = useState<string | null>(null);
+  const [infosOuvertes, setInfosOuvertes] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
   const charger = useCallback(
@@ -178,6 +180,10 @@ export default function Proprietes() {
             ) : (
               <button onClick={() => setASupprimer(p.id)}>{t("pr.supprimer")}</button>
             )}
+            <button onClick={() => setInfosOuvertes(infosOuvertes === p.id ? null : p.id)}>
+              {t(infosOuvertes === p.id ? "pi.fermer" : "pi.ouvrir")}
+            </button>
+            {infosOuvertes === p.id && <InfosComplementaires proprieteId={p.id} />}
           </li>
         ))}
       </ul>

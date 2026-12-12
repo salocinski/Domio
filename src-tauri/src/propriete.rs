@@ -63,7 +63,7 @@ fn depuis_ligne(r: &Row) -> rusqlite::Result<Propriete> {
 }
 
 /// Texte facultatif : espaces retirés, vide devient absent, longueur bornée.
-fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
+pub(crate) fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
     let v = v.as_deref().map(str::trim).filter(|s| !s.is_empty());
     match v {
         Some(s) if s.chars().count() > max => Err(format!("{champ} : {max} caractères au plus.")),
@@ -71,7 +71,12 @@ fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, 
     }
 }
 
-fn borne(v: Option<i64>, min: i64, max: i64, champ: &str) -> Result<Option<i64>, String> {
+pub(crate) fn borne(
+    v: Option<i64>,
+    min: i64,
+    max: i64,
+    champ: &str,
+) -> Result<Option<i64>, String> {
     match v {
         Some(n) if !(min..=max).contains(&n) => {
             Err(format!("{champ} : valeur entre {min} et {max} attendue."))
@@ -88,7 +93,7 @@ fn dans_liste(v: &Option<String>, liste: &[&str], champ: &str) -> Result<Option<
 }
 
 /// Année civile courante (UTC), sans dépendance de dates.
-fn annee_courante() -> i64 {
+pub(crate) fn annee_courante() -> i64 {
     let s = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
@@ -127,7 +132,7 @@ pub fn valider(s: &Saisie) -> Result<Propriete, String> {
     })
 }
 
-fn erreur_base<E>(_: E) -> String {
+pub(crate) fn erreur_base<E>(_: E) -> String {
     "Base locale : opération impossible.".into()
 }
 
