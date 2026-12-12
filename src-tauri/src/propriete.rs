@@ -189,6 +189,44 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Synthèse d'une propriété pour le tableau de bord consolidé (DOM-017).
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Synthese {
+    pub id: String,
+    pub nom: String,
+    pub composants: i64,
+    /// Échéances non terminées.
+    pub a_faire: i64,
+    /// Échéances non terminées dont la date est passée.
+    pub en_retard: i64,
+}
+
+/// Une ligne par propriété, tri identique à `lister`. Compte en SQL : pas de chargement des échéances.
+pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
+    let mut st = c
+        .prepare(
+            "SELECT p.id, p.nom,
+               (SELECT count(*) FROM composant WHERE propriete_id = p.id),
+               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee'),
+               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now'))
+             FROM propriete p ORDER BY p.nom COLLATE NOCASE, p.created_at",
+        )
+        .map_err(erreur_base)?;
+    st.query_map([], |r| {
+        Ok(Synthese {
+            id: r.get(0)?,
+            nom: r.get(1)?,
+            composants: r.get(2)?,
+            a_faire: r.get(3)?,
+            en_retard: r.get(4)?,
+        })
+    })
+    .map_err(erreur_base)?
+    .collect::<Result<_, _>>()
+    .map_err(erreur_base)
+}
+
 #[cfg(test)]
 pub fn lire(c: &Connection, id: &str) -> Option<Propriete> {
     use rusqlite::OptionalExtension;
@@ -280,6 +318,43 @@ mod tests {
             s.type_logement = t.into();
             assert!(valider(&s).is_ok());
         }
+    }
+
+    #[test]
+    fn la_synthese_consolide_chaque_propriete() {
+        let (_d, c) = base();
+        let a = creer(&c, &saisie("Alpha")).unwrap();
+        let b = creer(&c, &saisie("Beta")).unwrap();
+        c.execute_batch(&format!(
+            "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
+             INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
+             INSERT INTO tache VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);
+             INSERT INTO composant VALUES ('co','{a}','tc',NULL,NULL,NULL,'a_verifier','t','t');
+             INSERT INTO occurrence VALUES ('o1','{a}','co','t','2000-01-01',NULL,'a_faire','t','t');
+             INSERT INTO occurrence VALUES ('o2','{a}','co','t','2000-02-01',NULL,'terminee','t','t');
+             INSERT INTO occurrence VALUES ('o3','{a}','co','t','2999-01-01',NULL,'planifiee','t','t');",
+            a = a.id
+        ))
+        .unwrap();
+        let s = synthese(&c).unwrap();
+        assert_eq!(
+            (
+                s[0].nom.as_str(),
+                s[0].composants,
+                s[0].a_faire,
+                s[0].en_retard
+            ),
+            ("Alpha", 1, 2, 1)
+        );
+        assert_eq!(
+            (
+                s[1].id.as_str(),
+                s[1].composants,
+                s[1].a_faire,
+                s[1].en_retard
+            ),
+            (b.id.as_str(), 0, 0, 0)
+        );
     }
 
     #[test]

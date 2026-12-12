@@ -129,6 +129,11 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
     propriete::supprimer(&*verrou(&b)?, &id)
 }
 
+#[tauri::command]
+fn propriete_synthese(b: Base) -> Result<Vec<propriete::Synthese>, String> {
+    propriete::synthese(&*verrou(&b)?)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -161,7 +166,8 @@ pub fn run() {
             propriete_lister,
             propriete_creer,
             propriete_modifier,
-            propriete_supprimer
+            propriete_supprimer,
+            propriete_synthese
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
