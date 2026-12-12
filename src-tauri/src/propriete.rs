@@ -292,8 +292,8 @@ mod tests {
         let (_d, c) = base();
         let p = creer(&c, &saisie("M")).unwrap();
         c.execute_batch(&format!(
-            "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
-             INSERT INTO composant VALUES ('co','{}','tc',NULL,NULL,NULL,'a_verifier','t','t');",
+            "INSERT INTO type_composant VALUES ('tc','t_essai','Toit','Roof',0);
+             INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','{}','tc','a_verifier','t','t');",
             p.id
         ))
         .unwrap();

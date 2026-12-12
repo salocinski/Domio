@@ -2,6 +2,7 @@ mod archive;
 // shortcut: pas encore appelé (l'import au démarrage viendra avec les fiches, DOM-026 et suivantes).
 #[allow(dead_code)]
 mod catalogue;
+mod composant;
 mod db;
 mod journal;
 mod propriete;
@@ -145,6 +146,35 @@ fn propriete_info_enregistrer(
     propriete_info::enregistrer(&*verrou(&b)?, &id, &rubrique, &saisie)
 }
 
+#[tauri::command]
+fn type_composant_lister(b: Base) -> Result<Vec<composant::TypeComposant>, String> {
+    composant::types(&*verrou(&b)?)
+}
+
+#[tauri::command]
+fn composant_lister(b: Base, propriete_id: String) -> Result<Vec<composant::Composant>, String> {
+    composant::lister(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn composant_creer(b: Base, saisie: composant::Saisie) -> Result<composant::Composant, String> {
+    composant::creer(&*verrou(&b)?, &saisie)
+}
+
+#[tauri::command]
+fn composant_modifier(
+    b: Base,
+    id: String,
+    saisie: composant::Saisie,
+) -> Result<composant::Composant, String> {
+    composant::modifier(&*verrou(&b)?, &id, &saisie)
+}
+
+#[tauri::command]
+fn composant_supprimer(b: Base, id: String) -> Result<(), String> {
+    composant::supprimer(&*verrou(&b)?, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -179,7 +209,12 @@ pub fn run() {
             propriete_modifier,
             propriete_supprimer,
             propriete_info_lister,
-            propriete_info_enregistrer
+            propriete_info_enregistrer,
+            type_composant_lister,
+            composant_lister,
+            composant_creer,
+            composant_modifier,
+            composant_supprimer
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
