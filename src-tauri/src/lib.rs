@@ -5,6 +5,7 @@ mod catalogue;
 mod db;
 mod journal;
 mod propriete;
+mod propriete_info;
 mod sauvegarde;
 mod secrets;
 mod telegram;
@@ -129,6 +130,21 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
     propriete::supprimer(&*verrou(&b)?, &id)
 }
 
+#[tauri::command]
+fn propriete_info_lister(b: Base, id: String) -> Result<Vec<propriete_info::Info>, String> {
+    propriete_info::lister(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn propriete_info_enregistrer(
+    b: Base,
+    id: String,
+    rubrique: String,
+    saisie: propriete_info::Saisie,
+) -> Result<(), String> {
+    propriete_info::enregistrer(&*verrou(&b)?, &id, &rubrique, &saisie)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -161,7 +177,9 @@ pub fn run() {
             propriete_lister,
             propriete_creer,
             propriete_modifier,
-            propriete_supprimer
+            propriete_supprimer,
+            propriete_info_lister,
+            propriete_info_enregistrer
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");

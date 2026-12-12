@@ -36,12 +36,13 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 6] = [
+const TABLES: [(&str, &str); 7] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
     ),
     ("propriete", ""),
+    ("propriete_info", ""),
     ("composant", ""),
     ("occurrence", ""),
     ("realisation", ""),
@@ -827,6 +828,7 @@ mod tests {
         c.execute_batch(CATALOGUE).unwrap();
         c.execute_batch(&format!(
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','{nom}','maison','t','t');
+             INSERT INTO propriete_info VALUES ('p','toiture','Bardeaux',2015,NULL,'t','t');
              INSERT INTO composant VALUES ('co','p','tc',NULL,NULL,NULL,'a_verifier','t','t');
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
@@ -897,6 +899,13 @@ mod tests {
         assert_eq!(
             nombre(&b, "SELECT count(*) FROM propriete WHERE nom='Maison'"),
             1
+        );
+        assert_eq!(
+            nombre(
+                &b,
+                "SELECT annee FROM propriete_info WHERE rubrique='toiture'"
+            ),
+            2015
         );
         assert_eq!(nombre(&b, "SELECT cout_cents FROM realisation"), 1250);
         assert_eq!(
