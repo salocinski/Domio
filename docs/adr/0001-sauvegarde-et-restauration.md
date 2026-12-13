@@ -1,41 +1,68 @@
 # ADR 0001 — Sauvegarde et restauration de l'archive Domio
 
-- **Statut** : accepté
+- **Statut** : accepté, **révisé le 2026-12-13 pour le bureau Windows** (DOM-079, voir §0)
 - **Date** : 2026-12-01
-- **Portée** : application mobile (iOS et Android), données locales
-- **Cartes** : DOM-067 (amendement PRD), DOM-068 (présent document), DOM-069 (mise en œuvre)
+- **Portée** : application bureau Windows (Tauri 2), données locales (initialement mobile)
+- **Cartes** : DOM-067 (amendement PRD), DOM-068 (version initiale), DOM-069 (mise en œuvre bureau), DOM-079 (révision)
 - **Remplace** : EPIC-10 « synchronisation bidirectionnelle » du PRD v0.1
+
+## 0. Révision DOM-079 : pivot bureau Windows
+
+L'[ADR 0004](0004-pivot-bureau-telegram.md) et le [PRD v0.3](../prd/amendement-v0.3.md) remplacent
+l'application mobile par une application **bureau Windows** (Tauri 2) à un seul utilisateur, sans
+compte ni serveur. Le **principe** de cet ADR est conservé : archive `.domio` chiffrée, contrôlée en
+intégrité, export à la demande, restauration par remplacement. Ce qui change :
+
+| Sujet | Version mobile (2026-12-01) | Version bureau (en vigueur) |
+|---|---|---|
+| Sélecteur de destination | SAF Android, feuille de partage iOS | boîte de dialogue Windows ouverte **côté Rust** (`tauri-plugin-dialog`) ; le chemin ne transite jamais par la fenêtre |
+| Clé de la base | trousseau du système mobile | Gestionnaire d'informations d'identification Windows (ADR 0004) |
+| Rappel de cadence | notification locale | bandeau dans l'application à l'ouverture ; rappel Telegram à venir avec le mode `--notify` |
+| Index de la charge utile | JSON, bascule en JSONL au-delà de 5 Mio | **toujours JSONL**, fichiers à la suite dans l'ordre de l'index |
+| Nonce de base (en-tête) | base64 | hexadécimal |
+| `offset` des blobs | explicite dans l'index | ordre séquentiel (taille + empreinte) |
+| Temporaires | cache de l'application | `sauvegarde-tmp/` du dossier de données, purgé au démarrage ; remise par copie en `.partiel` puis renommage |
+| Export de sécurité | `documents/` mobile | dossier Documents de l'utilisateur |
+| Contenu exclu | n/a | catalogue (reconstruit) et réglages propres au poste (`telegram*`, `derniere_sauvegarde`, `rappel_report_jusqua`, `device_id`) ; le jeton Telegram n'entre jamais dans l'archive |
+| Espace disque | vérifié avant écriture | non vérifié : une erreur d'écriture annule l'export et supprime les temporaires |
+| Multi-appareil | transfert d'usage vers un second téléphone | transfert vers un autre poste Windows ; un seul poste actif |
+
+Le détail de la mise en œuvre et ses limites figurent dans [sauvegarde-bureau.md](../sauvegarde-bureau.md).
+Les sections suivantes sont mises à jour ; les écarts de format sont repris au §4.
 
 ## 1. Contexte
 
-Domio est une application **mobile seule**, dont toutes les données métier vivent
-sur l'appareil :
+Domio est une application **de bureau Windows seule**, dont toutes les données métier vivent
+sur le poste :
 
 - la base locale est chiffrée par SQLCipher, avec une clé conservée dans le
-  trousseau du système ;
-- aucune donnée n'est envoyée à un serveur ; la lisière serveur se limite au
-  compte et à la vérification de l'abonnement.
+  Gestionnaire d'informations d'identification Windows ;
+- aucune donnée métier n'est envoyée à un serveur ; il n'y a ni compte ni
+  abonnement (ADR 0004). Seul le bot Telegram reçoit des messages sobres, sans
+  rapport avec l'archive.
 
 Ce choix supprime la synchronisation bidirectionnelle, mais crée deux besoins
 que le PRD traite aujourd'hui sous EPIC-10 :
 
-1. **Restauration** — retrouver ses données sur un nouvel appareil, ou après
-   réinstallation ;
-2. **Sauvegarde** — se prémunir d'une perte ou d'une corruption de l'appareil.
+1. **Restauration** — retrouver ses données sur un nouveau poste, ou après
+   réinstallation de Windows ;
+2. **Sauvegarde** — se prémunir d'une perte ou d'une corruption du poste.
 
 La base locale ne peut pas servir de sauvegarde : elle est chiffrée avec une clé
-liée à l'appareil et reste illisible ailleurs. Il faut donc produire un
+liée au poste et à la session Windows et reste illisible ailleurs. Il faut donc produire un
 **export logique**, autonome et portable.
 
 ## 2. Décision
 
 1. La sauvegarde est un **export à la demande**, déclenché par l'utilisateur et
-   rappelé à une cadence qu'il choisit (7, 14 ou 30 jours, ou jamais).
+   rappelé à une cadence qu'il choisit (7, 14 ou 30 jours, ou jamais) par un
+   bandeau dans l'application.
 2. Le fichier est produit dans un **conteneur unique** `.domio`, versionné,
    chiffré et contrôlé en intégrité.
-3. La destination est choisie à chaque export via le **sélecteur de documents du
-   système** : stockage local, Drive, iCloud, OneDrive, carte SD. Aucun OAuth,
-   aucune API de fournisseur, aucun secret cloud détenu par l'application.
+3. La destination est choisie à chaque export via la **boîte de dialogue
+   Windows** (ouverte côté Rust) : disque local, disque externe, dossier
+   synchronisé OneDrive ou Drive. Aucun OAuth, aucune API de fournisseur,
+   aucun secret cloud détenu par l'application.
 4. Le chiffrement repose sur une **clé embarquée** dans l'application, avec un
    nonce aléatoire par fichier. Aucune phrase secrète, aucune clé de
    récupération : le niveau visé est la **protection contre la lecture
@@ -52,14 +79,16 @@ liée à l'appareil et reste illisible ailleurs. Il faut donc produire un
 | une opération visible, avec progression et état | un dépôt silencieux dont l'échec passerait inaperçu |
 | une opération à la demande, répétée à la cadence choisie | une garantie de continuité multi-appareil |
 
-Un seul appareil est actif à la fois. L'utilisateur qui restaure une archive sur
-un second appareil **transfère** son usage ; l'ancien appareil conserve son état
+Un seul poste est actif à la fois. L'utilisateur qui restaure une archive sur
+un second poste **transfère** son usage ; l'ancien poste conserve son état
 local et devient obsolète.
 
 ## 4. Format de l'archive
 
 Extension `.domio`, nom suggéré `domio-AAAA-MM-JJ-HHmm.domio`, type MIME
-`application/octet-stream`.
+`application/octet-stream`. Les écarts de la mise en œuvre bureau (JSONL, nonce
+hexadécimal, ordre séquentiel des blobs) sont listés au §0 ; le reste de ce
+paragraphe décrit le format de référence.
 
 ### 4.1 Conteneur
 
@@ -134,9 +163,8 @@ l'en-tête invalide la charge utile.
 }
 ```
 
-- L'**index** contient les entités et la table des photos. Au-delà de 5 Mio, il
-  bascule en JSONL par lignes d'entité (`format_version` incrémenté), afin de
-  rester lisible en flux.
+- L'**index** contient les entités et la table des photos. *Bureau : toujours
+  JSONL, une entité par ligne, sans seuil.*
 - Les **blobs** sont adressés par contenu : une photo identique n'est stockée
   qu'une fois, même référencée par deux enregistrements.
 - Les `offset` sont exprimés en octets **clair** ; le lecteur applique
@@ -172,45 +200,52 @@ Dans cet ordre, et sans écrire quoi que ce soit avant la fin :
 ### 5.1 Déclenchement et cadence
 
 - Cadence stockée dans les préférences : `0` (jamais), `7`, `14` ou `30` jours.
-- Rappel par **notification locale** (aucun serveur), planifié à
-  `dernière_réussite + cadence` ; le compteur est réinitialisé après un export
-  réussi, jamais après un échec ou une annulation.
-- À l'ouverture, si l'échéance est passée, une **modal non bloquante** propose
-  l'export ; « plus tard » reporte le rappel d'un jour.
+- Échéance = `dernière_réussite + cadence` ; le compteur est réinitialisé après un
+  export réussi, jamais après un échec ou une annulation.
+- À l'ouverture, si l'échéance est passée, un **bandeau non bloquant** propose
+  l'export ; « Plus tard » reporte le rappel d'un jour.
+- shortcut: pas de rappel hors de l'application ; à ajouter via le mode
+  `--notify` Telegram (ADR 0004 §3) une fois le consentement en place.
 - Le tableau de bord affiche « dernière sauvegarde : il y a N jours ».
 
 ### 5.2 Destination
 
-- **Android** : `StorageAccessFramework`. La permission de dossier peut être
-  conservée entre deux exports ; l'export reste déclenché par l'utilisateur.
-- **iOS** : feuille de partage / export de document. Aucune permission
-  persistante n'existe : l'utilisateur choisit la destination à chaque fois.
-- Aucune intégration OAuth, aucun jeton cloud, aucun identifiant Google ou Apple
-  détenu par l'application.
+- **Windows** : boîte de dialogue « Enregistrer sous » ouverte côté Rust
+  (`tauri-plugin-dialog`). L'utilisateur choisit la destination à chaque export ;
+  rien n'est mémorisé.
+- Aucune intégration OAuth, aucun jeton cloud, aucun identifiant Google ou
+  Microsoft détenu par l'application.
 
 ### 5.3 Progression et annulation
 
 - `payload_bytes` est calculé avant l'écriture (entités + photos dédupliquées) :
   la barre de progression reflète les **octets réellement écrits**.
-- Écriture dans un fichier temporaire du cache, puis remise au sélecteur
-  système. Le temporaire est supprimé dans tous les cas : succès, annulation,
-  erreur.
-- Espace disque vérifié avant l'écriture (archive + marge de 10 %).
+- Écriture dans un fichier temporaire de `sauvegarde-tmp/`, puis copie vers la
+  destination en `.partiel` et renommage. Le temporaire est supprimé dans tous
+  les cas : succès, annulation, erreur.
+- shortcut: espace disque non vérifié avant l'écriture (pas d'API standard) ;
+  une erreur d'écriture annule l'export et supprime les temporaires. À ajouter
+  (archive + marge de 10 %) si les archives deviennent volumineuses.
 - Un temporaire laissé par un arrêt brutal est purgé au démarrage suivant.
 - Aucun fichier partiel n'est jamais présenté à l'utilisateur.
 
 ## 6. Restauration
 
-1. Sélection du fichier via le sélecteur système.
+1. Sélection du fichier via la boîte de dialogue Windows.
 2. Validation complète (§4.5) — aucun effet de bord tant qu'elle n'a pas abouti.
 3. Confirmation explicite, avec la date de l'archive et son nombre d'entités.
 4. **Export de sécurité automatique** de l'état local vers
-   `documents/pre-restore-<horodatage>.domio`, même format, même clé.
-5. Remplacement : import des entités dans une transaction, réinstallation des
-   photos, vérification des `counts`.
-6. En cas d'échec à n'importe quelle étape : l'état local d'origine est
-   restauré depuis l'export de sécurité, et l'erreur est signalée.
-7. Le `device_id` local est conservé ; celui de l'archive n'est jamais adopté.
+   `pre-restore-AAAAMMJJ-HHMM.domio` dans le dossier Documents de l'utilisateur, même format, même clé.
+5. Remplacement : import des entités dans une transaction, photos copiées à côté
+   de leur destination puis renommées, vérification des `counts`.
+6. En cas d'échec avant la validation de la transaction : état local intact,
+   erreur signalée. shortcut: un échec **après** la validation (renommage d'une
+   photo) laisse une restauration incomplète ; l'export de sécurité sert de
+   reprise manuelle. À automatiser si le cas se présente.
+7. Le `device_id` local est conservé ; celui de l'archive n'est jamais adopté,
+   non plus que les réglages propres au poste (Telegram, rappel).
+8. Une archive dont le catalogue référence des éléments absents de ce poste
+   (clé étrangère) est refusée, données intactes.
 
 **Aucune fusion.** Restaurer une archive ancienne perd les travaux postérieurs :
 c'est assumé, affiché dans la confirmation, et rendu réversible par l'étape 4.
@@ -221,13 +256,13 @@ c'est assumé, affiché dans la confirmation, et rendu réversible par l'étape 
 
 | Menace | Couverte ? | Par quoi |
 |---|---|---|
-| Téléphone volé ou perdu | oui | chiffrement de l'OS + SQLCipher |
+| Poste volé ou perdu | oui | chiffrement du disque (BitLocker, si activé) + SQLCipher |
 | Fichier rangé dans un dossier partagé | oui | chiffrement du conteneur |
 | Fichier ouvert par erreur par un tiers | oui | chiffrement du conteneur |
 | Archive tronquée ou corrompue | oui | étiquettes AEAD, `index_sha256`, empreintes des blobs |
 | Archive d'un schéma plus récent | oui | refus explicite |
 | Attaquant déterminé avec le binaire | **non** | — (clé extraite du binaire) |
-| Perte de l'appareil sans sauvegarde | **non** | rappels et cadence, responsabilité utilisateur |
+| Perte du poste sans sauvegarde | **non** | rappels et cadence, responsabilité utilisateur |
 
 ### 7.2 Estimation de sensibilité (Loi 25)
 
@@ -253,10 +288,10 @@ Cette estimation et ses limites sont consignées ici pour répondre, le cas
 | Phrase secrète + clé de récupération | taxe d'usage et risque de perte définitive pour un gain jugé disproportionné |
 | Clé dérivée du mot de passe du compte (Argon2id) | inapplicable aux connexions Apple et Google : deux mondes à supporter |
 | Chiffrer plusieurs fois de suite | aucun gain : la sécurité vient de la clé, pas du nombre de passes |
-| Copie du fichier SQLite | illisible ailleurs : clé liée à l'appareil |
+| Copie du fichier SQLite | illisible ailleurs : clé liée au poste |
 | Synchronisation par segments (manifeste, dépôt continu) | réintroduit conflits, fusion et verrou d'appareil pour un besoin non exprimé |
 | Dépôt silencieux en arrière-plan | aucun déclencheur fiable à la fermeture ; échec invisible |
-| Intégration Google Drive / iCloud par API | OAuth, scopes, révision de compte, dépendance à deux fournisseurs |
+| Intégration Google Drive / OneDrive par API | OAuth, scopes, révision de compte, dépendance à deux fournisseurs |
 | Chiffrement de bout en bout avec relais serveur | contredit la contrainte « aucune donnée hors de l'appareil » |
 
 ## 9. Conséquences
@@ -272,24 +307,28 @@ Cette estimation et ses limites sont consignées ici pour répondre, le cas
 
 - Pas de compression en v1 : une photothèque volumineuse produit des archives
   lourdes (les photos ne se compressent pas utilement).
-- Sur iOS, la destination est à rechoisir à chaque export.
+- La destination est à rechoisir à chaque export.
 - Une restauration remplace l'état local : la sécurité repose sur l'export
   préalable.
 - Les photos ne sont pas chiffrées au niveau de l'application, seulement
-  protégées par le bac à sable et le chiffrement de l'OS. Acceptable au regard
+  protégées par les droits du dossier de données et le chiffrement du disque. Acceptable au regard
   du niveau de sensibilité retenu, à réexaminer si des pièces jointes plus
   sensibles apparaissent (factures, documents d'assurance).
 
 ## 10. Points ouverts
 
 1. **Mise à jour du catalogue** : bundle embarqué uniquement (release), ou pack
-   signé téléchargeable. Décision portée par DOM-067.
+   signé téléchargeable. Décision portée par DOM-067 ; le catalogue est exclu de
+   l'archive dans tous les cas.
 2. **Compression** : à évaluer si les archives dépassent régulièrement 200 Mio.
 3. **Phrase secrète optionnelle** : envisageable en v1.1 pour les utilisateurs
    qui la demandent, sans changer le format (`key_id` dédié).
-4. **Quota de photos** : lien avec la politique de stockage du PRD §8.2.
+4. **Quota de photos** : à reconsidérer sans abonnement (ADR 0004) ; non requis à ce jour.
 5. **Rétention** : l'application ne gère pas les archives déposées ; aucune
    rotation automatique n'est possible.
+6. **Migration d'une archive plus ancienne** : colonnes absentes = valeurs par
+   défaut, sans transformation (une seule migration existe, ADR 0005 §4) ; à
+   compléter avec la 2e migration.
 
 ## 11. Plan de tests
 
@@ -298,10 +337,12 @@ Cette estimation et ses limites sont consignées ici pour répondre, le cas
 - en-tête modifié après coup (AAD) ;
 - archive d'un `schema_version` supérieur ;
 - empreinte d'un blob altérée ;
-- export annulé au sélecteur système : aucun temporaire résiduel ;
+- export annulé dans la boîte de dialogue : aucun temporaire résiduel ;
 - arrêt brutal en cours d'écriture, puis démarrage : purge du temporaire ;
 - export de 500 photos : mémoire stable, progression monotone ;
 - restauration sur installation neuve, avec photos ;
+- archive dont le catalogue est inconnu du poste : refus, données intactes ;
+- jeton Telegram absent de l'archive et conservé après restauration ;
 - restauration d'une archive ancienne : export de sécurité présent et
   fonctionnel ;
 - restauration en échec : état local identique à l'état d'origine.
@@ -309,6 +350,9 @@ Cette estimation et ses limites sont consignées ici pour répondre, le cas
 ## 12. Références
 
 - PRD v0.1 : §7.3 (sécurité), §8.2 (stockage), §11 (qualité), §12 (validation) ;
-  EPIC-10 (remplacé), EPIC-12 (catalogue).
-- Cartes : DOM-001 (stack), DOM-067 (amendement PRD), DOM-068 (cette décision),
-  DOM-069 (mise en œuvre).
+  EPIC-10 (remplacé), EPIC-12 (catalogue) ; [amendement v0.3](../prd/amendement-v0.3.md).
+- [ADR 0004](0004-pivot-bureau-telegram.md) (pivot bureau), [ADR 0005](0005-schema-base-locale.md)
+  (schéma), [ADR 0008](0008-securite-et-loi-25.md).
+- [sauvegarde-bureau.md](../sauvegarde-bureau.md) : mise en œuvre et limites.
+- Cartes : DOM-001 (stack), DOM-067 (amendement PRD), DOM-068 (décision initiale),
+  DOM-069 (mise en œuvre bureau), DOM-079 (révision).

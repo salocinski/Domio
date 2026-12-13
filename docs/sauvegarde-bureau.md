@@ -1,8 +1,7 @@
 # Sauvegarde bureau : écarts par rapport à l'ADR 0001 (DOM-069)
 
 Mise en œuvre de l'archive `.domio` pour l'application Tauri. Le format et le modèle de menace de
-l'[ADR 0001](adr/0001-sauvegarde-et-restauration.md) sont conservés ; la révision formelle de l'ADR
-reste portée par DOM-079. Écarts volontaires :
+l'[ADR 0001](adr/0001-sauvegarde-et-restauration.md) sont conservés ; l'ADR a été révisé pour le bureau par DOM-079 (§0 de l'ADR). Écarts volontaires :
 
 | ADR 0001 (mobile) | Mise en œuvre bureau | Raison |
 |---|---|---|
