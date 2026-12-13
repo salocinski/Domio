@@ -5,6 +5,7 @@ import Sauvegarde from "./Sauvegarde";
 import SelecteurLangue from "./SelecteurLangue";
 import Preferences from "./Preferences";
 import TableauDeBord from "./TableauDeBord";
+import Planificateur from "./Planificateur";
 
 export default function App() {
   const { t } = useI18n();
@@ -16,6 +17,7 @@ export default function App() {
       <Sauvegarde />
       <Preferences />
       <TableauDeBord />
+      <Planificateur />
       <Proprietes />
       <Parametres />
     </main>

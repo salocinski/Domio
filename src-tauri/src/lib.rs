@@ -10,6 +10,7 @@ mod moteur;
 mod moteur_filtre;
 mod moteur_niveau;
 mod notification;
+mod planificateur;
 mod propriete;
 mod propriete_info;
 mod sauvegarde;
@@ -192,6 +193,15 @@ fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Resul
 }
 
 #[tauri::command]
+fn occurrences_lister(
+    b: Base,
+    propriete_id: String,
+    langue: String,
+) -> Result<Vec<planificateur::OccurrenceVue>, String> {
+    planificateur::lister(&*verrou(&b)?, &propriete_id, &langue)
+}
+
+#[tauri::command]
 fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
     moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
 }
@@ -344,6 +354,7 @@ pub fn run() {
             taches_niveaux,
             taches_pertinentes,
             occurrences_generer,
+            occurrences_lister,
             regles_copropriete,
             regle_copropriete_definir
         ])
