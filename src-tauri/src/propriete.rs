@@ -63,7 +63,7 @@ fn depuis_ligne(r: &Row) -> rusqlite::Result<Propriete> {
 }
 
 /// Texte facultatif : espaces retirés, vide devient absent, longueur bornée.
-fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
+pub(crate) fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, String> {
     let v = v.as_deref().map(str::trim).filter(|s| !s.is_empty());
     match v {
         Some(s) if s.chars().count() > max => Err(format!("{champ} : {max} caractères au plus.")),
@@ -71,7 +71,12 @@ fn texte(v: &Option<String>, max: usize, champ: &str) -> Result<Option<String>, 
     }
 }
 
-fn borne(v: Option<i64>, min: i64, max: i64, champ: &str) -> Result<Option<i64>, String> {
+pub(crate) fn borne(
+    v: Option<i64>,
+    min: i64,
+    max: i64,
+    champ: &str,
+) -> Result<Option<i64>, String> {
     match v {
         Some(n) if !(min..=max).contains(&n) => {
             Err(format!("{champ} : valeur entre {min} et {max} attendue."))
@@ -88,7 +93,7 @@ fn dans_liste(v: &Option<String>, liste: &[&str], champ: &str) -> Result<Option<
 }
 
 /// Année civile courante (UTC), sans dépendance de dates.
-fn annee_courante() -> i64 {
+pub(crate) fn annee_courante() -> i64 {
     let s = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
@@ -127,7 +132,7 @@ pub fn valider(s: &Saisie) -> Result<Propriete, String> {
     })
 }
 
-fn erreur_base<E>(_: E) -> String {
+pub(crate) fn erreur_base<E>(_: E) -> String {
     "Base locale : opération impossible.".into()
 }
 
@@ -187,6 +192,44 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
         return Err("Propriété introuvable.".into());
     }
     Ok(())
+}
+
+/// Synthèse d'une propriété pour le tableau de bord consolidé (DOM-017).
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Synthese {
+    pub id: String,
+    pub nom: String,
+    pub composants: i64,
+    /// Échéances non terminées.
+    pub a_faire: i64,
+    /// Échéances non terminées dont la date est passée.
+    pub en_retard: i64,
+}
+
+/// Une ligne par propriété, tri identique à `lister`. Compte en SQL : pas de chargement des échéances.
+pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
+    let mut st = c
+        .prepare(
+            "SELECT p.id, p.nom,
+               (SELECT count(*) FROM composant WHERE propriete_id = p.id),
+               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee'),
+               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now'))
+             FROM propriete p ORDER BY p.nom COLLATE NOCASE, p.created_at",
+        )
+        .map_err(erreur_base)?;
+    st.query_map([], |r| {
+        Ok(Synthese {
+            id: r.get(0)?,
+            nom: r.get(1)?,
+            composants: r.get(2)?,
+            a_faire: r.get(3)?,
+            en_retard: r.get(4)?,
+        })
+    })
+    .map_err(erreur_base)?
+    .collect::<Result<_, _>>()
+    .map_err(erreur_base)
 }
 
 #[cfg(test)]
@@ -283,12 +326,50 @@ mod tests {
     }
 
     #[test]
+    fn la_synthese_consolide_chaque_propriete() {
+        let (_d, c) = base();
+        let a = creer(&c, &saisie("Alpha")).unwrap();
+        let b = creer(&c, &saisie("Beta")).unwrap();
+        c.execute_batch(&format!(
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('tc','toit','Toit','Roof');
+             INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES ('c','ext',1,'Ext','Ext');
+             INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, niveau, competence)
+               VALUES ('t','x','c',1,'annee','obligatoire','debutant');
+             INSERT INTO composant (id, propriete_id, type_id, created_at, updated_at) VALUES ('co','{a}','tc','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o1','{a}','co','t','2000-01-01','a_faire','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o2','{a}','co','t','2000-02-01','terminee','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o3','{a}','co','t','2999-01-01','planifiee','t','t');",
+            a = a.id
+        ))
+        .unwrap();
+        let s = synthese(&c).unwrap();
+        assert_eq!(
+            (
+                s[0].nom.as_str(),
+                s[0].composants,
+                s[0].a_faire,
+                s[0].en_retard
+            ),
+            ("Alpha", 1, 2, 1)
+        );
+        assert_eq!(
+            (
+                s[1].id.as_str(),
+                s[1].composants,
+                s[1].a_faire,
+                s[1].en_retard
+            ),
+            (b.id.as_str(), 0, 0, 0)
+        );
+    }
+
+    #[test]
     fn la_suppression_emporte_les_composants() {
         let (_d, c) = base();
         let p = creer(&c, &saisie("M")).unwrap();
         c.execute_batch(&format!(
-            "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
-             INSERT INTO composant VALUES ('co','{}','tc',NULL,NULL,NULL,'a_verifier','t','t');",
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('tc','t_essai','Toit','Roof');
+             INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','{}','tc','a_verifier','t','t');",
             p.id
         ))
         .unwrap();

@@ -155,7 +155,7 @@ travaux est conservé (`ON DELETE SET NULL`).
 
 ## 6. Ouverture prévue aux membres, rôles et permissions (V2)
 
-Rien n'est créé maintenant. La V2 ajoutera par migration une table `membre` et une colonne
+Rien n'est créé maintenant (confirmé avec DOM-017 : plusieurs propriétés par installation locale, sans compte, et aucune table propriétaire ou membre n'est nécessaire). La V2 ajoutera par migration une table `membre` et une colonne
 `propriete.proprietaire_id`, avec les rôles et permissions. Les UUID et l'absence de clé
 auto-incrémentée permettent de joindre ces données sans remapper les identifiants existants.
 Cela suppose un backend, donc une nouvelle décision à ce moment-là.

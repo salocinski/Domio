@@ -2,9 +2,12 @@ mod archive;
 // shortcut: pas encore appelé (l'import au démarrage viendra avec les fiches, DOM-026 et suivantes).
 #[allow(dead_code)]
 mod catalogue;
+mod composant;
 mod db;
+mod document;
 mod journal;
 mod propriete;
+mod propriete_info;
 mod sauvegarde;
 mod secrets;
 mod telegram;
@@ -12,6 +15,7 @@ mod telegram;
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::Manager;
+use tauri_plugin_dialog::DialogExt;
 
 const JETON: &str = "telegram_jeton";
 const CONVERSATION: &str = "telegram_conversation";
@@ -129,6 +133,133 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
     propriete::supprimer(&*verrou(&b)?, &id)
 }
 
+#[tauri::command]
+fn propriete_synthese(b: Base) -> Result<Vec<propriete::Synthese>, String> {
+    propriete::synthese(&*verrou(&b)?)
+}
+
+#[tauri::command]
+fn propriete_info_lister(b: Base, id: String) -> Result<Vec<propriete_info::Info>, String> {
+    propriete_info::lister(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn propriete_info_enregistrer(
+    b: Base,
+    id: String,
+    rubrique: String,
+    saisie: propriete_info::Saisie,
+) -> Result<(), String> {
+    propriete_info::enregistrer(&*verrou(&b)?, &id, &rubrique, &saisie)
+}
+
+#[tauri::command]
+fn type_composant_lister(b: Base) -> Result<Vec<composant::TypeComposant>, String> {
+    composant::types(&*verrou(&b)?)
+}
+
+#[tauri::command]
+fn composant_lister(b: Base, propriete_id: String) -> Result<Vec<composant::Composant>, String> {
+    composant::lister(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn composant_creer(b: Base, saisie: composant::Saisie) -> Result<composant::Composant, String> {
+    composant::creer(&*verrou(&b)?, &saisie)
+}
+
+#[tauri::command]
+fn composant_modifier(
+    b: Base,
+    id: String,
+    saisie: composant::Saisie,
+) -> Result<composant::Composant, String> {
+    composant::modifier(&*verrou(&b)?, &id, &saisie)
+}
+
+#[tauri::command]
+fn regles_copropriete(
+    b: Base,
+    propriete_id: String,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::regles(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn regle_copropriete_definir(
+    b: Base,
+    propriete_id: String,
+    type_id: String,
+    responsabilite: Option<String>,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::definir_regle(
+        &*verrou(&b)?,
+        &propriete_id,
+        &type_id,
+        responsabilite.as_deref(),
+    )
+}
+
+#[tauri::command]
+fn composant_supprimer(b: Base, id: String) -> Result<(), String> {
+    composant::supprimer(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn composant_dossier(b: Base, composant_id: String) -> Result<document::Dossier, String> {
+    document::dossier(&*verrou(&b)?, &composant_id)
+}
+
+#[tauri::command]
+fn garantie_enregistrer(
+    b: Base,
+    composant_id: String,
+    garantie: document::Garantie,
+) -> Result<Option<document::Garantie>, String> {
+    document::enregistrer_garantie(&*verrou(&b)?, &composant_id, &garantie)
+}
+
+/// Choix du fichier par l'utilisateur (dialogue natif) puis copie contrôlée dans le dossier de données.
+#[tauri::command]
+async fn document_ajouter(
+    app: tauri::AppHandle,
+    composant_id: String,
+) -> Result<Option<document::Document>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(choix) = app
+            .dialog()
+            .file()
+            .add_filter("Documents", &document::EXTENSIONS)
+            .blocking_pick_file()
+        else {
+            return Ok(None);
+        };
+        let chemin = choix
+            .into_path()
+            .map_err(|_| "Fichier non pris en charge.".to_string())?;
+        let b = app.state::<Mutex<rusqlite::Connection>>();
+        document::importer(&*verrou(&b)?, &composant_id, &chemin).map(Some)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Ouvre le document avec l'application par défaut ; le chemin vient de la base, jamais de l'interface.
+#[tauri::command]
+fn document_ouvrir(b: Base, id: String) -> Result<(), String> {
+    let chemin = document::fichier(&*verrou(&b)?, &id)?;
+    std::process::Command::new("explorer")
+        .arg(chemin)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Ouverture du document impossible.".to_string())
+}
+
+#[tauri::command]
+fn document_supprimer(b: Base, id: String) -> Result<(), String> {
+    document::supprimer(&*verrou(&b)?, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -161,7 +292,22 @@ pub fn run() {
             propriete_lister,
             propriete_creer,
             propriete_modifier,
-            propriete_supprimer
+            propriete_supprimer,
+            propriete_synthese,
+            propriete_info_lister,
+            propriete_info_enregistrer,
+            type_composant_lister,
+            composant_lister,
+            composant_creer,
+            composant_modifier,
+            composant_supprimer,
+            composant_dossier,
+            garantie_enregistrer,
+            document_ajouter,
+            document_ouvrir,
+            document_supprimer,
+            regles_copropriete,
+            regle_copropriete_definir
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");
