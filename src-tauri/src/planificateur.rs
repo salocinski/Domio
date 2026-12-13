@@ -18,6 +18,11 @@ pub struct OccurrenceVue {
     /// AAAA-MM-JJ.
     pub echeance: String,
     pub statut: String,
+    /// Catégorie de la tâche (filtre DOM-032) : identifiant et libellé dans la langue demandée.
+    pub categorie_id: String,
+    pub categorie: String,
+    /// Priorité = niveau de la tâche : obligatoire, recommandee ou facultative.
+    pub niveau: String,
 }
 
 /// Occurrences non terminées de la propriété, par échéance puis titre.
@@ -37,9 +42,11 @@ pub fn lister(
             "SELECT o.id, o.tache_id, COALESCE(tr.titre, tx.titre, t.code),
                     CASE WHEN o.composant_id IS NULL THEN NULL
                          ELSE COALESCE(co.libelle, CASE ?2 WHEN 'en' THEN tc.libelle_en ELSE tc.libelle_fr END) END,
-                    o.echeance, o.statut
+                    o.echeance, o.statut, t.categorie_id,
+                    CASE ?2 WHEN 'en' THEN ca.libelle_en ELSE ca.libelle_fr END, t.niveau
              FROM occurrence o
              JOIN tache t ON t.id = o.tache_id
+             JOIN categorie ca ON ca.id = t.categorie_id
              LEFT JOIN tache_traduction tr ON tr.tache_id = t.id AND tr.langue = ?2
              LEFT JOIN tache_traduction tx ON tx.tache_id = t.id AND tx.langue = ?3
              LEFT JOIN composant co ON co.id = o.composant_id
@@ -56,6 +63,9 @@ pub fn lister(
             composant: r.get(3)?,
             echeance: r.get(4)?,
             statut: r.get(5)?,
+            categorie_id: r.get(6)?,
+            categorie: r.get(7)?,
+            niveau: r.get(8)?,
         })
     })
     .map_err(erreur)?
@@ -102,6 +112,14 @@ mod tests {
         assert_eq!(fr[0].composant, None);
         assert_eq!(fr[1].composant.as_deref(), Some("Toit nord"));
         assert_eq!(lister(&c, "p", "en").unwrap()[1].titre, "Clean");
+        assert_eq!(
+            (
+                fr[0].categorie_id.as_str(),
+                fr[0].categorie.as_str(),
+                fr[0].niveau.as_str()
+            ),
+            ("k", "k", "recommandee")
+        );
         assert!(lister(&c, "absente", "fr").unwrap().is_empty());
         assert!(lister(&c, "p", "de").is_err());
     }
