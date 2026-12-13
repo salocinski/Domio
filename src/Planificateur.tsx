@@ -8,6 +8,7 @@ import FiltresPlanificateur, {
   type Filtres,
 } from "./FiltresPlanificateur";
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
+import StatutOccurrence from "./StatutOccurrence";
 
 type Occurrence = {
   id: string;
@@ -77,7 +78,7 @@ function Entree({ o, retard }: { o: Occurrence; retard: boolean }) {
     <>
       <strong>{o.titre}</strong>
       {o.composant && ` (${o.composant})`} {"· "}
-      {t(`pl.statut.${o.statut}` as "pl.statut.a_faire")}
+      <StatutOccurrence o={o} />
       {retard && ` · ${t("pl.enRetard")}`} <EditionEcheance o={o} />
     </>
   );
