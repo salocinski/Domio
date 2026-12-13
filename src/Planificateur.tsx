@@ -7,6 +7,7 @@ import FiltresPlanificateur, {
   appliquerFiltres,
   type Filtres,
 } from "./FiltresPlanificateur";
+import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 
 type Occurrence = {
   id: string;
@@ -77,7 +78,7 @@ function Entree({ o, retard }: { o: Occurrence; retard: boolean }) {
       <strong>{o.titre}</strong>
       {o.composant && ` (${o.composant})`} {"· "}
       {t(`pl.statut.${o.statut}` as "pl.statut.a_faire")}
-      {retard && ` · ${t("pl.enRetard")}`}
+      {retard && ` · ${t("pl.enRetard")}`} <EditionEcheance o={o} />
     </>
   );
 }
@@ -175,6 +176,7 @@ export default function Planificateur() {
   const [filtres, setFiltres] = useState<Filtres>(AUCUN_FILTRE);
   const [vue, setVue] = useState<Vue>("liste");
   const [erreur, setErreur] = useState<string | null>(null);
+  const [rev, setRev] = useState(0);
 
   useEffect(() => {
     invoke<Propriete[]>("propriete_synthese")
@@ -196,7 +198,7 @@ export default function Planificateur() {
     invoke<Occurrence[]>("occurrences_lister", { proprieteId, langue })
       .then(setOcc)
       .catch((e) => setErreur(String(e)));
-  }, [proprieteId, langue]);
+  }, [proprieteId, langue, rev]);
 
   if (!proprieteId && !erreur) return null;
   // Filtres (DOM-032) appliqués à `occ` avant les vues. Emplacements prévus : report (DOM-033) et statuts (DOM-034) dans `Entree`.
@@ -204,7 +206,7 @@ export default function Planificateur() {
   const visibles = occ && appliquerFiltres(occ, filtres);
   const Affichage = { liste: Liste, mois: Mois, saisons: Saisons }[vue];
 
-  return (
+  const contenu = (
     <section aria-labelledby="titre-planificateur">
       <h2 id="titre-planificateur">{t("pl.titre")}</h2>
       <div role="group" aria-label={t("pl.vues")}>
@@ -238,4 +240,5 @@ export default function Planificateur() {
       {erreur && <p role="alert">{erreur}</p>}
     </section>
   );
+  return <Rafraichir.Provider value={() => setRev((n) => n + 1)}>{contenu}</Rafraichir.Provider>;
 }
