@@ -6,6 +6,7 @@ mod composant;
 mod db;
 mod document;
 mod journal;
+mod notification;
 mod propriete;
 mod propriete_info;
 mod sauvegarde;
@@ -262,6 +263,11 @@ fn document_supprimer(b: Base, id: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Mode sans fenêtre lancé par le Planificateur de tâches (ADR 0004) : pas d'interface.
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--notify") {
+        std::process::exit(notification::executer(args.get(2).map(String::as_str)));
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(sauvegarde::Etat::default())
@@ -280,6 +286,8 @@ pub fn run() {
             telegram_etat,
             telegram_verifier,
             telegram_tester,
+            notification::notification_planifier,
+            notification::notification_deplanifier,
             sauvegarde::sauvegarde_etat,
             sauvegarde::sauvegarde_cadence,
             sauvegarde::sauvegarde_reporter,

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { useI18n } from "./i18n";
 import {
@@ -12,12 +13,19 @@ export default function Preferences() {
   const { t } = useI18n();
   const [p, setP] = useState(lirePreferences);
   const [echec, setEchec] = useState(false);
+  const [echecPlanif, setEchecPlanif] = useState(false);
 
   function maj(suite: Partial<typeof p>) {
     const nouvelles = { ...p, ...suite };
     setP(nouvelles);
     // Une heure en cours de saisie (incomplète) n'est pas enregistrée.
-    if (heureValide(nouvelles.heure)) setEchec(!enregistrerPreferences(nouvelles));
+    if (!heureValide(nouvelles.heure)) return;
+    setEchec(!enregistrerPreferences(nouvelles));
+    // Tâche planifiée Windows (DOM-83) : créée avec le consentement, supprimée sans lui.
+    const action = nouvelles.consentement
+      ? invoke("notification_planifier", { cadence: nouvelles.cadence, heure: nouvelles.heure })
+      : invoke("notification_deplanifier");
+    action.then(() => setEchecPlanif(false)).catch(() => setEchecPlanif(true));
   }
 
   return (
@@ -54,6 +62,7 @@ export default function Preferences() {
         />
       </label>
       {echec && <p role="alert">{t("pref.echec")}</p>}
+      {echecPlanif && <p role="alert">{t("pref.echecPlanif")}</p>}
     </section>
   );
 }
