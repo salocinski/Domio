@@ -8,6 +8,7 @@ mod document;
 mod journal;
 mod moteur;
 mod moteur_filtre;
+mod moteur_niveau;
 mod notification;
 mod propriete;
 mod propriete_info;
@@ -196,6 +197,14 @@ fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Appli
 }
 
 #[tauri::command]
+fn taches_niveaux(
+    b: Base,
+    propriete_id: String,
+) -> Result<Vec<moteur_niveau::NiveauJustifie>, String> {
+    moteur_niveau::niveaux_justifies(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
 fn regles_copropriete(
     b: Base,
     propriete_id: String,
@@ -332,6 +341,7 @@ pub fn run() {
             document_ouvrir,
             document_supprimer,
             taches_applicables,
+            taches_niveaux,
             taches_pertinentes,
             occurrences_generer,
             regles_copropriete,
