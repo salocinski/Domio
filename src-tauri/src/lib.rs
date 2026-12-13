@@ -4,6 +4,7 @@ mod archive;
 mod catalogue;
 mod composant;
 mod db;
+mod document;
 mod journal;
 mod propriete;
 mod propriete_info;
@@ -14,6 +15,7 @@ mod telegram;
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::Manager;
+use tauri_plugin_dialog::DialogExt;
 
 const JETON: &str = "telegram_jeton";
 const CONVERSATION: &str = "telegram_conversation";
@@ -203,6 +205,61 @@ fn composant_supprimer(b: Base, id: String) -> Result<(), String> {
     composant::supprimer(&*verrou(&b)?, &id)
 }
 
+#[tauri::command]
+fn composant_dossier(b: Base, composant_id: String) -> Result<document::Dossier, String> {
+    document::dossier(&*verrou(&b)?, &composant_id)
+}
+
+#[tauri::command]
+fn garantie_enregistrer(
+    b: Base,
+    composant_id: String,
+    garantie: document::Garantie,
+) -> Result<Option<document::Garantie>, String> {
+    document::enregistrer_garantie(&*verrou(&b)?, &composant_id, &garantie)
+}
+
+/// Choix du fichier par l'utilisateur (dialogue natif) puis copie contrôlée dans le dossier de données.
+#[tauri::command]
+async fn document_ajouter(
+    app: tauri::AppHandle,
+    composant_id: String,
+) -> Result<Option<document::Document>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(choix) = app
+            .dialog()
+            .file()
+            .add_filter("Documents", &document::EXTENSIONS)
+            .blocking_pick_file()
+        else {
+            return Ok(None);
+        };
+        let chemin = choix
+            .into_path()
+            .map_err(|_| "Fichier non pris en charge.".to_string())?;
+        let b = app.state::<Mutex<rusqlite::Connection>>();
+        document::importer(&*verrou(&b)?, &composant_id, &chemin).map(Some)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Ouvre le document avec l'application par défaut ; le chemin vient de la base, jamais de l'interface.
+#[tauri::command]
+fn document_ouvrir(b: Base, id: String) -> Result<(), String> {
+    let chemin = document::fichier(&*verrou(&b)?, &id)?;
+    std::process::Command::new("explorer")
+        .arg(chemin)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Ouverture du document impossible.".to_string())
+}
+
+#[tauri::command]
+fn document_supprimer(b: Base, id: String) -> Result<(), String> {
+    document::supprimer(&*verrou(&b)?, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -244,6 +301,11 @@ pub fn run() {
             composant_creer,
             composant_modifier,
             composant_supprimer,
+            composant_dossier,
+            garantie_enregistrer,
+            document_ajouter,
+            document_ouvrir,
+            document_supprimer,
             regles_copropriete,
             regle_copropriete_definir
         ])

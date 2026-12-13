@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import DocumentsGarantie from "./DocumentsGarantie";
 import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/composant.rs (qui revalide tout).
@@ -192,6 +193,7 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
             ) : (
               <button onClick={() => setASupprimer(c.id)}>{t("pr.supprimer")}</button>
             )}
+            <DocumentsGarantie composantId={c.id} />
           </li>
         ))}
       </ul>
