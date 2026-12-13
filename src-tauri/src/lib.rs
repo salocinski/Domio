@@ -6,6 +6,7 @@ mod composant;
 mod db;
 mod document;
 mod journal;
+mod moteur;
 mod propriete;
 mod propriete_info;
 mod sauvegarde;
@@ -178,6 +179,11 @@ fn composant_modifier(
 }
 
 #[tauri::command]
+fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
+    moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
 fn regles_copropriete(
     b: Base,
     propriete_id: String,
@@ -306,6 +312,7 @@ pub fn run() {
             document_ajouter,
             document_ouvrir,
             document_supprimer,
+            taches_applicables,
             regles_copropriete,
             regle_copropriete_definir
         ])
