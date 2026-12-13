@@ -14,6 +14,9 @@ const occ = [
     composant: "Toit",
     echeance: "2027-03-10",
     statut: "a_faire",
+    categorieId: "k1",
+    categorie: "Toiture",
+    niveau: "recommandee",
   },
   {
     id: "o2",
@@ -22,6 +25,9 @@ const occ = [
     composant: null,
     echeance: "2027-01-05",
     statut: "planifiee",
+    categorieId: "k2",
+    categorie: "Sécurité",
+    niveau: "obligatoire",
   },
 ];
 

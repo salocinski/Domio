@@ -2,6 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useI18n, type Langue } from "./i18n";
 import { choisirActive } from "./TableauDeBord";
+import FiltresPlanificateur, {
+  AUCUN_FILTRE,
+  appliquerFiltres,
+  type Filtres,
+} from "./FiltresPlanificateur";
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 
 type Occurrence = {
@@ -11,6 +16,9 @@ type Occurrence = {
   composant: string | null;
   echeance: string; // AAAA-MM-JJ
   statut: string;
+  categorieId: string;
+  categorie: string;
+  niveau: string;
 };
 type Propriete = { id: string; nom: string };
 type Vue = "liste" | "mois" | "saisons";
@@ -164,6 +172,8 @@ export default function Planificateur() {
   const { t, langue } = useI18n();
   const [proprieteId, setProprieteId] = useState<string | null>(null);
   const [occ, setOcc] = useState<Occurrence[] | null>(null);
+  const [proprietes, setProprietes] = useState<Propriete[]>([]);
+  const [filtres, setFiltres] = useState<Filtres>(AUCUN_FILTRE);
   const [vue, setVue] = useState<Vue>("liste");
   const [erreur, setErreur] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
@@ -177,6 +187,7 @@ export default function Planificateur() {
         } catch {
           // stockage indisponible : première propriété
         }
+        setProprietes(l);
         setProprieteId(choisirActive(l, memorisee));
       })
       .catch((e) => setErreur(String(e)));
@@ -190,8 +201,9 @@ export default function Planificateur() {
   }, [proprieteId, langue, rev]);
 
   if (!proprieteId && !erreur) return null;
-  // Emplacements prévus : filtres (DOM-032) appliqués à `occ` avant les vues ; report (DOM-033) et statuts (DOM-034) dans `Entree`.
+  // Filtres (DOM-032) appliqués à `occ` avant les vues. Emplacements prévus : report (DOM-033) et statuts (DOM-034) dans `Entree`.
   const auj = aujourdhui();
+  const visibles = occ && appliquerFiltres(occ, filtres);
   const Affichage = { liste: Liste, mois: Mois, saisons: Saisons }[vue];
 
   const contenu = (
@@ -204,9 +216,26 @@ export default function Planificateur() {
           </button>
         ))}
       </div>
-      {occ && occ.length === 0 && <p>{t("pl.aucune")}</p>}
-      {occ && (occ.length > 0 || vue === "mois") && (
-        <Affichage occ={occ} langue={langue} auj={auj} />
+      {occ && (
+        <FiltresPlanificateur
+          proprietes={proprietes}
+          proprieteId={proprieteId}
+          // shortcut: propriété choisie pour cet écran seulement (non mémorisée) ; à partager avec le tableau de bord au besoin.
+          onPropriete={(id) => {
+            setOcc(null);
+            setFiltres(AUCUN_FILTRE);
+            setProprieteId(id);
+          }}
+          occ={occ}
+          filtres={filtres}
+          onChange={setFiltres}
+        />
+      )}
+      {occ && visibles && visibles.length === 0 && (
+        <p>{t(occ.length === 0 ? "pl.aucune" : "pl.aucuneFiltre")}</p>
+      )}
+      {visibles && (visibles.length > 0 || vue === "mois") && (
+        <Affichage occ={visibles} langue={langue} auj={auj} />
       )}
       {erreur && <p role="alert">{erreur}</p>}
     </section>
