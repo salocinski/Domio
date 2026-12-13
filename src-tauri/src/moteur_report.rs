@@ -93,6 +93,31 @@ pub fn reporter(c: &Connection, id: &str, nouvelle_echeance: &str) -> Result<(),
     Ok(())
 }
 
+/// Modifie l'échéance d'une occurrence ouverte (avant ou après l'actuelle) sans la marquer « reportée »
+/// ni toucher à `reportee_depuis` (DOM-033).
+/// shortcut: la date n'est pas bornée (passé lointain accepté, l'occurrence apparaît alors en retard) ;
+/// ajouter des bornes si le besoin apparaît.
+pub fn modifier_echeance(c: &Connection, id: &str, nouvelle_echeance: &str) -> Result<(), String> {
+    if !date_valide(c, nouvelle_echeance) {
+        return Err("Échéance invalide (AAAA-MM-JJ attendu).".into());
+    }
+    let statut: String = c
+        .query_row("SELECT statut FROM occurrence WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })
+        .map_err(|_| "Occurrence introuvable.".to_string())?;
+    if statut == "terminee" {
+        return Err("L'échéance d'une tâche terminée ne peut pas être modifiée.".into());
+    }
+    c.execute(
+        "UPDATE occurrence SET echeance = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+         WHERE id = ?1",
+        params![id, nouvelle_echeance],
+    )
+    .map_err(|_| "Une occurrence existe déjà à cette échéance pour cette tâche.".to_string())?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,5 +180,30 @@ mod tests {
         assert!(reporter(&c, "o2", "2027-02-01").is_err()); // terminée
         assert!(reporter(&c, "absente", "2027-02-01").is_err());
         assert!(reporter(&c, "o1", "2027-03-01").is_err()); // collision avec o3 (même tâche)
+    }
+
+    #[test]
+    fn la_modification_deplace_sans_marquer_reportee() {
+        let (_d, c) = base();
+        modifier_echeance(&c, "o1", "2027-01-03").unwrap(); // avancer
+        modifier_echeance(&c, "o1", "2027-02-01").unwrap(); // repousser
+        let (e, o, s): (String, Option<String>, String) = c
+            .query_row(
+                "SELECT echeance, reportee_depuis, statut FROM occurrence WHERE id='o1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!((e.as_str(), o, s.as_str()), ("2027-02-01", None, "a_faire"));
+    }
+
+    #[test]
+    fn les_modifications_invalides_sont_refusees() {
+        let (_d, c) = base();
+        assert!(modifier_echeance(&c, "o1", "2027-02-30").is_err());
+        assert!(modifier_echeance(&c, "o1", "bientôt").is_err());
+        assert!(modifier_echeance(&c, "o2", "2027-02-01").is_err()); // terminée
+        assert!(modifier_echeance(&c, "absente", "2027-02-01").is_err());
+        assert!(modifier_echeance(&c, "o1", "2027-03-01").is_err()); // collision avec o3
     }
 }

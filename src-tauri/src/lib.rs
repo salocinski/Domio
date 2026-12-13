@@ -217,6 +217,11 @@ fn occurrence_reporter(b: Base, id: String, echeance: String) -> Result<(), Stri
 }
 
 #[tauri::command]
+fn occurrence_modifier_echeance(b: Base, id: String, echeance: String) -> Result<(), String> {
+    moteur_report::modifier_echeance(&*verrou(&b)?, &id, &echeance)
+}
+
+#[tauri::command]
 fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
     moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
 }
@@ -372,6 +377,7 @@ pub fn run() {
             occurrences_lister,
             occurrences_depassees,
             occurrence_reporter,
+            occurrence_modifier_echeance,
             regles_copropriete,
             regle_copropriete_definir
         ])
