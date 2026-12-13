@@ -9,6 +9,7 @@ mod journal;
 mod moteur;
 mod moteur_filtre;
 mod moteur_niveau;
+mod moteur_report;
 mod notification;
 mod planificateur;
 mod propriete;
@@ -202,6 +203,20 @@ fn occurrences_lister(
 }
 
 #[tauri::command]
+fn occurrences_depassees(
+    b: Base,
+    propriete_id: String,
+    aujourdhui: String,
+) -> Result<Vec<moteur_report::Depassee>, String> {
+    moteur_report::depassees(&*verrou(&b)?, &propriete_id, &aujourdhui)
+}
+
+#[tauri::command]
+fn occurrence_reporter(b: Base, id: String, echeance: String) -> Result<(), String> {
+    moteur_report::reporter(&*verrou(&b)?, &id, &echeance)
+}
+
+#[tauri::command]
 fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
     moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
 }
@@ -355,6 +370,8 @@ pub fn run() {
             taches_pertinentes,
             occurrences_generer,
             occurrences_lister,
+            occurrences_depassees,
+            occurrence_reporter,
             regles_copropriete,
             regle_copropriete_definir
         ])
