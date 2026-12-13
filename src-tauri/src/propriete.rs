@@ -331,14 +331,14 @@ mod tests {
         let a = creer(&c, &saisie("Alpha")).unwrap();
         let b = creer(&c, &saisie("Beta")).unwrap();
         c.execute_batch(&format!(
-            "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
-             INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('tc','toit','Toit','Roof');
+             INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES ('c','ext',1,'Ext','Ext');
              INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, niveau, competence)
                VALUES ('t','x','c',1,'annee','obligatoire','debutant');
-             INSERT INTO composant VALUES ('co','{a}','tc',NULL,NULL,NULL,'a_verifier','t','t');
-             INSERT INTO occurrence VALUES ('o1','{a}','co','t','2000-01-01',NULL,'a_faire','t','t');
-             INSERT INTO occurrence VALUES ('o2','{a}','co','t','2000-02-01',NULL,'terminee','t','t');
-             INSERT INTO occurrence VALUES ('o3','{a}','co','t','2999-01-01',NULL,'planifiee','t','t');",
+             INSERT INTO composant (id, propriete_id, type_id, created_at, updated_at) VALUES ('co','{a}','tc','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o1','{a}','co','t','2000-01-01','a_faire','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o2','{a}','co','t','2000-02-01','terminee','t','t');
+             INSERT INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, statut, created_at, updated_at) VALUES ('o3','{a}','co','t','2999-01-01','planifiee','t','t');",
             a = a.id
         ))
         .unwrap();
@@ -368,7 +368,7 @@ mod tests {
         let (_d, c) = base();
         let p = creer(&c, &saisie("M")).unwrap();
         c.execute_batch(&format!(
-            "INSERT INTO type_composant VALUES ('tc','t_essai','Toit','Roof',0);
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('tc','t_essai','Toit','Roof');
              INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','{}','tc','a_verifier','t','t');",
             p.id
         ))
