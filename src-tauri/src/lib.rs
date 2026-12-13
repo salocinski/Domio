@@ -7,6 +7,7 @@ mod db;
 mod document;
 mod journal;
 mod moteur;
+mod moteur_filtre;
 mod notification;
 mod propriete;
 mod propriete_info;
@@ -180,6 +181,16 @@ fn composant_modifier(
 }
 
 #[tauri::command]
+fn taches_pertinentes(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
+    moteur_filtre::pertinentes(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Result<usize, String> {
+    moteur_filtre::generer_occurrences(&*verrou(&b)?, &propriete_id, &echeance)
+}
+
+#[tauri::command]
 fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
     moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
 }
@@ -321,6 +332,8 @@ pub fn run() {
             document_ouvrir,
             document_supprimer,
             taches_applicables,
+            taches_pertinentes,
+            occurrences_generer,
             regles_copropriete,
             regle_copropriete_definir
         ])
