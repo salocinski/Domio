@@ -129,7 +129,8 @@ const fr = {
   "co.regle.aucune": "Aucune règle (à vérifier)",
   "niv.titre": "Niveau de compétence",
   "nivj.obligatoire": "Obligatoire : exigée par un texte officiel ou une norme citée en source.",
-  "nivj.recommandee": "Recommandée : bonne pratique d'un fabricant ou d'un organisme cité en source.",
+  "nivj.recommandee":
+    "Recommandée : bonne pratique d'un fabricant ou d'un organisme cité en source.",
   "nivj.facultative": "Facultative : confort ou prévention, sans exigence ni risque immédiat.",
   "nivj.sans_source": "Justification à vérifier : aucune source n'est liée à cette tâche.",
   "niv.debutant": "Débutant",
