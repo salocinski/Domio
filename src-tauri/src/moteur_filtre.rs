@@ -31,7 +31,6 @@ pub fn generer_occurrences(
     propriete_id: &str,
     echeance: &str,
 ) -> Result<usize, String> {
-    let erreur = |_| "Génération des occurrences impossible.".to_string();
     // Validation à la frontière : une vraie date au format ISO, pas un texte libre.
     let valide: bool = c
         .query_row("SELECT date(?1) = ?1", [echeance], |r| r.get(0))
@@ -39,6 +38,17 @@ pub fn generer_occurrences(
     if !valide {
         return Err("Échéance invalide (AAAA-MM-JJ attendu).".into());
     }
+    generer_avec(c, propriete_id, |_, _| Ok(echeance.to_string()))
+}
+
+/// Comme `generer_occurrences`, mais l'échéance de chaque tâche est calculée par `echeance`
+/// (appelée seulement pour les tâches sans occurrence ouverte). DOM-027 s'appuie dessus.
+pub fn generer_avec(
+    c: &Connection,
+    propriete_id: &str,
+    echeance: impl Fn(&Connection, &Applicable) -> Result<String, String>,
+) -> Result<usize, String> {
+    let erreur = |_| "Génération des occurrences impossible.".to_string();
     let taches = pertinentes(c, propriete_id)?;
     let tx = c.unchecked_transaction().map_err(erreur)?;
     let mut crees = 0;
@@ -54,11 +64,12 @@ pub fn generer_occurrences(
         if ouverte {
             continue;
         }
+        let e = echeance(&tx, a)?;
         crees += tx
             .execute(
                 "INSERT OR IGNORE INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, created_at, updated_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, strftime('%Y-%m-%dT%H:%M:%SZ','now'), strftime('%Y-%m-%dT%H:%M:%SZ','now'))",
-                params![nouvel_id()?, propriete_id, a.composant_id, a.tache_id, echeance],
+                params![nouvel_id()?, propriete_id, a.composant_id, a.tache_id, e],
             )
             .map_err(erreur)?;
     }

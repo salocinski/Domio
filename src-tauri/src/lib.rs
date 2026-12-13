@@ -7,6 +7,7 @@ mod db;
 mod document;
 mod journal;
 mod moteur;
+mod moteur_echeance;
 mod moteur_filtre;
 mod moteur_niveau;
 mod moteur_report;
@@ -191,6 +192,15 @@ fn taches_pertinentes(b: Base, propriete_id: String) -> Result<Vec<moteur::Appli
 #[tauri::command]
 fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Result<usize, String> {
     moteur_filtre::generer_occurrences(&*verrou(&b)?, &propriete_id, &echeance)
+}
+
+#[tauri::command]
+fn occurrences_planifier(
+    b: Base,
+    propriete_id: String,
+    aujourdhui: String,
+) -> Result<usize, String> {
+    moteur_echeance::generer_prochaines(&*verrou(&b)?, &propriete_id, &aujourdhui)
 }
 
 #[tauri::command]
@@ -379,6 +389,7 @@ pub fn run() {
             taches_niveaux,
             taches_pertinentes,
             occurrences_generer,
+            occurrences_planifier,
             occurrences_lister,
             occurrences_depassees,
             occurrence_reporter,
