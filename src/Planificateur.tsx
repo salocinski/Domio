@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useI18n, type Langue } from "./i18n";
 import { choisirActive } from "./TableauDeBord";
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
+import StatutOccurrence from "./StatutOccurrence";
 
 type Occurrence = {
   id: string;
@@ -69,7 +70,7 @@ function Entree({ o, retard }: { o: Occurrence; retard: boolean }) {
     <>
       <strong>{o.titre}</strong>
       {o.composant && ` (${o.composant})`} {"· "}
-      {t(`pl.statut.${o.statut}` as "pl.statut.a_faire")}
+      <StatutOccurrence o={o} />
       {retard && ` · ${t("pl.enRetard")}`} <EditionEcheance o={o} />
     </>
   );

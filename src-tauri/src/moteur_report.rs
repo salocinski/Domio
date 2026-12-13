@@ -118,6 +118,30 @@ pub fn modifier_echeance(c: &Connection, id: &str, nouvelle_echeance: &str) -> R
     Ok(())
 }
 
+/// Change le statut d'une occurrence ouverte : à faire, planifiée ou terminée (DOM-034).
+/// « reportée » n'est atteint que par `reporter` ; une tâche terminée est figée.
+/// shortcut: terminer ne crée pas de réalisation (journal) ; à relier à la saisie de réalisation.
+pub fn changer_statut(c: &Connection, id: &str, statut: &str) -> Result<(), String> {
+    if !matches!(statut, "a_faire" | "planifiee" | "terminee") {
+        return Err("Statut invalide (le report passe par « Reporter »).".into());
+    }
+    let actuel: String = c
+        .query_row("SELECT statut FROM occurrence WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })
+        .map_err(|_| "Occurrence introuvable.".to_string())?;
+    if actuel == "terminee" {
+        return Err("Le statut d'une tâche terminée ne peut pas être modifié.".into());
+    }
+    c.execute(
+        "UPDATE occurrence SET statut = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+         WHERE id = ?1",
+        params![id, statut],
+    )
+    .map_err(|_| "Mise à jour du statut impossible.".to_string())?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -205,5 +229,25 @@ mod tests {
         assert!(modifier_echeance(&c, "o2", "2027-02-01").is_err()); // terminée
         assert!(modifier_echeance(&c, "absente", "2027-02-01").is_err());
         assert!(modifier_echeance(&c, "o1", "2027-03-01").is_err()); // collision avec o3
+    }
+
+    #[test]
+    fn le_statut_change_sauf_report_et_terminee() {
+        let (_d, c) = base();
+        let statut = |id: &str| -> String {
+            c.query_row("SELECT statut FROM occurrence WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .unwrap()
+        };
+        changer_statut(&c, "o1", "planifiee").unwrap();
+        assert_eq!(statut("o1"), "planifiee");
+        assert!(changer_statut(&c, "o1", "reportee").is_err());
+        assert!(changer_statut(&c, "o1", "n'importe quoi").is_err());
+        assert!(changer_statut(&c, "absente", "a_faire").is_err());
+        changer_statut(&c, "o1", "terminee").unwrap();
+        assert!(changer_statut(&c, "o1", "a_faire").is_err());
+        assert_eq!(statut("o1"), "terminee");
+        assert!(changer_statut(&c, "o2", "a_faire").is_err()); // déjà terminée dans la base de test
     }
 }
