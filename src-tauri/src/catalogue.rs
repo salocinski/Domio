@@ -422,4 +422,57 @@ mod tests {
             0
         );
     }
+
+    /// DOM-024 : toutes les rubriques obligatoires de chaque fiche, en FR et en EN.
+    #[test]
+    fn chaque_fiche_du_catalogue_a_toutes_ses_rubriques() {
+        let lot: Lot = serde_json::from_str(include_str!("../catalogue/taches.json")).unwrap();
+        let plein = |o: &Option<String>| o.as_deref().is_some_and(|s| !s.trim().is_empty());
+        for f in &lot.fiches {
+            assert!(
+                f.frequence_valeur > 0 && f.duree_minutes > 0,
+                "{} : fréquence ou durée",
+                f.code
+            );
+            assert!(
+                ["jour", "mois", "annee"].contains(&f.frequence_unite.as_str()),
+                "{} : unité de fréquence",
+                f.code
+            );
+            // saison absente = tâche valable toute l'année (fréquence courte ou pluriannuelle).
+            assert!(
+                f.saison
+                    .as_deref()
+                    .is_none_or(|s| ["printemps", "ete", "automne", "hiver"].contains(&s)),
+                "{} : saison inconnue",
+                f.code
+            );
+            // Applicabilité exploitable par DOM-026 : objet non vide à valeurs scalaires.
+            let ap = f.applicabilite.as_object().expect("applicabilité : objet");
+            assert!(
+                !ap.is_empty()
+                    && ap
+                        .values()
+                        .all(|v| v.is_string() || v.is_boolean() || v.is_number()),
+                "{} : applicabilité vide ou non scalaire",
+                f.code
+            );
+            for t in [
+                f.traductions.fr.as_ref().unwrap(),
+                f.traductions.en.as_ref().unwrap(),
+            ] {
+                assert!(plein(&t.materiel), "{} : matériel manquant", f.code);
+                assert!(
+                    plein(&t.securite),
+                    "{} : consigne de sécurité manquante",
+                    f.code
+                );
+                assert!(
+                    f.recours == "aucun" || plein(&t.recours_criteres),
+                    "{} : critères de recours manquants",
+                    f.code
+                );
+            }
+        }
+    }
 }
