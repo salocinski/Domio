@@ -6,6 +6,12 @@ mod composant;
 mod db;
 mod document;
 mod journal;
+mod moteur;
+mod moteur_filtre;
+mod moteur_niveau;
+mod moteur_report;
+mod notification;
+mod planificateur;
 mod propriete;
 mod propriete_info;
 mod sauvegarde;
@@ -178,6 +184,62 @@ fn composant_modifier(
 }
 
 #[tauri::command]
+fn taches_pertinentes(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
+    moteur_filtre::pertinentes(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Result<usize, String> {
+    moteur_filtre::generer_occurrences(&*verrou(&b)?, &propriete_id, &echeance)
+}
+
+#[tauri::command]
+fn occurrences_lister(
+    b: Base,
+    propriete_id: String,
+    langue: String,
+) -> Result<Vec<planificateur::OccurrenceVue>, String> {
+    planificateur::lister(&*verrou(&b)?, &propriete_id, &langue)
+}
+
+#[tauri::command]
+fn occurrences_depassees(
+    b: Base,
+    propriete_id: String,
+    aujourdhui: String,
+) -> Result<Vec<moteur_report::Depassee>, String> {
+    moteur_report::depassees(&*verrou(&b)?, &propriete_id, &aujourdhui)
+}
+
+#[tauri::command]
+fn occurrence_reporter(b: Base, id: String, echeance: String) -> Result<(), String> {
+    moteur_report::reporter(&*verrou(&b)?, &id, &echeance)
+}
+
+#[tauri::command]
+fn occurrence_modifier_echeance(b: Base, id: String, echeance: String) -> Result<(), String> {
+    moteur_report::modifier_echeance(&*verrou(&b)?, &id, &echeance)
+}
+
+#[tauri::command]
+fn occurrence_changer_statut(b: Base, id: String, statut: String) -> Result<(), String> {
+    moteur_report::changer_statut(&*verrou(&b)?, &id, &statut)
+}
+
+#[tauri::command]
+fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
+    moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn taches_niveaux(
+    b: Base,
+    propriete_id: String,
+) -> Result<Vec<moteur_niveau::NiveauJustifie>, String> {
+    moteur_niveau::niveaux_justifies(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
 fn regles_copropriete(
     b: Base,
     propriete_id: String,
@@ -262,6 +324,11 @@ fn document_supprimer(b: Base, id: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Mode sans fenêtre lancé par le Planificateur de tâches (ADR 0004) : pas d'interface.
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--notify") {
+        std::process::exit(notification::executer(args.get(2).map(String::as_str)));
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(sauvegarde::Etat::default())
@@ -280,6 +347,8 @@ pub fn run() {
             telegram_etat,
             telegram_verifier,
             telegram_tester,
+            notification::notification_planifier,
+            notification::notification_deplanifier,
             sauvegarde::sauvegarde_etat,
             sauvegarde::sauvegarde_cadence,
             sauvegarde::sauvegarde_reporter,
@@ -306,6 +375,15 @@ pub fn run() {
             document_ajouter,
             document_ouvrir,
             document_supprimer,
+            taches_applicables,
+            taches_niveaux,
+            taches_pertinentes,
+            occurrences_generer,
+            occurrences_lister,
+            occurrences_depassees,
+            occurrence_reporter,
+            occurrence_modifier_echeance,
+            occurrence_changer_statut,
             regles_copropriete,
             regle_copropriete_definir
         ])

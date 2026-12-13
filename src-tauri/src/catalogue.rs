@@ -125,7 +125,8 @@ pub fn valider(f: &Fiche) -> Result<(), String> {
             f.code
         ));
     }
-    Ok(())
+    crate::moteur::valider_condition(&f.applicabilite)
+        .map_err(|e| format!("Fiche {} refusée : {e}", f.code))
 }
 
 /// Publie les fiches (ajout ou mise à jour par `id`, jamais de suppression : ADR 0005 §5).

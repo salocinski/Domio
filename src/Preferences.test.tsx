@@ -1,10 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
 import { I18nProvider } from "./i18n";
 import { PAR_DEFAUT, lirePreferences, normaliser } from "./prefsNotif";
 import Preferences from "./Preferences";
 
+const invoke = vi.fn();
+vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...a) }));
+
 beforeEach(() => {
+  invoke.mockReset();
+  invoke.mockResolvedValue(undefined);
   localStorage.clear();
   localStorage.setItem("domio.langue", "fr");
   document.body.innerHTML = "";
@@ -40,4 +45,25 @@ it("n'enregistre pas une heure vide", () => {
   rendre();
   fireEvent.change(screen.getByLabelText("Heure d'envoi"), { target: { value: "" } });
   expect(lirePreferences().heure).toBe(PAR_DEFAUT.heure);
+});
+
+it("planifie la tâche Windows avec le consentement et la supprime sans lui", () => {
+  rendre();
+  fireEvent.change(screen.getByLabelText("Cadence"), { target: { value: "quotidienne" } });
+  fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
+  expect(invoke).toHaveBeenLastCalledWith("notification_planifier", {
+    cadence: "quotidienne",
+    heure: "08:00",
+  });
+  fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
+  expect(invoke).toHaveBeenLastCalledWith("notification_deplanifier");
+});
+
+it("signale l'échec de la planification", async () => {
+  invoke.mockRejectedValue("Planification impossible.");
+  rendre();
+  fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).toContain("Planification Windows"),
+  );
 });
