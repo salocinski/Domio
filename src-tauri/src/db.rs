@@ -11,6 +11,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0003_tache_fiche.sql"),
     include_str!("../migrations/0004_tache_recours.sql"),
     include_str!("../migrations/0005_propriete_info.sql"),
+    include_str!("../migrations/0006_composant_champs.sql"),
+    include_str!("../migrations/0007_composant_responsabilite.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -94,7 +96,7 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 5);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 7);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
             17
@@ -113,7 +115,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 5);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 7);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
@@ -192,11 +194,11 @@ mod tests {
         let c = ouvrir(&p, CLE).unwrap();
         c.execute_batch(
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','Maison','maison','t','t');
-             INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
+             INSERT INTO type_composant VALUES ('tc','t_essai','Toit','Roof',0);
              INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
              INSERT INTO tache (id,code,categorie_id,article_id,frequence_valeur,frequence_unite,saison,niveau,competence,recours_pro,retiree)
                VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);
-             INSERT INTO composant VALUES ('co','p','tc',NULL,NULL,NULL,'a_verifier','t','t');
+             INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','p','tc','a_verifier','t','t');
              INSERT INTO occurrence VALUES ('o1','p','co','t','2027-01-01',NULL,'a_faire','t','t');",
         )
         .unwrap();

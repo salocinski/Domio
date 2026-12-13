@@ -793,7 +793,7 @@ mod tests {
 
     const CLE_A: &str = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
     const CLE_B: &str = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100";
-    const CATALOGUE: &str = "INSERT INTO type_composant VALUES ('tc','toit','Toit','Roof',0);
+    const CATALOGUE: &str = "INSERT INTO type_composant VALUES ('tc','t_essai','Toit','Roof',0);
         INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
         INSERT INTO tache (id,code,categorie_id,article_id,frequence_valeur,frequence_unite,saison,niveau,competence,recours_pro,retiree)
           VALUES ('t','x','c',NULL,1,'annee',NULL,'obligatoire','debutant',0,0);";
@@ -828,8 +828,8 @@ mod tests {
         c.execute_batch(CATALOGUE).unwrap();
         c.execute_batch(&format!(
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','{nom}','maison','t','t');
+             INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('co','p','tc','a_verifier','t','t');
              INSERT INTO propriete_info VALUES ('p','toiture','Bardeaux',2015,NULL,'t','t');
-             INSERT INTO composant VALUES ('co','p','tc',NULL,NULL,NULL,'a_verifier','t','t');
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
              INSERT INTO photo VALUES ('ph','r','photos/{s}.jpg','{s}',{},'t');
