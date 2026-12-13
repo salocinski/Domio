@@ -1,0 +1,363 @@
+//! Récapitulatif Telegram (mode sans fenêtre `--notify`) et tâche planifiée Windows (DOM-83, ADR 0004).
+//!
+//! Codes de sortie de `--notify` : 0 = envoyé ou rien à envoyer, 1 = échec (consigné au journal),
+//! 2 = argument invalide. Aucun message d'erreur réseau ni jeton n'est écrit : codes fixes seulement.
+
+use crate::{CONVERSATION, JETON, db, journal, secrets, telegram};
+use rusqlite::Connection;
+use std::os::windows::process::CommandExt;
+use std::path::PathBuf;
+use std::process::Command;
+
+// Doit rester égal à `identifier` de tauri.conf.json (vérifié par un test).
+const IDENTIFIANT: &str = "ca.domio.app";
+const TACHE: &str = "Domio - Notifications";
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+/// Lignes max. du message : Telegram refuse au-delà de 4096 caractères.
+const MAX_LIGNES: usize = 30;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Cadence {
+    Quotidienne,
+    Hebdomadaire,
+}
+
+impl Cadence {
+    pub fn depuis(s: &str) -> Option<Self> {
+        match s {
+            "quotidienne" => Some(Self::Quotidienne),
+            "hebdomadaire" => Some(Self::Hebdomadaire),
+            _ => None,
+        }
+    }
+
+    fn nom(self) -> &'static str {
+        match self {
+            Self::Quotidienne => "quotidienne",
+            Self::Hebdomadaire => "hebdomadaire",
+        }
+    }
+
+    /// Jours couverts après aujourd'hui : la semaine s'arrête la veille du prochain envoi.
+    fn horizon(self) -> &'static str {
+        match self {
+            Self::Quotidienne => "+0 days",
+            Self::Hebdomadaire => "+6 days",
+        }
+    }
+}
+
+struct Ligne {
+    titre: String,
+    echeance: String,
+    obligatoire: bool,
+}
+
+/// Occurrences ouvertes échues d'ici la fin de la période (en retard comprises), les plus anciennes d'abord.
+// shortcut: titres en français et sans nom de propriété (la langue est en localStorage, hors de portée d'`--notify`) ; à revoir avec la table preference.
+fn lignes(conn: &Connection, c: Cadence) -> Result<(String, Vec<Ligne>), rusqlite::Error> {
+    let aujourdhui: String = conn.query_row("SELECT date('now','localtime')", [], |r| r.get(0))?;
+    let mut st = conn.prepare(
+        "SELECT tt.titre, o.echeance, ta.niveau = 'obligatoire'
+         FROM occurrence o
+         JOIN tache ta ON ta.id = o.tache_id
+         JOIN tache_traduction tt ON tt.tache_id = ta.id AND tt.langue = 'fr'
+         WHERE o.statut IN ('a_faire','planifiee','reportee')
+           AND o.echeance <= date('now','localtime', ?1)
+         ORDER BY o.echeance, tt.titre",
+    )?;
+    let v = st
+        .query_map([c.horizon()], |r| {
+            Ok(Ligne {
+                titre: r.get(0)?,
+                echeance: r.get(1)?,
+                obligatoire: r.get(2)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((aujourdhui, v))
+}
+
+/// None quand il n'y a rien à signaler : aucun message vide n'est envoyé.
+fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne]) -> Option<String> {
+    if lignes.is_empty() {
+        return None;
+    }
+    let mut m = format!(
+        "Domio : récapitulatif {}\n",
+        match c {
+            Cadence::Quotidienne => "du jour",
+            Cadence::Hebdomadaire => "de la semaine",
+        }
+    );
+    for l in lignes.iter().take(MAX_LIGNES) {
+        let retard = if l.echeance.as_str() < aujourdhui {
+            " (en retard)"
+        } else {
+            ""
+        };
+        let prio = if l.obligatoire {
+            " [priorité élevée]"
+        } else {
+            ""
+        };
+        m += &format!("\n- {} : {}{retard}{prio}", l.echeance, l.titre);
+    }
+    if lignes.len() > MAX_LIGNES {
+        m += &format!("\n… et {} autres.", lignes.len() - MAX_LIGNES);
+    }
+    Some(m)
+}
+
+fn dossier_donnees() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(IDENTIFIANT))
+}
+
+/// Ok(code de journal) ou Err(code de journal).
+fn recapitulatif(c: Cadence) -> Result<&'static str, &'static str> {
+    let dossier = dossier_donnees().ok_or("notify_dossier")?;
+    journal::init(&dossier);
+    let chemin = dossier.join("domio.db");
+    if !chemin.exists() {
+        return Err("notify_base_absente");
+    }
+    let cle = secrets::cle_base(true).map_err(|_| "notify_cle")?;
+    let conn = db::ouvrir(&chemin, &cle).map_err(|_| "notify_base")?;
+    let (aujourdhui, l) = lignes(&conn, c).map_err(|_| "notify_lecture")?;
+    let Some(texte) = composer(c, &aujourdhui, &l) else {
+        return Ok("notify_rien");
+    };
+    let jeton = secrets::lire(JETON)
+        .ok()
+        .flatten()
+        .ok_or("notify_non_configure")?;
+    let conversation: i64 = secrets::lire(CONVERSATION)
+        .ok()
+        .flatten()
+        .and_then(|v| v.parse().ok())
+        .ok_or("notify_non_configure")?;
+    telegram::Client::new(&jeton)
+        .envoyer(conversation, &texte)
+        .map_err(|_| "notify_echec")?;
+    Ok("notify_envoye")
+}
+
+/// Point d'entrée de `--notify <cadence>` : renvoie le code de sortie du processus.
+pub fn executer(cadence: Option<&str>) -> i32 {
+    let Some(c) = cadence.and_then(Cadence::depuis) else {
+        return 2;
+    };
+    match recapitulatif(c) {
+        Ok(code) => {
+            journal::consigner(code);
+            0
+        }
+        Err(code) => {
+            journal::consigner(code);
+            1
+        }
+    }
+}
+
+fn heure_valide(h: &str) -> bool {
+    let b = h.as_bytes();
+    b.len() == 5
+        && b[2] == b':'
+        && [0, 1, 3, 4].iter().all(|&i| b[i].is_ascii_digit())
+        && h[..2].parse::<u8>().is_ok_and(|v| v < 24)
+        && h[3..].parse::<u8>().is_ok_and(|v| v < 60)
+}
+
+fn echapper(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// Définition XML de la tâche : seule voie de `schtasks` pour « exécuter dès que possible après un
+/// démarrage manqué » (`StartWhenAvailable`), exigé par l'ADR 0004.
+fn xml_tache(exe: &str, c: Cadence, heure: &str) -> String {
+    let declencheur = match c {
+        Cadence::Quotidienne => "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>",
+        // shortcut: le lundi ; jour au choix si demandé.
+        Cadence::Hebdomadaire => {
+            "<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek><Monday/></DaysOfWeek></ScheduleByWeek>"
+        }
+    };
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><CalendarTrigger><StartBoundary>2026-01-01T{heure}:00</StartBoundary><Enabled>true</Enabled>{declencheur}</CalendarTrigger></Triggers>
+  <Principals><Principal id="Auteur"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT2M</ExecutionTimeLimit>
+  </Settings>
+  <Actions Context="Auteur"><Exec><Command>{}</Command><Arguments>--notify {}</Arguments></Exec></Actions>
+</Task>"#,
+        echapper(exe),
+        c.nom()
+    )
+}
+
+fn schtasks(args: &[&str]) -> bool {
+    Command::new("schtasks")
+        .args(args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
+/// (Re)crée la tâche planifiée Windows de l'utilisateur courant.
+#[tauri::command]
+pub fn notification_planifier(cadence: String, heure: String) -> Result<(), String> {
+    let c = Cadence::depuis(&cadence).ok_or("Cadence invalide.")?;
+    if !heure_valide(&heure) {
+        return Err("Heure invalide.".into());
+    }
+    let exe = std::env::current_exe().map_err(|_| "Exécutable introuvable.")?;
+    // schtasks n'accepte le XML qu'en UTF-16 avec marque d'ordre des octets.
+    let xml = xml_tache(&exe.to_string_lossy(), c, &heure);
+    let mut octets = vec![0xFF, 0xFE];
+    octets.extend(xml.encode_utf16().flat_map(u16::to_le_bytes));
+    let fichier = std::env::temp_dir().join(format!("domio-tache-{}.xml", std::process::id()));
+    std::fs::write(&fichier, octets).map_err(|_| "Planification impossible.")?;
+    let ok = schtasks(&[
+        "/Create",
+        "/TN",
+        TACHE,
+        "/XML",
+        &fichier.to_string_lossy(),
+        "/F",
+    ]);
+    let _ = std::fs::remove_file(&fichier);
+    if ok {
+        Ok(())
+    } else {
+        Err("Planification impossible.".into())
+    }
+}
+
+/// Supprime la tâche ; une tâche déjà absente n'est pas une erreur.
+#[tauri::command]
+pub fn notification_deplanifier() -> Result<(), String> {
+    if schtasks(&["/Delete", "/TN", TACHE, "/F"]) || !schtasks(&["/Query", "/TN", TACHE]) {
+        Ok(())
+    } else {
+        Err("Suppression de la planification impossible.".into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ligne(titre: &str, echeance: &str, obligatoire: bool) -> Ligne {
+        Ligne {
+            titre: titre.into(),
+            echeance: echeance.into(),
+            obligatoire,
+        }
+    }
+
+    #[test]
+    fn cadence_inconnue_refusee() {
+        assert_eq!(Cadence::depuis("hebdomadaire"), Some(Cadence::Hebdomadaire));
+        assert_eq!(Cadence::depuis("mensuelle"), None);
+        assert_eq!(executer(Some("x")), 2);
+        assert_eq!(executer(None), 2);
+    }
+
+    #[test]
+    fn heures_valides_et_invalides() {
+        for h in ["00:00", "08:05", "23:59"] {
+            assert!(heure_valide(h), "{h}");
+        }
+        for h in [
+            "24:00", "12:60", "8:00", "08-00", "ab:cd", "", "08:000", "é8:00",
+        ] {
+            assert!(!heure_valide(h), "{h}");
+        }
+    }
+
+    #[test]
+    fn message_vide_si_rien_a_signaler() {
+        assert_eq!(composer(Cadence::Quotidienne, "2026-05-01", &[]), None);
+    }
+
+    #[test]
+    fn message_marque_retard_et_priorite() {
+        let m = composer(
+            Cadence::Hebdomadaire,
+            "2026-05-10",
+            &[
+                ligne("Test détecteur", "2026-05-08", true),
+                ligne("Gouttières", "2026-05-12", false),
+            ],
+        )
+        .unwrap();
+        assert!(m.contains("de la semaine"));
+        assert!(m.contains("- 2026-05-08 : Test détecteur (en retard) [priorité élevée]"));
+        assert!(
+            m.contains("- 2026-05-12 : Gouttières\n") || m.ends_with("- 2026-05-12 : Gouttières")
+        );
+    }
+
+    #[test]
+    fn message_tronque_les_longues_listes() {
+        let l: Vec<Ligne> = (0..MAX_LIGNES + 5)
+            .map(|i| ligne(&format!("t{i}"), "2026-05-10", false))
+            .collect();
+        let m = composer(Cadence::Quotidienne, "2026-05-10", &l).unwrap();
+        assert!(m.ends_with("… et 5 autres."));
+        assert!(m.len() < 4096);
+    }
+
+    #[test]
+    fn xml_selon_la_cadence_et_echappement() {
+        let q = xml_tache(r"C:\A&B\domio.exe", Cadence::Quotidienne, "07:30");
+        assert!(q.contains("<DaysInterval>1</DaysInterval>"));
+        assert!(q.contains("T07:30:00"));
+        assert!(q.contains("<StartWhenAvailable>true</StartWhenAvailable>"));
+        assert!(q.contains(r"C:\A&amp;B\domio.exe"));
+        assert!(q.contains("--notify quotidienne"));
+        let h = xml_tache("d.exe", Cadence::Hebdomadaire, "07:30");
+        assert!(h.contains("<Monday/>") && h.contains("--notify hebdomadaire"));
+    }
+
+    #[test]
+    fn identifiant_egal_a_la_configuration_tauri() {
+        let conf = include_str!("../tauri.conf.json");
+        assert!(conf.contains(&format!("\"identifier\": \"{IDENTIFIANT}\"")));
+    }
+
+    #[test]
+    fn lit_les_occurrences_ouvertes_echues_dans_la_periode() {
+        let c = Connection::open_in_memory().unwrap();
+        c.execute_batch("PRAGMA foreign_keys = OFF;").unwrap();
+        c.execute_batch(include_str!("../migrations/0001_init.sql"))
+            .unwrap();
+        c.execute_batch(
+            "INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, niveau, competence)
+               VALUES ('t1','a','c',1,'mois','obligatoire','debutant'), ('t2','b','c',1,'mois','facultative','debutant');
+             INSERT INTO tache_traduction (tache_id, langue, titre, instructions)
+               VALUES ('t1','fr','Alpha','x'), ('t2','fr','Beta','x');
+             INSERT INTO occurrence (id, propriete_id, tache_id, echeance, statut, created_at, updated_at) VALUES
+               ('o1','p','t1', date('now','localtime','-3 days'), 'a_faire', '', ''),
+               ('o2','p','t2', date('now','localtime','+3 days'), 'a_faire', '', ''),
+               ('o3','p','t2', date('now','localtime','+9 days'), 'a_faire', '', ''),
+               ('o4','p','t2', date('now','localtime','-1 days'), 'terminee', '', '');",
+        )
+        .unwrap();
+        let (_, jour) = lignes(&c, Cadence::Quotidienne).unwrap();
+        assert_eq!(
+            jour.iter().map(|l| l.titre.as_str()).collect::<Vec<_>>(),
+            ["Alpha"]
+        );
+        assert!(jour[0].obligatoire);
+        let (_, semaine) = lignes(&c, Cadence::Hebdomadaire).unwrap();
+        assert_eq!(semaine.len(), 2);
+    }
+}
