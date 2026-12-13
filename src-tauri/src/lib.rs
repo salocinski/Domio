@@ -132,6 +132,11 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn propriete_synthese(b: Base) -> Result<Vec<propriete::Synthese>, String> {
+    propriete::synthese(&*verrou(&b)?)
+}
+
+#[tauri::command]
 fn propriete_info_lister(b: Base, id: String) -> Result<Vec<propriete_info::Info>, String> {
     propriete_info::lister(&*verrou(&b)?, &id)
 }
@@ -231,6 +236,7 @@ pub fn run() {
             propriete_creer,
             propriete_modifier,
             propriete_supprimer,
+            propriete_synthese,
             propriete_info_lister,
             propriete_info_enregistrer,
             type_composant_lister,
