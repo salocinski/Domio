@@ -322,4 +322,157 @@ mod tests {
         assert_eq!(nombre(&c, "SELECT version FROM tache"), 2);
         assert_eq!(nombre(&c, "SELECT count(*) FROM tache_traduction"), 2);
     }
+
+    #[derive(Deserialize)]
+    struct Categorie {
+        code: String,
+        ordre: i64,
+        libelle_fr: String,
+        libelle_en: String,
+    }
+
+    #[derive(Deserialize)]
+    struct Lot {
+        categories: Vec<Categorie>,
+        fiches: Vec<Fiche>,
+    }
+
+    /// Rang 1 ou 2 (ADR 0007 §2.1) : organismes publics, assureurs.
+    fn source_officielle(url: &str) -> bool {
+        [
+            "://www.quebec.ca/",
+            "://www.canada.ca/",
+            "://sante.canada.ca/",
+            "://www.hydroquebec.com/",
+            "://bac.ibc.ca/",
+            "://www.ville.quebec.qc.ca/",
+        ]
+        .iter()
+        .any(|h| url.contains(h))
+    }
+
+    #[test]
+    fn le_catalogue_initial_a_65_taches_completes_dans_9_categories() {
+        let lot: Lot = serde_json::from_str(include_str!("../catalogue/taches.json")).unwrap();
+        assert_eq!(lot.categories.len(), 9);
+        assert_eq!(lot.fiches.len(), 65);
+        let mut ids = std::collections::HashSet::new();
+        for f in &lot.fiches {
+            assert!(ids.insert((&f.id, &f.code)), "doublon : {}", f.code);
+            assert!(
+                lot.categories.iter().any(|c| c.code == f.categorie),
+                "{} : catégorie inconnue",
+                f.code
+            );
+            assert!(f.sources.iter().all(|s| {
+                s.url.as_deref().is_some_and(|u| u.starts_with("https://"))
+                    && s.consultee_le.as_deref().is_some_and(date_valide)
+            }));
+            // ADR 0007 §2.1 et §2.2 : rang 1 ou 2, ou rang 3 corroboré par une seconde source ; « obligatoire » exige le rang 1 ou 2.
+            let officielle = f
+                .sources
+                .iter()
+                .any(|s| source_officielle(s.url.as_deref().unwrap()));
+            assert!(
+                officielle || f.sources.len() >= 2,
+                "{} : source insuffisante",
+                f.code
+            );
+            assert!(
+                f.niveau != "obligatoire" || officielle,
+                "{} : obligatoire sans source officielle",
+                f.code
+            );
+        }
+        for c in &lot.categories {
+            assert!(!c.libelle_fr.is_empty() && !c.libelle_en.is_empty());
+            assert!(
+                lot.fiches.iter().any(|f| f.categorie == c.code),
+                "catégorie vide : {}",
+                c.code
+            );
+        }
+
+        // Publication réelle : niveau de compétence, FR et EN, sources, tout passe les CHECK de la base.
+        let d = tempfile::tempdir().unwrap();
+        let mut conn = crate::db::ouvrir(&d.path().join("domio.db"), &"ab".repeat(32)).unwrap();
+        for c in &lot.categories {
+            conn.execute(
+                "INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES (?1,?1,?2,?3,?4)",
+                params![c.code, c.ordre, c.libelle_fr, c.libelle_en],
+            )
+            .unwrap();
+        }
+        publier(&mut conn, &lot.fiches).unwrap();
+        assert_eq!(nombre(&conn, "SELECT count(*) FROM tache"), 65);
+        assert_eq!(nombre(&conn, "SELECT count(*) FROM tache_traduction"), 130);
+        assert_eq!(
+            nombre(&conn, "SELECT count(DISTINCT categorie_id) FROM tache"),
+            9
+        );
+        assert_eq!(
+            nombre(&conn, "SELECT count(*) FROM tache WHERE competence IS NULL"),
+            0
+        );
+        assert_eq!(
+            nombre(
+                &conn,
+                "SELECT count(*) FROM tache t WHERE NOT EXISTS (SELECT 1 FROM tache_source s WHERE s.tache_id = t.id)"
+            ),
+            0
+        );
+    }
+
+    /// DOM-024 : toutes les rubriques obligatoires de chaque fiche, en FR et en EN.
+    #[test]
+    fn chaque_fiche_du_catalogue_a_toutes_ses_rubriques() {
+        let lot: Lot = serde_json::from_str(include_str!("../catalogue/taches.json")).unwrap();
+        let plein = |o: &Option<String>| o.as_deref().is_some_and(|s| !s.trim().is_empty());
+        for f in &lot.fiches {
+            assert!(
+                f.frequence_valeur > 0 && f.duree_minutes > 0,
+                "{} : fréquence ou durée",
+                f.code
+            );
+            assert!(
+                ["jour", "mois", "annee"].contains(&f.frequence_unite.as_str()),
+                "{} : unité de fréquence",
+                f.code
+            );
+            // saison absente = tâche valable toute l'année (fréquence courte ou pluriannuelle).
+            assert!(
+                f.saison
+                    .as_deref()
+                    .is_none_or(|s| ["printemps", "ete", "automne", "hiver"].contains(&s)),
+                "{} : saison inconnue",
+                f.code
+            );
+            // Applicabilité exploitable par DOM-026 : objet non vide à valeurs scalaires.
+            let ap = f.applicabilite.as_object().expect("applicabilité : objet");
+            assert!(
+                !ap.is_empty()
+                    && ap
+                        .values()
+                        .all(|v| v.is_string() || v.is_boolean() || v.is_number()),
+                "{} : applicabilité vide ou non scalaire",
+                f.code
+            );
+            for t in [
+                f.traductions.fr.as_ref().unwrap(),
+                f.traductions.en.as_ref().unwrap(),
+            ] {
+                assert!(plein(&t.materiel), "{} : matériel manquant", f.code);
+                assert!(
+                    plein(&t.securite),
+                    "{} : consigne de sécurité manquante",
+                    f.code
+                );
+                assert!(
+                    f.recours == "aucun" || plein(&t.recours_criteres),
+                    "{} : critères de recours manquants",
+                    f.code
+                );
+            }
+        }
+    }
 }

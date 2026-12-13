@@ -134,6 +134,11 @@ fn propriete_supprimer(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn propriete_synthese(b: Base) -> Result<Vec<propriete::Synthese>, String> {
+    propriete::synthese(&*verrou(&b)?)
+}
+
+#[tauri::command]
 fn propriete_info_lister(b: Base, id: String) -> Result<Vec<propriete_info::Info>, String> {
     propriete_info::lister(&*verrou(&b)?, &id)
 }
@@ -170,6 +175,29 @@ fn composant_modifier(
     saisie: composant::Saisie,
 ) -> Result<composant::Composant, String> {
     composant::modifier(&*verrou(&b)?, &id, &saisie)
+}
+
+#[tauri::command]
+fn regles_copropriete(
+    b: Base,
+    propriete_id: String,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::regles(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn regle_copropriete_definir(
+    b: Base,
+    propriete_id: String,
+    type_id: String,
+    responsabilite: Option<String>,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    composant::definir_regle(
+        &*verrou(&b)?,
+        &propriete_id,
+        &type_id,
+        responsabilite.as_deref(),
+    )
 }
 
 #[tauri::command]
@@ -265,6 +293,7 @@ pub fn run() {
             propriete_creer,
             propriete_modifier,
             propriete_supprimer,
+            propriete_synthese,
             propriete_info_lister,
             propriete_info_enregistrer,
             type_composant_lister,
@@ -276,7 +305,9 @@ pub fn run() {
             garantie_enregistrer,
             document_ajouter,
             document_ouvrir,
-            document_supprimer
+            document_supprimer,
+            regles_copropriete,
+            regle_copropriete_definir
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application Tauri");

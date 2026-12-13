@@ -4,8 +4,26 @@
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 pub const STATUTS: [&str; 3] = ["en_service", "a_remplacer", "remplace"];
+/// Responsabilités saisissables ; « commune_restreinte » est stockée en commune + restreint = 1.
+pub const RESPONSABILITES: [&str; 4] = ["privative", "commune", "commune_restreinte", "a_verifier"];
+
+fn vers_base(code: &str) -> (&str, i64) {
+    match code {
+        "commune_restreinte" => ("commune", 1),
+        c => (c, 0),
+    }
+}
+
+fn depuis_base(code: String, restreint: i64) -> String {
+    if code == "commune" && restreint == 1 {
+        "commune_restreinte".into()
+    } else {
+        code
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -21,6 +39,8 @@ pub struct Saisie {
     pub date_remplacement: Option<String>,
     pub duree_vie_ans: Option<i64>,
     pub statut: Option<String>,
+    /// Absente : règle de copropriété du type pour la propriété, sinon « a_verifier » (conservée à la modification).
+    pub responsabilite: Option<String>,
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -39,6 +59,9 @@ pub struct Composant {
     pub statut: String,
     /// Date de remplacement exploitable par le moteur (voir `remplacement_prevu`).
     pub remplacement_prevu: Option<String>,
+    pub responsabilite: String,
+    /// Alerte de responsabilité : vraie tant que la responsabilité reste « à vérifier ».
+    pub alerte_responsabilite: bool,
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -50,7 +73,7 @@ pub struct TypeComposant {
     pub libelle_en: String,
 }
 
-const COLONNES: &str = "id, propriete_id, type_id, libelle, notes, marque, modele, date_installation, date_remplacement, duree_vie_ans, statut";
+const COLONNES: &str = "id, propriete_id, type_id, libelle, notes, marque, modele, date_installation, date_remplacement, duree_vie_ans, statut, responsabilite, restreint";
 
 fn depuis_ligne(r: &Row) -> rusqlite::Result<Composant> {
     let mut c = Composant {
@@ -66,7 +89,10 @@ fn depuis_ligne(r: &Row) -> rusqlite::Result<Composant> {
         duree_vie_ans: r.get(9)?,
         statut: r.get(10)?,
         remplacement_prevu: None,
+        responsabilite: depuis_base(r.get(11)?, r.get(12)?),
+        alerte_responsabilite: false,
     };
+    c.alerte_responsabilite = c.responsabilite == "a_verifier";
     c.remplacement_prevu = remplacement_prevu(
         c.date_installation.as_deref(),
         c.date_remplacement.as_deref(),
@@ -174,6 +200,13 @@ fn valider(c: &Connection, s: &Saisie) -> Result<Composant, String> {
     if s.duree_vie_ans.is_some_and(|d| !(1..=200).contains(&d)) {
         return Err("Durée de vie : valeur entre 1 et 200 ans attendue.".into());
     }
+    let responsabilite = match s.responsabilite.as_deref().filter(|x| !x.is_empty()) {
+        Some(r) if RESPONSABILITES.contains(&r) => r.to_string(),
+        Some(_) => return Err("Responsabilité : valeur inconnue.".into()),
+        None => regles(c, &s.propriete_id)?
+            .remove(&s.type_id)
+            .unwrap_or_else(|| "a_verifier".into()),
+    };
     let installation = date(&s.date_installation, "Date d'installation")?;
     let remplacement = date(&s.date_remplacement, "Date de remplacement")?;
     // Les dates AAAA-MM-JJ valides se comparent comme du texte.
@@ -195,6 +228,8 @@ fn valider(c: &Connection, s: &Saisie) -> Result<Composant, String> {
         duree_vie_ans: s.duree_vie_ans,
         statut: statut.into(),
         remplacement_prevu: None,
+        alerte_responsabilite: responsabilite == "a_verifier",
+        responsabilite,
     };
     p.remplacement_prevu = remplacement_prevu(
         p.date_installation.as_deref(),
@@ -241,21 +276,22 @@ pub fn creer(c: &Connection, s: &Saisie) -> Result<Composant, String> {
     let mut p = valider(c, s)?;
     p.id = nouvel_id()?;
     c.execute(
-        "INSERT INTO composant (id, propriete_id, type_id, libelle, notes, marque, modele, date_installation, date_remplacement, duree_vie_ans, statut, created_at, updated_at)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11, strftime('%Y-%m-%dT%H:%M:%SZ','now'), strftime('%Y-%m-%dT%H:%M:%SZ','now'))",
+        "INSERT INTO composant (id, propriete_id, type_id, libelle, notes, marque, modele, date_installation, date_remplacement, duree_vie_ans, statut, responsabilite, restreint, created_at, updated_at)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13, strftime('%Y-%m-%dT%H:%M:%SZ','now'), strftime('%Y-%m-%dT%H:%M:%SZ','now'))",
         params![p.id, p.propriete_id, p.type_id, p.libelle, p.description, p.marque, p.modele,
-                p.date_installation, p.date_remplacement, p.duree_vie_ans, p.statut],
+                p.date_installation, p.date_remplacement, p.duree_vie_ans, p.statut,
+                vers_base(&p.responsabilite).0, vers_base(&p.responsabilite).1],
     )
     .map_err(erreur_base)?;
     Ok(p)
 }
 
 pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Composant, String> {
-    let propriete_id: String = c
+    let (propriete_id, actuelle): (String, String) = c
         .query_row(
-            "SELECT propriete_id FROM composant WHERE id=?1",
+            "SELECT propriete_id, responsabilite, restreint FROM composant WHERE id=?1",
             [id],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, depuis_base(r.get(1)?, r.get(2)?))),
         )
         .optional()
         .map_err(erreur_base)?
@@ -271,15 +307,21 @@ pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Composant, Strin
         date_remplacement: s.date_remplacement.clone(),
         duree_vie_ans: s.duree_vie_ans,
         statut: s.statut.clone(),
+        responsabilite: s
+            .responsabilite
+            .clone()
+            .filter(|x| !x.is_empty())
+            .or(Some(actuelle)),
     };
     let mut p = valider(c, &saisie)?;
     p.id = id.into();
     c.execute(
         "UPDATE composant SET type_id=?2, libelle=?3, notes=?4, marque=?5, modele=?6, date_installation=?7,
-           date_remplacement=?8, duree_vie_ans=?9, statut=?10, updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')
+           date_remplacement=?8, duree_vie_ans=?9, statut=?10, responsabilite=?11, restreint=?12, updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')
          WHERE id=?1",
         params![p.id, p.type_id, p.libelle, p.description, p.marque, p.modele,
-                p.date_installation, p.date_remplacement, p.duree_vie_ans, p.statut],
+                p.date_installation, p.date_remplacement, p.duree_vie_ans, p.statut,
+                vers_base(&p.responsabilite).0, vers_base(&p.responsabilite).1],
     )
     .map_err(erreur_base)?;
     Ok(p)
@@ -294,6 +336,52 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
         return Err("Composant introuvable.".into());
     }
     Ok(())
+}
+
+/// Règles de copropriété de la propriété : responsabilité par défaut selon le type de composant.
+pub fn regles(c: &Connection, propriete_id: &str) -> Result<BTreeMap<String, String>, String> {
+    let json: Option<String> = c
+        .query_row(
+            "SELECT regles_copropriete FROM propriete WHERE id=?1",
+            [propriete_id],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(erreur_base)?
+        .ok_or("Propriété introuvable.")?;
+    Ok(json
+        .and_then(|j| serde_json::from_str(&j).ok())
+        .unwrap_or_default())
+}
+
+/// Fixe (ou retire, si `responsabilite` est absente) la règle d'un type pour la propriété.
+/// Les composants existants ne changent pas : la règle ne vaut que pour les nouveaux.
+pub fn definir_regle(
+    c: &Connection,
+    propriete_id: &str,
+    type_id: &str,
+    responsabilite: Option<&str>,
+) -> Result<BTreeMap<String, String>, String> {
+    let mut r = regles(c, propriete_id)?;
+    if !existe(
+        c,
+        "SELECT 1 FROM type_composant WHERE id=?1 AND retire=0",
+        type_id,
+    )? {
+        return Err("Type de composant : valeur inconnue.".into());
+    }
+    match responsabilite.filter(|x| !x.is_empty()) {
+        Some(x) if RESPONSABILITES.contains(&x) => r.insert(type_id.into(), x.into()),
+        Some(_) => return Err("Responsabilité : valeur inconnue.".into()),
+        None => r.remove(type_id),
+    };
+    let json = serde_json::to_string(&r).map_err(erreur_base)?;
+    c.execute(
+        "UPDATE propriete SET regles_copropriete=?2 WHERE id=?1",
+        params![propriete_id, json],
+    )
+    .map_err(erreur_base)?;
+    Ok(r)
 }
 
 #[cfg(test)]
@@ -337,6 +425,7 @@ mod tests {
             date_remplacement: None,
             duree_vie_ans: None,
             statut: None,
+            responsabilite: None,
         }
     }
 
@@ -382,6 +471,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(resp, "a_verifier");
+        assert!(k.alerte_responsabilite && k2.alerte_responsabilite);
 
         supprimer(&c, &k.id).unwrap();
         assert!(lister(&c, &pid).unwrap().is_empty());
@@ -413,6 +503,69 @@ mod tests {
             assert!(creer(&c, &s).is_err(), "cas {i} accepté à tort");
         }
         assert!(lister(&c, &pid).unwrap().is_empty());
+    }
+
+    #[test]
+    fn la_responsabilite_est_saisissable_et_alerte_si_a_verifier() {
+        let (_d, c, pid) = base();
+        let mut s = saisie(&pid);
+        s.responsabilite = Some("commune_restreinte".into());
+        let k = creer(&c, &s).unwrap();
+        assert_eq!(k.responsabilite, "commune_restreinte");
+        assert!(!k.alerte_responsabilite);
+        assert_eq!(lister(&c, &pid).unwrap()[0], k);
+        // Absente à la modification : la valeur est conservée.
+        s.responsabilite = None;
+        assert_eq!(
+            modifier(&c, &k.id, &s).unwrap().responsabilite,
+            "commune_restreinte"
+        );
+        s.responsabilite = Some("privative".into());
+        assert_eq!(modifier(&c, &k.id, &s).unwrap().responsabilite, "privative");
+        s.responsabilite = Some("autre".into());
+        assert!(creer(&c, &s).is_err() && modifier(&c, &k.id, &s).is_err());
+    }
+
+    #[test]
+    fn les_regles_de_copropriete_s_adaptent_par_propriete() {
+        let (_d, c, pid) = base();
+        let autre = propriete::creer(
+            &c,
+            &propriete::Saisie {
+                nom: "B".into(),
+                type_logement: "condo".into(),
+                adresse: None,
+                region: None,
+                annee_construction: None,
+                superficie_m2: None,
+                etages: None,
+                sous_sol: None,
+                terrain_m2: None,
+                notes: None,
+            },
+        )
+        .unwrap()
+        .id;
+        assert!(regles(&c, &pid).unwrap().is_empty());
+        definir_regle(&c, &pid, "tc-toiture", Some("commune")).unwrap();
+        // La règle fixe le défaut des nouveaux composants de ce type, pour cette propriété seulement.
+        assert_eq!(creer(&c, &saisie(&pid)).unwrap().responsabilite, "commune");
+        assert_eq!(
+            creer(&c, &saisie(&autre)).unwrap().responsabilite,
+            "a_verifier"
+        );
+        let mut s = saisie(&pid);
+        s.type_id = "tc-chauffage".into();
+        assert_eq!(creer(&c, &s).unwrap().responsabilite, "a_verifier");
+        // Retrait de la règle ; valeurs invalides refusées.
+        assert!(
+            definir_regle(&c, &pid, "tc-toiture", None)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(definir_regle(&c, &pid, "tc-toiture", Some("x")).is_err());
+        assert!(definir_regle(&c, &pid, "inconnu", Some("commune")).is_err());
+        assert!(definir_regle(&c, "inconnue", "tc-toiture", Some("commune")).is_err());
     }
 
     #[test]

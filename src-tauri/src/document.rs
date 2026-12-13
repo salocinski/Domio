@@ -301,6 +301,7 @@ mod tests {
                 date_remplacement: None,
                 duree_vie_ans: None,
                 statut: None,
+                responsabilite: None,
             },
         )
         .unwrap();
