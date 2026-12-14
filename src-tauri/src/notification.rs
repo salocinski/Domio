@@ -47,6 +47,45 @@ impl Cadence {
     }
 }
 
+/// Types de notification actifs dans le récapitulatif (préférences individuelles, DOM-044).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Types {
+    retards: bool,
+    a_venir: bool,
+}
+
+impl Types {
+    const TOUS: Types = Types {
+        retards: true,
+        a_venir: true,
+    };
+
+    /// Liste « retards,avenir » ; absente = tous (anciennes tâches planifiées) ; jeton inconnu ou liste vide = refus.
+    pub fn depuis(s: Option<&str>) -> Option<Self> {
+        let Some(s) = s else { return Some(Self::TOUS) };
+        let mut t = Types {
+            retards: false,
+            a_venir: false,
+        };
+        for j in s.split(',') {
+            match j {
+                "retards" => t.retards = true,
+                "avenir" => t.a_venir = true,
+                _ => return None,
+            }
+        }
+        (t.retards || t.a_venir).then_some(t)
+    }
+
+    fn arg(self) -> &'static str {
+        match (self.retards, self.a_venir) {
+            (true, true) => "retards,avenir",
+            (true, false) => "retards",
+            _ => "avenir",
+        }
+    }
+}
+
 struct Ligne {
     titre: String,
     echeance: String,
@@ -79,7 +118,18 @@ fn lignes(conn: &Connection, c: Cadence) -> Result<(String, Vec<Ligne>), rusqlit
 }
 
 /// None quand il n'y a rien à signaler : aucun message vide n'est envoyé.
-fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne]) -> Option<String> {
+fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Option<String> {
+    // Un type désactivé n'apparaît pas : en retard = échéance passée, à venir = aujourd'hui et après.
+    let lignes: Vec<&Ligne> = lignes
+        .iter()
+        .filter(|l| {
+            if l.echeance.as_str() < aujourdhui {
+                types.retards
+            } else {
+                types.a_venir
+            }
+        })
+        .collect();
     if lignes.is_empty() {
         return None;
     }
@@ -114,7 +164,7 @@ fn dossier_donnees() -> Option<PathBuf> {
 }
 
 /// Ok(code de journal) ou Err(code de journal).
-fn recapitulatif(c: Cadence) -> Result<&'static str, &'static str> {
+fn recapitulatif(c: Cadence, types: Types) -> Result<&'static str, &'static str> {
     let dossier = dossier_donnees().ok_or("notify_dossier")?;
     journal::init(&dossier);
     let chemin = dossier.join("domio.db");
@@ -124,7 +174,7 @@ fn recapitulatif(c: Cadence) -> Result<&'static str, &'static str> {
     let cle = secrets::cle_base(true).map_err(|_| "notify_cle")?;
     let conn = db::ouvrir(&chemin, &cle).map_err(|_| "notify_base")?;
     let (aujourdhui, l) = lignes(&conn, c).map_err(|_| "notify_lecture")?;
-    let Some(texte) = composer(c, &aujourdhui, &l) else {
+    let Some(texte) = composer(c, &aujourdhui, &l, types) else {
         return Ok("notify_rien");
     };
     let jeton = secrets::lire(JETON)
@@ -143,11 +193,11 @@ fn recapitulatif(c: Cadence) -> Result<&'static str, &'static str> {
 }
 
 /// Point d'entrée de `--notify <cadence>` : renvoie le code de sortie du processus.
-pub fn executer(cadence: Option<&str>) -> i32 {
-    let Some(c) = cadence.and_then(Cadence::depuis) else {
+pub fn executer(cadence: Option<&str>, types: Option<&str>) -> i32 {
+    let (Some(c), Some(types)) = (cadence.and_then(Cadence::depuis), Types::depuis(types)) else {
         return 2;
     };
-    match recapitulatif(c) {
+    match recapitulatif(c, types) {
         Ok(code) => {
             journal::consigner(code);
             0
@@ -176,7 +226,7 @@ fn echapper(s: &str) -> String {
 
 /// Définition XML de la tâche : seule voie de `schtasks` pour « exécuter dès que possible après un
 /// démarrage manqué » (`StartWhenAvailable`), exigé par l'ADR 0004.
-fn xml_tache(exe: &str, c: Cadence, heure: &str) -> String {
+fn xml_tache(exe: &str, c: Cadence, heure: &str, types: Types) -> String {
     let declencheur = match c {
         Cadence::Quotidienne => "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>",
         // shortcut: le lundi ; jour au choix si demandé.
@@ -195,10 +245,11 @@ fn xml_tache(exe: &str, c: Cadence, heure: &str) -> String {
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <ExecutionTimeLimit>PT2M</ExecutionTimeLimit>
   </Settings>
-  <Actions Context="Auteur"><Exec><Command>{}</Command><Arguments>--notify {}</Arguments></Exec></Actions>
+  <Actions Context="Auteur"><Exec><Command>{}</Command><Arguments>--notify {} {}</Arguments></Exec></Actions>
 </Task>"#,
         echapper(exe),
-        c.nom()
+        c.nom(),
+        types.arg()
     )
 }
 
@@ -212,14 +263,19 @@ fn schtasks(args: &[&str]) -> bool {
 
 /// (Re)crée la tâche planifiée Windows de l'utilisateur courant.
 #[tauri::command]
-pub fn notification_planifier(cadence: String, heure: String) -> Result<(), String> {
+pub fn notification_planifier(
+    cadence: String,
+    heure: String,
+    types: Option<String>,
+) -> Result<(), String> {
     let c = Cadence::depuis(&cadence).ok_or("Cadence invalide.")?;
+    let types = Types::depuis(types.as_deref()).ok_or("Types de notification invalides.")?;
     if !heure_valide(&heure) {
         return Err("Heure invalide.".into());
     }
     let exe = std::env::current_exe().map_err(|_| "Exécutable introuvable.")?;
     // schtasks n'accepte le XML qu'en UTF-16 avec marque d'ordre des octets.
-    let xml = xml_tache(&exe.to_string_lossy(), c, &heure);
+    let xml = xml_tache(&exe.to_string_lossy(), c, &heure, types);
     let mut octets = vec![0xFF, 0xFE];
     octets.extend(xml.encode_utf16().flat_map(u16::to_le_bytes));
     let fichier = std::env::temp_dir().join(format!("domio-tache-{}.xml", std::process::id()));
@@ -263,11 +319,44 @@ mod tests {
     }
 
     #[test]
+    fn types_analyses_et_filtres() {
+        assert_eq!(Types::depuis(None), Some(Types::TOUS));
+        assert_eq!(Types::depuis(Some("avenir,retards")), Some(Types::TOUS));
+        assert_eq!(Types::depuis(Some("")), None);
+        assert_eq!(Types::depuis(Some("retards,x")), None);
+        let l = [
+            ligne("Passée", "2026-05-08", false),
+            ligne("Jour", "2026-05-10", false),
+        ];
+        let seuls = |t| {
+            composer(
+                Cadence::Quotidienne,
+                "2026-05-10",
+                &l,
+                Types::depuis(Some(t)).unwrap(),
+            )
+        };
+        let r = seuls("retards").unwrap();
+        assert!(r.contains("Passée") && !r.contains("Jour"));
+        let a = seuls("avenir").unwrap();
+        assert!(a.contains("Jour") && !a.contains("Passée"));
+        // Rien de retenu après filtrage : aucun message.
+        let rien = composer(
+            Cadence::Quotidienne,
+            "2026-05-10",
+            &l[..1],
+            Types::depuis(Some("avenir")).unwrap(),
+        );
+        assert_eq!(rien, None);
+    }
+
+    #[test]
     fn cadence_inconnue_refusee() {
         assert_eq!(Cadence::depuis("hebdomadaire"), Some(Cadence::Hebdomadaire));
         assert_eq!(Cadence::depuis("mensuelle"), None);
-        assert_eq!(executer(Some("x")), 2);
-        assert_eq!(executer(None), 2);
+        assert_eq!(executer(Some("x"), None), 2);
+        assert_eq!(executer(None, None), 2);
+        assert_eq!(executer(Some("quotidienne"), Some("inconnu")), 2);
     }
 
     #[test]
@@ -284,7 +373,10 @@ mod tests {
 
     #[test]
     fn message_vide_si_rien_a_signaler() {
-        assert_eq!(composer(Cadence::Quotidienne, "2026-05-01", &[]), None);
+        assert_eq!(
+            composer(Cadence::Quotidienne, "2026-05-01", &[], Types::TOUS),
+            None
+        );
     }
 
     #[test]
@@ -296,6 +388,7 @@ mod tests {
                 ligne("Test détecteur", "2026-05-08", true),
                 ligne("Gouttières", "2026-05-12", false),
             ],
+            Types::TOUS,
         )
         .unwrap();
         assert!(m.contains("de la semaine"));
@@ -310,21 +403,32 @@ mod tests {
         let l: Vec<Ligne> = (0..MAX_LIGNES + 5)
             .map(|i| ligne(&format!("t{i}"), "2026-05-10", false))
             .collect();
-        let m = composer(Cadence::Quotidienne, "2026-05-10", &l).unwrap();
+        let m = composer(Cadence::Quotidienne, "2026-05-10", &l, Types::TOUS).unwrap();
         assert!(m.ends_with("… et 5 autres."));
         assert!(m.len() < 4096);
     }
 
     #[test]
     fn xml_selon_la_cadence_et_echappement() {
-        let q = xml_tache(r"C:\A&B\domio.exe", Cadence::Quotidienne, "07:30");
+        let q = xml_tache(
+            r"C:\A&B\domio.exe",
+            Cadence::Quotidienne,
+            "07:30",
+            Types::TOUS,
+        );
         assert!(q.contains("<DaysInterval>1</DaysInterval>"));
         assert!(q.contains("T07:30:00"));
         assert!(q.contains("<StartWhenAvailable>true</StartWhenAvailable>"));
         assert!(q.contains(r"C:\A&amp;B\domio.exe"));
         assert!(q.contains("--notify quotidienne"));
-        let h = xml_tache("d.exe", Cadence::Hebdomadaire, "07:30");
-        assert!(h.contains("<Monday/>") && h.contains("--notify hebdomadaire"));
+        let h = xml_tache(
+            "d.exe",
+            Cadence::Hebdomadaire,
+            "07:30",
+            Types::depuis(Some("retards")).unwrap(),
+        );
+        assert!(h.contains("<Monday/>") && h.contains("--notify hebdomadaire retards"));
+        assert!(q.contains("--notify quotidienne retards,avenir"));
     }
 
     #[test]
