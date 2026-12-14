@@ -201,6 +201,17 @@ const fr = {
   "pi.r.fenetres": "Fenêtres",
   "pi.r.sanitaires": "Installations sanitaires",
   "pi.r.exterieur": "Équipements extérieurs",
+  "gd.titre": "Guides d'entretien",
+  "gd.vide": "Aucun guide disponible pour l'instant.",
+  "gd.choisir": "Choisir un guide",
+  "gd.objectif": "Objectif",
+  "gd.materiel": "Matériel",
+  "gd.duree": "Durée",
+  "gd.minutes": "{n} min",
+  "gd.etapes": "Étapes",
+  "gd.precautions": "Précautions",
+  "gd.erreurs": "Erreurs fréquentes",
+  "gd.nonRenseigne": "Non renseigné",
 } as const;
 
 export type Cle = keyof typeof fr;
@@ -399,6 +410,17 @@ const en: Record<Cle, string> = {
   "pi.r.fenetres": "Windows",
   "pi.r.sanitaires": "Plumbing fixtures",
   "pi.r.exterieur": "Outdoor equipment",
+  "gd.titre": "Maintenance guides",
+  "gd.vide": "No guide available yet.",
+  "gd.choisir": "Choose a guide",
+  "gd.objectif": "Goal",
+  "gd.materiel": "Equipment",
+  "gd.duree": "Duration",
+  "gd.minutes": "{n} min",
+  "gd.etapes": "Steps",
+  "gd.precautions": "Precautions",
+  "gd.erreurs": "Common mistakes",
+  "gd.nonRenseigne": "Not provided",
 };
 
 const dictionnaires: Record<Langue, Record<Cle, string>> = { fr, en };

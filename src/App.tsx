@@ -6,6 +6,7 @@ import SelecteurLangue from "./SelecteurLangue";
 import Preferences from "./Preferences";
 import TableauDeBord from "./TableauDeBord";
 import Planificateur from "./Planificateur";
+import Guides from "./Guides";
 import Interventions from "./Interventions";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
       <Preferences />
       <TableauDeBord />
       <Planificateur />
+      <Guides />
       <Interventions />
       <Proprietes />
       <Parametres />

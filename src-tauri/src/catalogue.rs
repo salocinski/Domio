@@ -12,7 +12,16 @@ pub struct Traduction {
     pub titre: String,
     pub instructions: String,
     pub materiel: Option<String>,
+    /// Précautions : obligatoires (DOM-035).
     pub securite: Option<String>,
+    /// Présentation et but de la tâche (facultatifs).
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub objectif: Option<String>,
+    /// Erreurs fréquentes : obligatoires (DOM-035).
+    #[serde(default)]
+    pub erreurs_frequentes: Option<String>,
     /// Critères de recours à un professionnel (DOM-025) ; requis si `recours` n'est pas « aucun ».
     #[serde(default)]
     pub recours_criteres: Option<String>,
@@ -75,9 +84,20 @@ fn date_valide(d: &str) -> bool {
         })
 }
 
+fn plein(o: &Option<String>) -> bool {
+    o.as_deref().is_some_and(|s| !s.trim().is_empty())
+}
+
 fn traduction_complete(t: &Option<Traduction>, langue: &str, code: &str) -> Result<(), String> {
     match t {
-        Some(t) if !t.titre.trim().is_empty() && !t.instructions.trim().is_empty() => Ok(()),
+        Some(t) if !t.titre.trim().is_empty() && !t.instructions.trim().is_empty() => {
+            if !plein(&t.securite) || !plein(&t.erreurs_frequentes) {
+                return Err(format!(
+                    "Fiche {code} refusée : précautions ou erreurs fréquentes absentes ({langue})."
+                ));
+            }
+            Ok(())
+        }
         _ => Err(format!(
             "Fiche {code} refusée : traduction {langue} absente ou incomplète."
         )),
@@ -165,9 +185,13 @@ pub fn publier(conn: &mut Connection, fiches: &[Fiche]) -> Result<(), String> {
         for (langue, t) in [("fr", &f.traductions.fr), ("en", &f.traductions.en)] {
             let t = t.as_ref().expect("validée");
             tx.execute(
-                "INSERT OR REPLACE INTO tache_traduction (tache_id, langue, titre, instructions, materiel, securite, recours_criteres)
-                 VALUES (?1,?2,?3,?4,?5,?6,?7)",
-                params![f.id, langue, t.titre, t.instructions, t.materiel, t.securite, t.recours_criteres],
+                "INSERT OR REPLACE INTO tache_traduction (tache_id, langue, titre, instructions, materiel, securite, recours_criteres,
+                   description, objectif, erreurs_frequentes)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
+                params![
+                    f.id, langue, t.titre, t.instructions, t.materiel, t.securite, t.recours_criteres,
+                    t.description, t.objectif, t.erreurs_frequentes
+                ],
             )
             .map_err(erreur)?;
         }
@@ -215,8 +239,8 @@ mod tests {
             "sources": [{"id": "s1", "titre": "Guide", "organisme": "Org", "url": null, "consultee_le": "2026-12-01"}],
             "valide_le": "2026-12-11", "version": 1,
             "traductions": {
-                "fr": {"titre": "Nettoyer les gouttières", "instructions": "Retirer les feuilles.", "materiel": "Gants", "securite": "Échelle stable"},
-                "en": {"titre": "Clean the gutters", "instructions": "Remove leaves.", "materiel": null, "securite": null}
+                "fr": {"titre": "Nettoyer les gouttières", "instructions": "Retirer les feuilles.", "materiel": "Gants", "securite": "Échelle stable", "erreurs_frequentes": "Oublier les descentes."},
+                "en": {"titre": "Clean the gutters", "instructions": "Remove leaves.", "materiel": null, "securite": "Stable ladder", "erreurs_frequentes": "Forgetting downspouts."}
             }
         }))
         .unwrap()
@@ -254,6 +278,55 @@ mod tests {
         f.traductions.en.as_mut().unwrap().instructions = "  ".into();
         assert!(publier(&mut c, &[f]).is_err());
         assert_eq!(nombre(&c, "SELECT count(*) FROM tache"), 0);
+    }
+
+    #[test]
+    fn precautions_et_erreurs_frequentes_sont_obligatoires() {
+        let (_d, mut c) = base();
+        for langue in ["fr", "en"] {
+            let trad = |f: &mut Fiche| {
+                let t = if langue == "fr" {
+                    &mut f.traductions.fr
+                } else {
+                    &mut f.traductions.en
+                };
+                t.take().unwrap()
+            };
+            let mut f = fiche();
+            let mut t = trad(&mut f);
+            t.erreurs_frequentes = Some("  ".into());
+            *(if langue == "fr" {
+                &mut f.traductions.fr
+            } else {
+                &mut f.traductions.en
+            }) = Some(t);
+            assert!(
+                publier(&mut c, &[f])
+                    .unwrap_err()
+                    .contains("erreurs fréquentes")
+            );
+            let mut f = fiche();
+            let mut t = trad(&mut f);
+            t.securite = None;
+            *(if langue == "fr" {
+                &mut f.traductions.fr
+            } else {
+                &mut f.traductions.en
+            }) = Some(t);
+            assert!(publier(&mut c, &[f]).unwrap_err().contains("précautions"));
+        }
+        assert_eq!(nombre(&c, "SELECT count(*) FROM tache"), 0);
+        // Description et objectif restent facultatifs mais sont conservés.
+        let mut f = fiche();
+        f.traductions.fr.as_mut().unwrap().objectif = Some("Évacuer l'eau".into());
+        publier(&mut c, &[f]).unwrap();
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT count(*) FROM tache_traduction WHERE objectif IS NOT NULL AND erreurs_frequentes IS NOT NULL"
+            ),
+            1
+        );
     }
 
     #[test]
@@ -466,6 +539,11 @@ mod tests {
                 assert!(
                     plein(&t.securite),
                     "{} : consigne de sécurité manquante",
+                    f.code
+                );
+                assert!(
+                    plein(&t.erreurs_frequentes),
+                    "{} : erreurs fréquentes manquantes",
                     f.code
                 );
                 assert!(
