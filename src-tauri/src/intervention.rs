@@ -2,6 +2,8 @@
 //! fiche du catalogue, interrompre puis reprendre.
 //! Clôture (DOM-039) : `terminer` crée la réalisation (date effective, durée, coûts), termine l'occurrence et
 //! retire l'intervention, en une transaction.
+//! Clôture (DOM-042) : la prochaine occurrence est recalculée depuis la date effective selon la fréquence de la
+//! tâche ; l'ancienne reste en historique (statut `terminee`) et aucune occurrence ouverte n'est dupliquée.
 //! shortcut: table `intervention` non exportée dans l'archive (état transitoire) ; la réalisation, elle, l'est.
 
 use crate::composant::nouvel_id;
@@ -182,6 +184,26 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
         [&occurrence_id],
     )
     .map_err(echec)?;
+    // Prochaine échéance = date effective + fréquence ; ignorée si la tâche a déjà une occurrence ouverte
+    // (ou une occurrence à cette date : index `occurrence_unique`).
+    tx.execute(
+        &format!(
+            "INSERT OR IGNORE INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, created_at, updated_at)
+             SELECT ?2, o.propriete_id, o.composant_id, o.tache_id,
+                    CASE t.frequence_unite
+                      WHEN 'jour' THEN date(?3, '+' || t.frequence_valeur || ' days')
+                      WHEN 'semaine' THEN date(?3, '+' || (t.frequence_valeur * 7) || ' days')
+                      WHEN 'mois' THEN date(?3, '+' || t.frequence_valeur || ' months')
+                      ELSE date(?3, '+' || t.frequence_valeur || ' years') END,
+                    {MAJ}, {MAJ}
+             FROM occurrence o JOIN tache t ON t.id = o.tache_id
+             WHERE o.id = ?1 AND NOT EXISTS (
+               SELECT 1 FROM occurrence x WHERE x.propriete_id = o.propriete_id AND x.composant_id IS o.composant_id
+                 AND x.tache_id = o.tache_id AND x.statut <> 'terminee')"
+        ),
+        params![occurrence_id, nouvel_id()?, s.realisee_le],
+    )
+    .map_err(echec)?;
     tx.execute("DELETE FROM intervention WHERE id = ?1", [id])
         .map_err(echec)?;
     tx.commit().map_err(echec)?;
@@ -321,6 +343,36 @@ mod tests {
             .unwrap();
         assert_eq!(n, 0);
         assert_eq!(lister(&c, "fr").unwrap().len(), 1);
+    }
+
+    fn echeances(c: &Connection, statut_ouvert: bool) -> Vec<String> {
+        let cond = if statut_ouvert { "<>" } else { "=" };
+        let mut st = c
+            .prepare(&format!(
+                "SELECT echeance FROM occurrence WHERE statut {cond} 'terminee' ORDER BY echeance"
+            ))
+            .unwrap();
+        st.query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|r| r.unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn recalcule_la_prochaine_occurrence_sans_doublon() {
+        let (_d, c) = base();
+        // o2 (terminée) ne bloque pas ; o1 est la seule ouverte.
+        let id = demarrer(&c, "o1").unwrap();
+        terminer(&c, &id, &saisie("2026-01-15")).unwrap();
+        // Fréquence 1 mois depuis la date effective ; l'ancienne occurrence reste en historique.
+        assert_eq!(echeances(&c, true), vec!["2026-02-15"]);
+        assert_eq!(echeances(&c, false), vec!["2027-01-10", "2027-02-10"]);
+        // Une occurrence ouverte existe déjà : clôturer à nouveau ne crée pas de doublon.
+        c.execute("INSERT INTO occurrence (id, propriete_id, tache_id, echeance, statut, created_at, updated_at)
+                   VALUES ('o9','p','t1','2030-01-01','planifiee','t','t')", []).unwrap();
+        let id2 = demarrer(&c, "o9").unwrap();
+        terminer(&c, &id2, &saisie("2026-03-01")).unwrap();
+        assert_eq!(echeances(&c, true), vec!["2026-02-15"]);
     }
 
     #[test]
