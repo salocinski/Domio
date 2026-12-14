@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "./i18n";
+import SuiviIntervention from "./SuiviIntervention";
 import TerminerIntervention from "./TerminerIntervention";
 
 type Intervention = {
   id: string;
+  occurrenceId: string;
   propriete: string;
   titre: string;
   statut: "en_cours" | "interrompue";
@@ -65,6 +67,7 @@ export default function Interventions() {
               {t(i.statut === "en_cours" ? "iv.interrompre" : "iv.reprendre")}
             </button>
             <TerminerIntervention id={i.id} titre={i.titre} onFin={charger} />
+            <SuiviIntervention occurrenceId={i.occurrenceId} />
             {i.statut === "en_cours" && (
               <div>
                 {i.securite && (
