@@ -254,6 +254,15 @@ fn intervention_reprendre(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn intervention_terminer(
+    b: Base,
+    id: String,
+    saisie: intervention::Saisie,
+) -> Result<String, String> {
+    intervention::terminer(&*verrou(&b)?, &id, &saisie)
+}
+
+#[tauri::command]
 fn intervention_lister(b: Base, langue: String) -> Result<Vec<intervention::Intervention>, String> {
     intervention::lister(&*verrou(&b)?, &langue)
 }
@@ -415,6 +424,7 @@ pub fn run() {
             intervention_demarrer,
             intervention_interrompre,
             intervention_reprendre,
+            intervention_terminer,
             intervention_lister,
             taches_applicables,
             taches_niveaux,
