@@ -10,12 +10,17 @@ export type PreferencesNotif = {
   heure: string;
   /** Consentement explicite à l'envoi Telegram ; désactivé par défaut. */
   consentement: boolean;
+  /** Types de notification : désactivés, ils sont absents du récapitulatif. */
+  retards: boolean;
+  aVenir: boolean;
 };
 
 export const PAR_DEFAUT: PreferencesNotif = {
   cadence: "hebdomadaire",
   heure: "08:00",
   consentement: false,
+  retards: true,
+  aVenir: true,
 };
 
 const CLE = "domio.notifications";
@@ -30,7 +35,15 @@ export function normaliser(brut: unknown): PreferencesNotif {
     cadence: CADENCES.includes(o.cadence as Cadence) ? (o.cadence as Cadence) : PAR_DEFAUT.cadence,
     heure: heureValide(o.heure) ? o.heure : PAR_DEFAUT.heure,
     consentement: o.consentement === true,
+    retards: o.retards !== false,
+    aVenir: o.aVenir !== false,
   };
+}
+
+/** Argument `types` de la tâche planifiée ; null si aucun type n'est actif (rien à envoyer). */
+export function typesActifs(p: PreferencesNotif): string | null {
+  const t = [p.retards && "retards", p.aVenir && "avenir"].filter(Boolean);
+  return t.length ? t.join(",") : null;
 }
 
 export function lirePreferences(): PreferencesNotif {
