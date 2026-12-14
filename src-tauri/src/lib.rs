@@ -5,6 +5,7 @@ mod catalogue;
 mod composant;
 mod db;
 mod document;
+mod intervention;
 mod journal;
 mod moteur;
 mod moteur_filtre;
@@ -227,6 +228,26 @@ fn occurrence_changer_statut(b: Base, id: String, statut: String) -> Result<(), 
 }
 
 #[tauri::command]
+fn intervention_demarrer(b: Base, occurrence_id: String) -> Result<String, String> {
+    intervention::demarrer(&*verrou(&b)?, &occurrence_id)
+}
+
+#[tauri::command]
+fn intervention_interrompre(b: Base, id: String) -> Result<(), String> {
+    intervention::interrompre(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn intervention_reprendre(b: Base, id: String) -> Result<(), String> {
+    intervention::reprendre(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn intervention_lister(b: Base, langue: String) -> Result<Vec<intervention::Intervention>, String> {
+    intervention::lister(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
 fn taches_applicables(b: Base, propriete_id: String) -> Result<Vec<moteur::Applicable>, String> {
     moteur::taches_applicables(&*verrou(&b)?, &propriete_id)
 }
@@ -375,6 +396,10 @@ pub fn run() {
             document_ajouter,
             document_ouvrir,
             document_supprimer,
+            intervention_demarrer,
+            intervention_interrompre,
+            intervention_reprendre,
+            intervention_lister,
             taches_applicables,
             taches_niveaux,
             taches_pertinentes,
