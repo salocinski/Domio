@@ -359,7 +359,10 @@ pub fn run() {
     // Mode sans fenêtre lancé par le Planificateur de tâches (ADR 0004) : pas d'interface.
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(String::as_str) == Some("--notify") {
-        std::process::exit(notification::executer(args.get(2).map(String::as_str)));
+        std::process::exit(notification::executer(
+            args.get(2).map(String::as_str),
+            args.get(3).map(String::as_str),
+        ));
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
