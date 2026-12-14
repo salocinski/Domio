@@ -60,6 +60,40 @@ it("interrompt puis reprend, instructions masquées en pause", async () => {
   expect(invoke).toHaveBeenCalledWith("intervention_reprendre", { id: "i1" });
 });
 
+it("termine une intervention avec date, durée et coûts en centimes", async () => {
+  invoke.mockImplementation((cmd: string) =>
+    Promise.resolve(cmd === "intervention_lister" ? [base] : "r1"),
+  );
+  monter();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Terminer l'intervention : Nettoyer" }),
+  );
+  fireEvent.change(screen.getByLabelText("Date effective"), { target: { value: "2026-01-05" } });
+  fireEvent.change(screen.getByLabelText("Durée réelle (min)"), { target: { value: "45" } });
+  fireEvent.change(screen.getByLabelText("Coût total (€)"), { target: { value: "12,50" } });
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith("intervention_terminer", {
+      id: "i1",
+      saisie: { realiseeLe: "2026-01-05", dureeMin: 45, coutCents: 1250 },
+    }),
+  );
+});
+
+it("refuse une saisie non numérique sans appeler Rust", async () => {
+  invoke.mockImplementation((cmd: string) =>
+    Promise.resolve(cmd === "intervention_lister" ? [base] : "r1"),
+  );
+  monter();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Terminer l'intervention : Nettoyer" }),
+  );
+  fireEvent.change(screen.getByLabelText("Durée réelle (min)"), { target: { value: "abc" } });
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Durée ou coût invalide.");
+  expect(invoke).not.toHaveBeenCalledWith("intervention_terminer", expect.anything());
+});
+
 it("relaie l'erreur de démarrage", async () => {
   invoke.mockImplementation((cmd: string) =>
     cmd === "intervention_demarrer" ? Promise.reject("Déjà démarrée") : Promise.resolve([]),

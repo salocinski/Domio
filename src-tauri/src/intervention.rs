@@ -1,11 +1,13 @@
 //! Interventions (DOM-038) : démarrer depuis une occurrence planifiée, consulter les instructions de la
 //! fiche du catalogue, interrompre puis reprendre.
-//! shortcut: la fin d'une intervention passe par le statut « terminée » de l'occurrence (pas de réalisation
-//! ni de durée enregistrée) ; à relier à la saisie de réalisation (journal). Table non exportée dans l'archive.
+//! Clôture (DOM-039) : `terminer` crée la réalisation (date effective, durée, coûts), termine l'occurrence et
+//! retire l'intervention, en une transaction.
+//! shortcut: table `intervention` non exportée dans l'archive (état transitoire) ; la réalisation, elle, l'est.
 
 use crate::composant::nouvel_id;
+use crate::moteur_report::date_valide;
 use rusqlite::{Connection, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -111,6 +113,81 @@ pub fn lister(c: &Connection, langue: &str) -> Result<Vec<Intervention>, String>
     .map_err(erreur)
 }
 
+/// Saisie de clôture ; durée en minutes, coûts en centimes. Tout est revalidé côté Rust.
+#[derive(Deserialize, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Saisie {
+    /// Date effective AAAA-MM-JJ (pas dans le futur).
+    pub realisee_le: String,
+    pub duree_min: Option<i64>,
+    /// Coût total (matériel et prestation compris).
+    pub cout_cents: Option<i64>,
+    pub commentaire: Option<String>,
+}
+
+const VALEUR_MAX: i64 = 100_000_000;
+
+/// Termine l'intervention : enregistre la réalisation indépendante et clôt l'occurrence. Retourne l'id de la réalisation.
+pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> {
+    if !date_valide(c, &s.realisee_le) {
+        return Err("Date effective invalide (AAAA-MM-JJ attendu).".into());
+    }
+    let futur: bool = c
+        .query_row(
+            "SELECT ?1 > date('now','localtime')",
+            [&s.realisee_le],
+            |r| r.get(0),
+        )
+        .map_err(|_| "Lecture de la date impossible.".to_string())?;
+    if futur {
+        return Err("La date effective ne peut pas être dans le futur.".into());
+    }
+    for v in [s.duree_min, s.cout_cents].into_iter().flatten() {
+        if !(0..=VALEUR_MAX).contains(&v) {
+            return Err("Durée ou coût invalide (entier positif attendu).".into());
+        }
+    }
+    let commentaire = s
+        .commentaire
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty());
+    if commentaire.is_some_and(|t| t.chars().count() > 2000) {
+        return Err("Commentaire trop long (2000 caractères maximum).".into());
+    }
+    let (occurrence_id, propriete_id, tache_id): (String, String, String) = c
+        .query_row(
+            "SELECT o.id, o.propriete_id, o.tache_id FROM intervention i
+             JOIN occurrence o ON o.id = i.occurrence_id WHERE i.id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(|_| "Intervention introuvable.".to_string())?;
+    let rid = nouvel_id()?;
+    let tx = c
+        .unchecked_transaction()
+        .map_err(|_| "Enregistrement impossible.".to_string())?;
+    let echec = |_| "Enregistrement de la réalisation impossible.".to_string();
+    tx.execute(
+        &format!(
+            "INSERT INTO realisation (id, propriete_id, occurrence_id, tache_id, realisee_le, duree_min,
+                 cout_cents, commentaire, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, {MAJ}, {MAJ})"
+        ),
+        params![rid, propriete_id, occurrence_id, tache_id, s.realisee_le, s.duree_min, s.cout_cents, commentaire],
+    )
+    .map_err(echec)?;
+    tx.execute(
+        &format!("UPDATE occurrence SET statut = 'terminee', updated_at = {MAJ} WHERE id = ?1"),
+        [&occurrence_id],
+    )
+    .map_err(echec)?;
+    tx.execute("DELETE FROM intervention WHERE id = ?1", [id])
+        .map_err(echec)?;
+    tx.commit().map_err(echec)?;
+    Ok(rid)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,6 +249,78 @@ mod tests {
         assert!(demarrer(&c, "absente").is_err());
         assert!(interrompre(&c, "absente").is_err());
         assert!(lister(&c, "de").is_err());
+    }
+
+    fn saisie(date: &str) -> Saisie {
+        Saisie {
+            realisee_le: date.into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn termine_et_cree_une_realisation_independante() {
+        let (_d, c) = base();
+        let id = demarrer(&c, "o1").unwrap();
+        let s = Saisie {
+            duree_min: Some(45),
+            cout_cents: Some(1250),
+            commentaire: Some("  RAS  ".into()),
+            ..saisie("2026-01-05")
+        };
+        let rid = terminer(&c, &id, &s).unwrap();
+        let (occ, date, duree, cout, com): (String, String, i64, i64, String) = c
+            .query_row(
+                "SELECT occurrence_id, realisee_le, duree_min, cout_cents, commentaire
+                 FROM realisation WHERE id = ?1",
+                [&rid],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            (occ.as_str(), date.as_str(), duree, cout, com.as_str()),
+            ("o1", "2026-01-05", 45, 1250, "RAS")
+        );
+        let statut: String = c
+            .query_row("SELECT statut FROM occurrence WHERE id='o1'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(statut, "terminee");
+        assert!(lister(&c, "fr").unwrap().is_empty());
+        // L'intervention est close : pas de seconde réalisation.
+        assert!(terminer(&c, &id, &saisie("2026-01-05")).is_err());
+    }
+
+    #[test]
+    fn refuse_les_saisies_invalides_sans_rien_ecrire() {
+        let (_d, c) = base();
+        let id = demarrer(&c, "o1").unwrap();
+        let invalides = [
+            saisie("pas-une-date"),
+            saisie("2999-01-01"),
+            Saisie {
+                duree_min: Some(-1),
+                ..saisie("2026-01-05")
+            },
+            Saisie {
+                cout_cents: Some(VALEUR_MAX + 1),
+                ..saisie("2026-01-05")
+            },
+            Saisie {
+                commentaire: Some("x".repeat(2001)),
+                ..saisie("2026-01-05")
+            },
+        ];
+        for s in &invalides {
+            assert!(terminer(&c, &id, s).is_err(), "{s:?}");
+        }
+        assert!(terminer(&c, "absente", &saisie("2026-01-05")).is_err());
+        let n: i64 = c
+            .query_row("SELECT count(*) FROM realisation", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(n, 0);
+        assert_eq!(lister(&c, "fr").unwrap().len(), 1);
     }
 
     #[test]

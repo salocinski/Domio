@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "./i18n";
+import TerminerIntervention from "./TerminerIntervention";
 
 type Intervention = {
   id: string;
@@ -63,6 +64,7 @@ export default function Interventions() {
             >
               {t(i.statut === "en_cours" ? "iv.interrompre" : "iv.reprendre")}
             </button>
+            <TerminerIntervention id={i.id} titre={i.titre} onFin={charger} />
             {i.statut === "en_cours" && (
               <div>
                 {i.securite && (
