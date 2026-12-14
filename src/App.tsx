@@ -8,6 +8,7 @@ import TableauDeBord from "./TableauDeBord";
 import Planificateur from "./Planificateur";
 import Guides from "./Guides";
 import Interventions from "./Interventions";
+import Historique from "./Historique";
 
 export default function App() {
   const { t } = useI18n();
@@ -22,6 +23,7 @@ export default function App() {
       <Planificateur />
       <Guides />
       <Interventions />
+      <Historique />
       <Proprietes />
       <Parametres />
     </main>

@@ -18,6 +18,7 @@ mod propriete;
 mod propriete_info;
 mod sauvegarde;
 mod secrets;
+mod suivi;
 mod telegram;
 
 use serde::Serialize;
@@ -363,6 +364,59 @@ fn document_supprimer(b: Base, id: String) -> Result<(), String> {
     document::supprimer(&*verrou(&b)?, &id)
 }
 
+#[tauri::command]
+fn suivi_lire(b: Base, occurrence_id: String) -> Result<suivi::Suivi, String> {
+    suivi::lire(&*verrou(&b)?, &occurrence_id)
+}
+
+#[tauri::command]
+fn suivi_commenter(
+    b: Base,
+    occurrence_id: String,
+    texte: String,
+) -> Result<suivi::Commentaire, String> {
+    suivi::commenter(&*verrou(&b)?, &occurrence_id, &texte)
+}
+
+#[tauri::command]
+async fn suivi_photo_ajouter(
+    app: tauri::AppHandle,
+    occurrence_id: String,
+) -> Result<Option<suivi::Photo>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(choix) = app
+            .dialog()
+            .file()
+            .add_filter("Photos", &suivi::EXTENSIONS_PHOTO)
+            .blocking_pick_file()
+        else {
+            return Ok(None);
+        };
+        let chemin = choix
+            .into_path()
+            .map_err(|_| "Fichier non pris en charge.".to_string())?;
+        let b = app.state::<Mutex<rusqlite::Connection>>();
+        suivi::ajouter_photo(&*verrou(&b)?, &occurrence_id, &chemin).map(Some)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn suivi_photo_ouvrir(b: Base, id: String) -> Result<(), String> {
+    let chemin = suivi::fichier_photo(&*verrou(&b)?, &id)?;
+    std::process::Command::new("explorer")
+        .arg(chemin)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Ouverture de la photo impossible.".to_string())
+}
+
+#[tauri::command]
+fn historique_lister(b: Base, langue: String) -> Result<Vec<suivi::Historique>, String> {
+    suivi::historique(&*verrou(&b)?, &langue)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Mode sans fenêtre lancé par le Planificateur de tâches (ADR 0004) : pas d'interface.
@@ -421,6 +475,11 @@ pub fn run() {
             document_ajouter,
             document_ouvrir,
             document_supprimer,
+            suivi_lire,
+            suivi_commenter,
+            suivi_photo_ajouter,
+            suivi_photo_ouvrir,
+            historique_lister,
             intervention_demarrer,
             intervention_interrompre,
             intervention_reprendre,
