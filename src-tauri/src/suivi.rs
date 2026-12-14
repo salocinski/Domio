@@ -7,7 +7,7 @@
 use crate::composant::{erreur_base, nouvel_id};
 use crate::document::{Copie, copier};
 use rusqlite::{Connection, OptionalExtension, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 pub const EXTENSIONS_PHOTO: [&str; 4] = ["png", "jpg", "jpeg", "webp"];
@@ -45,6 +45,8 @@ pub struct Suivi {
 pub struct Historique {
     pub id: String,
     pub occurrence_id: Option<String>,
+    pub propriete_id: String,
+    pub tache_id: Option<String>,
     pub propriete: String,
     pub titre: Option<String>,
     pub realisee_le: String,
@@ -193,8 +195,39 @@ pub fn lire(c: &Connection, occurrence_id: &str) -> Result<Suivi, String> {
     })
 }
 
-/// Les 100 dernières réalisations, les plus récentes d'abord ; titre dans la langue demandée sinon l'autre.
-pub fn historique(c: &Connection, langue: &str) -> Result<Vec<Historique>, String> {
+/// Filtres facultatifs de l'historique ; `du`/`au` sont des dates AAAA-MM-JJ incluses.
+#[derive(Deserialize, Default, Debug)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Filtre {
+    pub propriete_id: Option<String>,
+    pub tache_id: Option<String>,
+    pub du: Option<String>,
+    pub au: Option<String>,
+}
+
+fn date_valide(d: &Option<String>) -> Result<(), String> {
+    match d.as_deref() {
+        None => Ok(()),
+        Some(s)
+            if s.len() == 10
+                && s.bytes().enumerate().all(|(i, b)| {
+                    if i == 4 || i == 7 {
+                        b == b'-'
+                    } else {
+                        b.is_ascii_digit()
+                    }
+                }) =>
+        {
+            Ok(())
+        }
+        _ => Err("Date de filtre invalide (AAAA-MM-JJ attendu).".into()),
+    }
+}
+
+/// Les 100 dernières réalisations filtrées, les plus récentes d'abord ; titre dans la langue demandée sinon l'autre.
+pub fn historique(c: &Connection, langue: &str, f: &Filtre) -> Result<Vec<Historique>, String> {
+    date_valide(&f.du)?;
+    date_valide(&f.au)?;
     let (langue, autre) = match langue {
         "fr" => ("fr", "en"),
         "en" => ("en", "fr"),
@@ -202,28 +235,35 @@ pub fn historique(c: &Connection, langue: &str) -> Result<Vec<Historique>, Strin
     };
     let mut st = c
         .prepare(
-            "SELECT r.id, r.occurrence_id, p.nom, COALESCE(tr.titre, tx.titre, t.code), r.realisee_le,
+            "SELECT r.id, r.occurrence_id, r.propriete_id, r.tache_id, p.nom, COALESCE(tr.titre, tx.titre, t.code), r.realisee_le,
                     r.duree_min, r.cout_cents, r.commentaire
              FROM realisation r
              JOIN propriete p ON p.id = r.propriete_id
              LEFT JOIN tache t ON t.id = r.tache_id
              LEFT JOIN tache_traduction tr ON tr.tache_id = t.id AND tr.langue = ?1
              LEFT JOIN tache_traduction tx ON tx.tache_id = t.id AND tx.langue = ?2
+             WHERE (?3 IS NULL OR r.propriete_id = ?3) AND (?4 IS NULL OR r.tache_id = ?4)
+               AND (?5 IS NULL OR substr(r.realisee_le,1,10) >= ?5) AND (?6 IS NULL OR substr(r.realisee_le,1,10) <= ?6)
              ORDER BY r.realisee_le DESC, r.id LIMIT 100",
         )
         .map_err(erreur_base)?;
-    st.query_map(params![langue, autre], |r| {
-        Ok(Historique {
-            id: r.get(0)?,
-            occurrence_id: r.get(1)?,
-            propriete: r.get(2)?,
-            titre: r.get(3)?,
-            realisee_le: r.get(4)?,
-            duree_min: r.get(5)?,
-            cout_cents: r.get(6)?,
-            commentaire: r.get(7)?,
-        })
-    })
+    st.query_map(
+        params![langue, autre, f.propriete_id, f.tache_id, f.du, f.au],
+        |r| {
+            Ok(Historique {
+                id: r.get(0)?,
+                occurrence_id: r.get(1)?,
+                propriete_id: r.get(2)?,
+                tache_id: r.get(3)?,
+                propriete: r.get(4)?,
+                titre: r.get(5)?,
+                realisee_le: r.get(6)?,
+                duree_min: r.get(7)?,
+                cout_cents: r.get(8)?,
+                commentaire: r.get(9)?,
+            })
+        },
+    )
     .map_err(erreur_base)?
     .collect::<Result<_, _>>()
     .map_err(erreur_base)
@@ -296,7 +336,7 @@ mod tests {
             ..Default::default()
         };
         crate::intervention::terminer(&c, &iv, &s).unwrap();
-        let h = historique(&c, "fr").unwrap();
+        let h = historique(&c, "fr", &Filtre::default()).unwrap();
         assert_eq!(h.len(), 1);
         assert_eq!(
             (h[0].titre.as_deref(), h[0].propriete.as_str()),
@@ -305,9 +345,68 @@ mod tests {
         let occ = h[0].occurrence_id.as_deref().unwrap();
         assert_eq!(lire(&c, occ).unwrap().commentaires[0].texte, "en cours");
         assert_eq!(
-            historique(&c, "en").unwrap()[0].titre.as_deref(),
+            historique(&c, "en", &Filtre::default()).unwrap()[0]
+                .titre
+                .as_deref(),
             Some("Clean")
         );
-        assert!(historique(&c, "de").is_err());
+        assert!(historique(&c, "de", &Filtre::default()).is_err());
+    }
+
+    #[test]
+    fn historique_filtre_par_propriete_tache_et_dates() {
+        let (_d, c) = base();
+        c.execute_batch(
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p2','Studio','appartement','t','t');
+             INSERT INTO realisation (id, propriete_id, tache_id, realisee_le, cout_cents, created_at, updated_at)
+               VALUES ('r1','p','t1','2026-01-05',1500,'t','t'), ('r2','p2',NULL,'2026-03-10',NULL,'t','t');",
+        )
+        .unwrap();
+        let tous = historique(&c, "fr", &Filtre::default()).unwrap();
+        assert_eq!(
+            tous.iter().map(|h| h.id.as_str()).collect::<Vec<_>>(),
+            ["r2", "r1"]
+        );
+        assert_eq!(tous[1].cout_cents, Some(1500));
+        let par = |f: Filtre| historique(&c, "fr", &f).unwrap().len();
+        assert_eq!(
+            par(Filtre {
+                propriete_id: Some("p2".into()),
+                ..Default::default()
+            }),
+            1
+        );
+        assert_eq!(
+            par(Filtre {
+                tache_id: Some("t1".into()),
+                ..Default::default()
+            }),
+            1
+        );
+        assert_eq!(
+            par(Filtre {
+                du: Some("2026-02-01".into()),
+                ..Default::default()
+            }),
+            1
+        );
+        assert_eq!(
+            par(Filtre {
+                au: Some("2026-01-05".into()),
+                ..Default::default()
+            }),
+            1
+        );
+        assert!(
+            historique(
+                &c,
+                "fr",
+                &Filtre {
+                    du: Some("hier".into()),
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
     }
 }

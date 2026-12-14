@@ -413,8 +413,12 @@ fn suivi_photo_ouvrir(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn historique_lister(b: Base, langue: String) -> Result<Vec<suivi::Historique>, String> {
-    suivi::historique(&*verrou(&b)?, &langue)
+fn historique_lister(
+    b: Base,
+    langue: String,
+    filtre: Option<suivi::Filtre>,
+) -> Result<Vec<suivi::Historique>, String> {
+    suivi::historique(&*verrou(&b)?, &langue, &filtre.unwrap_or_default())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
