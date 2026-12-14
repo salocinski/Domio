@@ -5,6 +5,7 @@ mod catalogue;
 mod composant;
 mod db;
 mod document;
+mod guide;
 mod journal;
 mod moteur;
 mod moteur_filtre;
@@ -157,6 +158,16 @@ fn propriete_info_enregistrer(
     saisie: propriete_info::Saisie,
 ) -> Result<(), String> {
     propriete_info::enregistrer(&*verrou(&b)?, &id, &rubrique, &saisie)
+}
+
+#[tauri::command]
+fn guide_lister(b: Base, langue: String) -> Result<Vec<guide::GuideResume>, String> {
+    guide::lister(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
+fn guide_lire(b: Base, id: String, langue: String) -> Result<guide::Guide, String> {
+    guide::lire(&*verrou(&b)?, &id, &langue)
 }
 
 #[tauri::command]
@@ -365,6 +376,8 @@ pub fn run() {
             propriete_synthese,
             propriete_info_lister,
             propriete_info_enregistrer,
+            guide_lister,
+            guide_lire,
             type_composant_lister,
             composant_lister,
             composant_creer,
