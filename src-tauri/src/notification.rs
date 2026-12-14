@@ -140,7 +140,29 @@ fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Opt
             Cadence::Hebdomadaire => "de la semaine",
         }
     );
-    for l in lignes.iter().take(MAX_LIGNES) {
+    // Rappels critiques (retard ou priorité élevée) en tête, puis à échéance (aujourd'hui), puis avant échéance.
+    let section = |l: &Ligne| {
+        if l.echeance.as_str() < aujourdhui || l.obligatoire {
+            0
+        } else if l.echeance.as_str() == aujourdhui {
+            1
+        } else {
+            2
+        }
+    };
+    let mut triees = lignes.clone();
+    triees.sort_by_key(|l| section(l)); // tri stable : l'ordre par échéance est conservé
+    let mut courante = None;
+    for l in triees.iter().take(MAX_LIGNES) {
+        let s = section(l);
+        if courante != Some(s) {
+            courante = Some(s);
+            m += match s {
+                0 => "\n\nÀ traiter en priorité :",
+                1 => "\n\nÀ échéance aujourd'hui :",
+                _ => "\n\nAvant échéance :",
+            };
+        }
         let retard = if l.echeance.as_str() < aujourdhui {
             " (en retard)"
         } else {
@@ -396,6 +418,53 @@ mod tests {
         assert!(
             m.contains("- 2026-05-12 : Gouttières\n") || m.ends_with("- 2026-05-12 : Gouttières")
         );
+    }
+
+    #[test]
+    fn message_regroupe_les_critiques_en_tete_et_distingue_les_echeances() {
+        let m = composer(
+            Cadence::Hebdomadaire,
+            "2026-05-10",
+            &[
+                ligne("Retard", "2026-05-08", false),
+                ligne("Aujourd'hui", "2026-05-10", false),
+                ligne("Futur", "2026-05-12", false),
+                ligne("Prioritaire futur", "2026-05-13", true),
+            ],
+            Types::TOUS,
+        )
+        .unwrap();
+        let pos = |s: &str| m.find(s).unwrap_or_else(|| panic!("absent : {s}"));
+        assert!(pos("À traiter en priorité") < pos("Retard"));
+        assert!(pos("Retard") < pos("Prioritaire futur"));
+        assert!(pos("Prioritaire futur") < pos("À échéance aujourd'hui"));
+        assert!(pos("À échéance aujourd'hui") < pos("Aujourd'hui"));
+        assert!(pos("Aujourd'hui") < pos("Avant échéance"));
+        assert!(pos("Avant échéance") < pos("Futur"));
+    }
+
+    #[test]
+    fn preferences_retire_les_rappels_et_leurs_sections() {
+        let l = [
+            ligne("Retard", "2026-05-08", false),
+            ligne("Futur", "2026-05-12", false),
+        ];
+        let m = composer(
+            Cadence::Quotidienne,
+            "2026-05-10",
+            &l,
+            Types::depuis(Some("avenir")).unwrap(),
+        )
+        .unwrap();
+        assert!(!m.contains("Retard") && !m.contains("À traiter") && m.contains("Avant échéance"));
+        let m = composer(
+            Cadence::Quotidienne,
+            "2026-05-10",
+            &l,
+            Types::depuis(Some("retards")).unwrap(),
+        )
+        .unwrap();
+        assert!(!m.contains("Futur") && !m.contains("Avant échéance") && m.contains("À traiter"));
     }
 
     #[test]
