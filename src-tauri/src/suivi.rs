@@ -327,6 +327,28 @@ mod tests {
     }
 
     #[test]
+    fn les_ecritures_hors_connexion_survivent_a_la_fermeture() {
+        // DOM-047 : tout est validé dans la base locale avant toute autre étape ; rouverte, elle contient tout.
+        let (d, c) = base();
+        let src = d.path().join("vue.png");
+        std::fs::write(&src, b"png").unwrap();
+        crate::intervention::demarrer(&c, "o1").unwrap();
+        crate::moteur_report::modifier_echeance(&c, "o1", "2027-02-01").unwrap();
+        commenter(&c, "o1", "noté sans réseau").unwrap();
+        ajouter_photo(&c, "o1", &src).unwrap();
+        drop(c);
+        let c = db::ouvrir(&d.path().join("domio.db"), CLE).unwrap();
+        let s = lire(&c, "o1").unwrap();
+        assert_eq!((s.commentaires.len(), s.photos.len()), (1, 1));
+        assert_eq!(crate::intervention::lister(&c, "fr").unwrap().len(), 1);
+        let e: String = c
+            .query_row("SELECT echeance FROM occurrence WHERE id='o1'", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(e, "2027-02-01");
+        assert!(fichier_photo(&c, &s.photos[0].id).unwrap().is_file());
+    }
+
+    #[test]
     fn historique_garde_le_suivi_apres_cloture() {
         let (_d, c) = base();
         let iv = crate::intervention::demarrer(&c, "o1").unwrap();
