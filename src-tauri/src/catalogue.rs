@@ -214,6 +214,63 @@ pub fn publier(conn: &mut Connection, fiches: &[Fiche]) -> Result<(), String> {
     tx.commit().map_err(erreur)
 }
 
+#[derive(Deserialize)]
+struct Categorie {
+    code: String,
+    ordre: i64,
+    libelle_fr: String,
+    libelle_en: String,
+}
+
+#[derive(Deserialize)]
+struct Lot {
+    /// Version du contenu : l'import n'a lieu que si elle dépasse `meta.catalogue_version`.
+    version: i64,
+    categories: Vec<Categorie>,
+    fiches: Vec<Fiche>,
+}
+
+const CATALOGUE_EMBARQUE: &str = include_str!("../catalogue/taches.json");
+
+/// Importe le catalogue embarqué au démarrage (DOM-087). Idempotent : sans effet si la base
+/// porte déjà cette version ou une plus récente ; sinon catégories et fiches sont publiées.
+pub fn importer_embarque(conn: &mut Connection) -> Result<(), String> {
+    importer(conn, CATALOGUE_EMBARQUE)
+}
+
+fn importer(conn: &mut Connection, json: &str) -> Result<(), String> {
+    let lot: Lot =
+        serde_json::from_str(json).map_err(|e| format!("Catalogue embarqué illisible : {e}"))?;
+    let erreur = |_| "Import du catalogue impossible.".to_string();
+    let actuelle: i64 = conn
+        .query_row(
+            "SELECT valeur FROM meta WHERE cle = 'catalogue_version'",
+            [],
+            |r| r.get::<_, String>(0),
+        )
+        .map_err(erreur)?
+        .parse()
+        .unwrap_or(0);
+    if actuelle >= lot.version {
+        return Ok(());
+    }
+    for c in &lot.categories {
+        conn.execute(
+            "INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES (?1,?1,?2,?3,?4)
+             ON CONFLICT(id) DO UPDATE SET ordre=?2, libelle_fr=?3, libelle_en=?4",
+            params![c.code, c.ordre, c.libelle_fr, c.libelle_en],
+        )
+        .map_err(erreur)?;
+    }
+    publier(conn, &lot.fiches)?;
+    conn.execute(
+        "UPDATE meta SET valeur = ?1 WHERE cle = 'catalogue_version'",
+        [lot.version.to_string()],
+    )
+    .map_err(erreur)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -397,20 +454,6 @@ mod tests {
         assert_eq!(nombre(&c, "SELECT count(*) FROM tache_traduction"), 2);
     }
 
-    #[derive(Deserialize)]
-    struct Categorie {
-        code: String,
-        ordre: i64,
-        libelle_fr: String,
-        libelle_en: String,
-    }
-
-    #[derive(Deserialize)]
-    struct Lot {
-        categories: Vec<Categorie>,
-        fiches: Vec<Fiche>,
-    }
-
     /// Rang 1 ou 2 (ADR 0007 §2.1) : organismes publics, assureurs.
     fn source_officielle(url: &str) -> bool {
         [
@@ -423,6 +466,24 @@ mod tests {
         ]
         .iter()
         .any(|h| url.contains(h))
+    }
+
+    #[test]
+    fn l_import_embarque_est_idempotent_et_fixe_la_version() {
+        let d = tempfile::tempdir().unwrap();
+        let mut c = crate::db::ouvrir(&d.path().join("domio.db"), &"ab".repeat(32)).unwrap();
+        importer_embarque(&mut c).unwrap();
+        importer_embarque(&mut c).unwrap();
+        assert_eq!(nombre(&c, "SELECT count(*) FROM tache"), 65);
+        assert_eq!(nombre(&c, "SELECT count(*) FROM tache_traduction"), 130);
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT CAST(valeur AS INTEGER) FROM meta WHERE cle='catalogue_version'"
+            ),
+            1
+        );
+        assert!(importer(&mut c, "{}").is_err());
     }
 
     #[test]
