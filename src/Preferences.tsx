@@ -6,6 +6,7 @@ import {
   enregistrerPreferences,
   heureValide,
   lirePreferences,
+  typesActifs,
   type Cadence,
 } from "./prefsNotif";
 
@@ -22,9 +23,16 @@ export default function Preferences() {
     if (!heureValide(nouvelles.heure)) return;
     setEchec(!enregistrerPreferences(nouvelles));
     // Tâche planifiée Windows (DOM-83) : créée avec le consentement, supprimée sans lui.
-    const action = nouvelles.consentement
-      ? invoke("notification_planifier", { cadence: nouvelles.cadence, heure: nouvelles.heure })
-      : invoke("notification_deplanifier");
+    // Aucun type actif : plus rien à envoyer, la tâche est supprimée aussi.
+    const types = typesActifs(nouvelles);
+    const action =
+      nouvelles.consentement && types
+        ? invoke("notification_planifier", {
+            cadence: nouvelles.cadence,
+            heure: nouvelles.heure,
+            types,
+          })
+        : invoke("notification_deplanifier");
     action.then(() => setEchecPlanif(false)).catch(() => setEchecPlanif(true));
   }
 
@@ -61,6 +69,25 @@ export default function Preferences() {
           onChange={(e) => maj({ heure: e.currentTarget.value })}
         />
       </label>
+      <fieldset>
+        <legend>{t("pref.types")}</legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={p.retards}
+            onChange={(e) => maj({ retards: e.currentTarget.checked })}
+          />
+          {t("pref.retards")}
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={p.aVenir}
+            onChange={(e) => maj({ aVenir: e.currentTarget.checked })}
+          />
+          {t("pref.aVenir")}
+        </label>
+      </fieldset>
       {echec && <p role="alert">{t("pref.echec")}</p>}
       {echecPlanif && <p role="alert">{t("pref.echecPlanif")}</p>}
     </section>

@@ -35,7 +35,12 @@ it("enregistre cadence, heure et consentement, relus au rechargement", () => {
   fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
   fireEvent.change(screen.getByLabelText("Cadence"), { target: { value: "quotidienne" } });
   fireEvent.change(screen.getByLabelText("Heure d'envoi"), { target: { value: "19:30" } });
-  expect(lirePreferences()).toEqual({ cadence: "quotidienne", heure: "19:30", consentement: true });
+  expect(lirePreferences()).toEqual({
+    ...PAR_DEFAUT,
+    cadence: "quotidienne",
+    heure: "19:30",
+    consentement: true,
+  });
   document.body.innerHTML = "";
   rendre();
   expect((screen.getByLabelText("Heure d'envoi") as HTMLInputElement).value).toBe("19:30");
@@ -54,9 +59,25 @@ it("planifie la tâche Windows avec le consentement et la supprime sans lui", ()
   expect(invoke).toHaveBeenLastCalledWith("notification_planifier", {
     cadence: "quotidienne",
     heure: "08:00",
+    types: "retards,avenir",
   });
   fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
   expect(invoke).toHaveBeenLastCalledWith("notification_deplanifier");
+});
+
+it("la désactivation d'un type est transmise, et sans aucun type la tâche est supprimée", () => {
+  rendre();
+  fireEvent.click(screen.getByLabelText("Autoriser l'envoi de messages Telegram"));
+  fireEvent.click(screen.getByLabelText("Tâches en retard"));
+  expect(invoke).toHaveBeenLastCalledWith("notification_planifier", {
+    cadence: "hebdomadaire",
+    heure: "08:00",
+    types: "avenir",
+  });
+  expect(lirePreferences().retards).toBe(false);
+  fireEvent.click(screen.getByLabelText("Tâches à venir"));
+  expect(invoke).toHaveBeenLastCalledWith("notification_deplanifier");
+  expect(normaliser({}).aVenir).toBe(true);
 });
 
 it("signale l'échec de la planification", async () => {

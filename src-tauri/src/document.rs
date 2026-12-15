@@ -29,6 +29,13 @@ pub struct Document {
     pub created_at: String,
 }
 
+pub struct Copie {
+    pub nom: String,
+    pub chemin: String,
+    pub sha256: String,
+    pub taille: i64,
+}
+
 /// Garantie d'un composant : `fin` est obligatoire à l'enregistrement ; une fin vide retire la garantie.
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -49,16 +56,16 @@ pub struct Dossier {
     pub limite: i64,
 }
 
-fn volume_utilise(c: &Connection) -> Result<i64, String> {
+pub(crate) fn volume_utilise(c: &Connection) -> Result<i64, String> {
     c.query_row(
-        "SELECT (SELECT COALESCE(SUM(taille),0) FROM photo) + (SELECT COALESCE(SUM(taille),0) FROM composant_document)",
+        "SELECT (SELECT COALESCE(SUM(taille),0) FROM photo) + (SELECT COALESCE(SUM(taille),0) FROM composant_document) + (SELECT COALESCE(SUM(taille),0) FROM intervention_photo)",
         [],
         |r| r.get(0),
     )
     .map_err(erreur_base)
 }
 
-fn dossier_donnees(c: &Connection) -> Result<PathBuf, String> {
+pub(crate) fn dossier_donnees(c: &Connection) -> Result<PathBuf, String> {
     c.path()
         .and_then(|p| Path::new(p).parent())
         .map(Path::to_path_buf)
@@ -73,15 +80,19 @@ fn exige_composant(c: &Connection, id: &str) -> Result<(), String> {
     }
 }
 
-/// Copie le fichier choisi dans le dossier de données après contrôle du type, de la taille et des quotas.
-pub fn importer(c: &Connection, composant_id: &str, source: &Path) -> Result<Document, String> {
-    exige_composant(c, composant_id)?;
+/// Copie un fichier sous `<sous_dossier>/<sha256>.<ext>` après contrôle du type, de la taille et du volume.
+pub fn copier(
+    c: &Connection,
+    source: &Path,
+    sous_dossier: &str,
+    exts: &[&str],
+) -> Result<Copie, String> {
     let ext = source
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase)
-        .filter(|e| EXTENSIONS.contains(&e.as_str()))
-        .ok_or("Type de fichier non pris en charge (PDF, image, texte, Word ou Excel).")?;
+        .filter(|e| exts.contains(&e.as_str()))
+        .ok_or("Type de fichier non pris en charge.")?;
     let nom: String = source
         .file_name()
         .map(|n| n.to_string_lossy().chars().take(200).collect())
@@ -91,8 +102,36 @@ pub fn importer(c: &Connection, composant_id: &str, source: &Path) -> Result<Doc
         .and_then(|f| f.take(TAILLE_MAX + 1).read_to_end(&mut octets))
         .map_err(|_| "Fichier illisible.".to_string())?;
     if octets.len() as u64 > TAILLE_MAX {
-        return Err("Document : 25 Mio au plus.".into());
+        return Err("Fichier : 25 Mio au plus.".into());
     }
+    let taille = octets.len() as i64;
+    if volume_utilise(c)? + taille > VOLUME_MAX {
+        return Err(
+            "Stockage plein (2 Gio) : ajout refusé. Supprimez des documents ou des photos.".into(),
+        );
+    }
+    let sha = sha256_hex(&octets);
+    let chemin = format!("{sous_dossier}/{sha}.{ext}");
+    let dest = dossier_donnees(c)?.join(&chemin);
+    if !dest.exists() {
+        std::fs::create_dir_all(dest.parent().ok_or("Chemin invalide.")?)
+            .map_err(|_| "Écriture du fichier impossible.".to_string())?;
+        let tmp = dest.with_extension("tmp");
+        std::fs::write(&tmp, &octets)
+            .and_then(|_| std::fs::rename(&tmp, &dest))
+            .map_err(|_| "Écriture du fichier impossible.".to_string())?;
+    }
+    Ok(Copie {
+        nom,
+        chemin,
+        sha256: sha,
+        taille,
+    })
+}
+
+/// Copie le fichier choisi dans le dossier de données après contrôle du type, de la taille et des quotas.
+pub fn importer(c: &Connection, composant_id: &str, source: &Path) -> Result<Document, String> {
+    exige_composant(c, composant_id)?;
     let n: i64 = c
         .query_row(
             "SELECT count(*) FROM composant_document WHERE composant_id=?1",
@@ -103,28 +142,12 @@ pub fn importer(c: &Connection, composant_id: &str, source: &Path) -> Result<Doc
     if n >= PAR_COMPOSANT {
         return Err("Limite atteinte : 50 documents par composant.".into());
     }
-    let taille = octets.len() as i64;
-    if volume_utilise(c)? + taille > VOLUME_MAX {
-        return Err(
-            "Stockage plein (2 Gio) : ajout refusé. Supprimez des documents ou des photos.".into(),
-        );
-    }
-    let sha = sha256_hex(&octets);
-    let chemin = format!("documents/{sha}.{ext}");
-    let dest = dossier_donnees(c)?.join(&chemin);
-    if !dest.exists() {
-        std::fs::create_dir_all(dest.parent().ok_or("Chemin invalide.")?)
-            .map_err(|_| "Écriture du document impossible.".to_string())?;
-        let tmp = dest.with_extension("tmp");
-        std::fs::write(&tmp, &octets)
-            .and_then(|_| std::fs::rename(&tmp, &dest))
-            .map_err(|_| "Écriture du document impossible.".to_string())?;
-    }
+    let copie = copier(c, source, "documents", &EXTENSIONS)?;
     let d = Document {
         id: nouvel_id()?,
         composant_id: composant_id.into(),
-        nom,
-        taille,
+        nom: copie.nom,
+        taille: copie.taille,
         created_at: c
             .query_row("SELECT strftime('%Y-%m-%dT%H:%M:%SZ','now')", [], |r| {
                 r.get(0)
@@ -133,7 +156,7 @@ pub fn importer(c: &Connection, composant_id: &str, source: &Path) -> Result<Doc
     };
     c.execute(
         "INSERT INTO composant_document (id, composant_id, nom, chemin, sha256, taille, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7)",
-        params![d.id, d.composant_id, d.nom, chemin, sha, d.taille, d.created_at],
+        params![d.id, d.composant_id, d.nom, copie.chemin, copie.sha256, d.taille, d.created_at],
     )
     .map_err(erreur_base)?;
     Ok(d)

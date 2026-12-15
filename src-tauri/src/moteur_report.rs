@@ -23,7 +23,7 @@ pub struct Depassee {
 }
 
 /// Valide une date ISO réelle (frontière de confiance : texte libre refusé).
-fn date_valide(c: &Connection, d: &str) -> bool {
+pub(crate) fn date_valide(c: &Connection, d: &str) -> bool {
     c.query_row("SELECT date(?1) = ?1", [d], |r| r.get(0))
         .unwrap_or(false)
 }
