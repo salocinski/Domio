@@ -442,7 +442,9 @@ pub fn run() {
             archive::purger_temporaires(&dossier);
             let chemin = dossier.join("domio.db");
             let cle = secrets::cle_base(chemin.exists())?;
-            app.manage(Mutex::new(db::ouvrir(&chemin, &cle)?));
+            let mut conn = db::ouvrir(&chemin, &cle)?;
+            catalogue::importer_embarque(&mut conn)?;
+            app.manage(Mutex::new(conn));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
