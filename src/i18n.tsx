@@ -250,6 +250,19 @@ const fr = {
   "gd.precautions": "Précautions",
   "gd.erreurs": "Erreurs fréquentes",
   "gd.nonRenseigne": "Non renseigné",
+  "ob.tg.titre": "Notifications Telegram",
+  "ob.tg.intro": "Domio peut vous écrire sur Telegram. Cette étape est facultative.",
+  "ob.tg.a1": "Dans Telegram, ouvrez la conversation avec @BotFather et envoyez /newbot.",
+  "ob.tg.a2":
+    "Choisissez un nom puis un identifiant se terminant par « bot » : BotFather vous remet un jeton.",
+  "ob.tg.a3": "Collez le jeton ci-dessous : il est masqué et n'est jamais réaffiché.",
+  "ob.tg.a4":
+    "Ouvrez votre bot dans Telegram et envoyez-lui le code de liaison : Domio retrouve ainsi l'identifiant de votre conversation.",
+  "ob.tg.jetonFormat":
+    "Jeton invalide : il ressemble à 123456789:ABC… (chiffres, deux-points, puis lettres et chiffres).",
+  "ob.tg.jetonRequis": "Saisissez le jeton remis par BotFather.",
+  "ob.tg.attente": "Opération en cours…",
+  "ob.tg.reessayer": "Échec : {erreur}",
 } as const;
 
 export type Cle = keyof typeof fr;
@@ -496,6 +509,18 @@ const en: Record<Cle, string> = {
   "gd.precautions": "Precautions",
   "gd.erreurs": "Common mistakes",
   "gd.nonRenseigne": "Not provided",
+  "ob.tg.titre": "Telegram notifications",
+  "ob.tg.intro": "Domio can message you on Telegram. This step is optional.",
+  "ob.tg.a1": "In Telegram, open the chat with @BotFather and send /newbot.",
+  "ob.tg.a2": 'Pick a name, then a username ending in "bot": BotFather gives you a token.',
+  "ob.tg.a3": "Paste the token below: it is masked and never shown again.",
+  "ob.tg.a4":
+    "Open your bot in Telegram and send it the link code: Domio then finds your chat identifier.",
+  "ob.tg.jetonFormat":
+    "Invalid token: it looks like 123456789:ABC... (digits, colon, then letters and digits).",
+  "ob.tg.jetonRequis": "Enter the token provided by BotFather.",
+  "ob.tg.attente": "Working...",
+  "ob.tg.reessayer": "Failed: {erreur}",
 };
 
 const dictionnaires: Record<Langue, Record<Cle, string>> = { fr, en };

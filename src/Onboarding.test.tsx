@@ -87,6 +87,7 @@ it("App : assistant au premier lancement seulement", () => {
   app();
   expect(screen.getByRole("heading", { name: "Bienvenue dans Domio" })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Sauvegarde" })).toBeNull();
+  while (screen.queryByRole("button", { name: "Suivant" })) clic("Suivant");
   clic("Terminer");
   expect(screen.getByRole("heading", { name: "Sauvegarde" })).toBeTruthy();
   document.body.innerHTML = "";
