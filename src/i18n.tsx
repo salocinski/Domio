@@ -263,6 +263,15 @@ const fr = {
   "ob.tg.jetonRequis": "Saisissez le jeton remis par BotFather.",
   "ob.tg.attente": "Opération en cours…",
   "ob.tg.reessayer": "Échec : {erreur}",
+  "ob.cfg.langue.titre": "Langue",
+  "ob.cfg.langue.texte":
+    "Choisissez la langue de l'application ; elle est enregistrée dès le choix.",
+  "ob.cfg.propriete.titre": "Votre première propriété",
+  "ob.cfg.propriete.texte":
+    "Ajoutez votre logement : il est enregistré à la validation du formulaire.",
+  "ob.cfg.prefs.titre": "Notifications",
+  "ob.cfg.prefs.texte":
+    "Choisissez quand être prévenu des tâches ; chaque réglage est enregistré immédiatement.",
 } as const;
 
 export type Cle = keyof typeof fr;
@@ -521,6 +530,13 @@ const en: Record<Cle, string> = {
   "ob.tg.jetonRequis": "Enter the token provided by BotFather.",
   "ob.tg.attente": "Working...",
   "ob.tg.reessayer": "Failed: {erreur}",
+  "ob.cfg.langue.titre": "Language",
+  "ob.cfg.langue.texte": "Pick the app language; it is saved as soon as you choose.",
+  "ob.cfg.propriete.titre": "Your first property",
+  "ob.cfg.propriete.texte": "Add your home: it is saved when you submit the form.",
+  "ob.cfg.prefs.titre": "Notifications",
+  "ob.cfg.prefs.texte":
+    "Choose when to be notified about tasks; each setting is saved immediately.",
 };
 
 const dictionnaires: Record<Langue, Record<Cle, string>> = { fr, en };
