@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n, type Cle } from "./i18n";
 import OnboardingTelegram from "./OnboardingTelegram";
+import { EtapeLangue, EtapePreferences, EtapePropriete } from "./EtapesConfig";
 import { enregistrerOnboarding, lireOnboarding } from "./etatOnboarding";
 
 export type Etape = {
@@ -19,6 +20,19 @@ function BienvenueTexte() {
 // Liste déclarative : DOM-094 (Telegram) et DOM-095 (langue, propriété, préférences) y ajoutent leurs étapes.
 export const ETAPES: Etape[] = [
   { id: "bienvenue", titre: "ob.bienvenue.titre", contenu: () => <BienvenueTexte /> },
+  { id: "langue", titre: "ob.cfg.langue.titre", contenu: () => <EtapeLangue /> },
+  {
+    id: "propriete",
+    titre: "ob.cfg.propriete.titre",
+    contenu: () => <EtapePropriete />,
+    ignorable: true,
+  },
+  {
+    id: "preferences",
+    titre: "ob.cfg.prefs.titre",
+    contenu: () => <EtapePreferences />,
+    ignorable: true,
+  },
   { id: "telegram", titre: "ob.tg.titre", contenu: () => <OnboardingTelegram />, ignorable: true },
 ];
 
