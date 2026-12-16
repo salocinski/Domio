@@ -47,7 +47,8 @@ const fr = {
   "ob.terminer": "Terminer",
   "ob.ignorer": "Ignorer cette étape",
   "ob.bienvenue.titre": "Bienvenue dans Domio",
-  "ob.bienvenue.texte": "Quelques étapes pour configurer l'application. Vous pourrez tout modifier ensuite.",
+  "ob.bienvenue.texte":
+    "Quelques étapes pour configurer l'application. Vous pourrez tout modifier ensuite.",
   "pref.titre": "Préférences de notification",
   "pref.consentement": "Autoriser l'envoi de messages Telegram",
   "pref.cadence": "Cadence",
