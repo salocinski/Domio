@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => {}) }))
 
 beforeEach(() => {
   localStorage.setItem("domio.langue", "fr");
+  localStorage.setItem("domio.onboarding", '{"etape":0,"termine":true}');
   document.body.innerHTML = "";
 });
 
