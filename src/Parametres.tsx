@@ -6,7 +6,7 @@ type Etat = { jetonEnregistre: boolean; conversationLiee: boolean };
 type Verification = { bot: string; conversationLiee: boolean };
 
 // Code à usage unique que l'utilisateur envoie au bot : il lie sa conversation, pas celle d'un tiers.
-const nouveauCode = () =>
+export const nouveauCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, "0"))
     .join("")
     .toUpperCase();
