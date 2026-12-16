@@ -1,7 +1,7 @@
 //! Propriétés : création, modification, suppression et liste (DOM-016, schéma ADR 0005).
 //! Seuls le nom et le type de logement sont obligatoires : configuration progressive (DOM-018).
 
-use rusqlite::{Connection, Row, params};
+use rusqlite::{params, Connection, Row};
 use serde::{Deserialize, Serialize};
 
 pub const TYPES_LOGEMENT: [&str; 4] = ["maison", "jumelee", "rangee", "condo"];
@@ -361,6 +361,29 @@ mod tests {
             ),
             (b.id.as_str(), 0, 0, 0)
         );
+    }
+
+    #[test]
+    fn la_suppression_d_une_propriete_n_atteint_pas_les_autres() {
+        // Isolation des propriétés (PRD §7.3, DOM-059) : la cascade reste cantonnée à la propriété visée.
+        let (_d, c) = base();
+        let a = creer(&c, &saisie("A")).unwrap();
+        let b = creer(&c, &saisie("B")).unwrap();
+        c.execute_batch(&format!(
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('tc','t_iso','Toit','Roof');
+             INSERT INTO composant (id,propriete_id,type_id,responsabilite,created_at,updated_at) VALUES ('ca','{}','tc','a_verifier','t','t'),('cb','{}','tc','a_verifier','t','t');",
+            a.id, b.id
+        ))
+        .unwrap();
+        supprimer(&c, &a.id).unwrap();
+        let restants: Vec<String> = c
+            .prepare("SELECT propriete_id FROM composant")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(restants, vec![b.id]);
     }
 
     #[test]
