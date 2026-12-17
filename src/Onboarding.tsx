@@ -68,7 +68,7 @@ export default function Onboarding({
   }
 
   return (
-    <section aria-label={t("ob.aria")}>
+    <section className="ecran ecran--assistant" aria-label={t("ob.aria")}>
       <progress value={etape + 1} max={etapes.length} aria-label={t("ob.aria")} />
       <p role="status">
         {t("ob.progression", { n: String(etape + 1), total: String(etapes.length) })}
@@ -77,11 +77,19 @@ export default function Onboarding({
         {t(courante.titre)}
       </h2>
       {courante.contenu()}
-      <button onClick={() => aller(etape - 1)} disabled={etape === 0}>
-        {t("ob.precedent")}
-      </button>
-      {courante.ignorable && !derniere && <button onClick={avancer}>{t("ob.ignorer")}</button>}
-      <button onClick={avancer}>{t(derniere ? "ob.terminer" : "ob.suivant")}</button>
+      <div className="actions">
+        <button className="btn-secondaire" onClick={() => aller(etape - 1)} disabled={etape === 0}>
+          {t("ob.precedent")}
+        </button>
+        {courante.ignorable && !derniere && (
+          <button className="btn-secondaire" onClick={avancer}>
+            {t("ob.ignorer")}
+          </button>
+        )}
+        <button className="btn-primaire" onClick={avancer}>
+          {t(derniere ? "ob.terminer" : "ob.suivant")}
+        </button>
+      </div>
     </section>
   );
 }

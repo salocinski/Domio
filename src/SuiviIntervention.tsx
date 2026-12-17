@@ -52,14 +52,14 @@ export default function SuiviIntervention({
   };
 
   return (
-    <div role="group" aria-label={t("su.titre")}>
+    <div className="panneau" role="group" aria-label={t("su.titre")}>
       <h4>{t("su.titre")}</h4>
       {suivi.commentaires.length === 0 && suivi.photos.length === 0 && <p>{t("su.aucun")}</p>}
       <ul>
         {suivi.commentaires.map((k) => (
           <li key={k.id}>
             <time dateTime={k.createdAt}>{horodatage(k.createdAt, langue)}</time> {"· "}
-            <span style={{ whiteSpace: "pre-wrap" }}>{k.texte}</span>
+            <span className="pre-ligne">{k.texte}</span>
           </li>
         ))}
         {suivi.photos.map((p) => (
@@ -77,7 +77,7 @@ export default function SuiviIntervention({
       </ul>
       {!lectureSeule && (
         <>
-          <form onSubmit={commenter}>
+          <form onSubmit={commenter} className="formulaire-inline">
             <label>
               {t("su.commentaire")}
               <textarea
@@ -86,13 +86,15 @@ export default function SuiviIntervention({
                 onChange={(e) => setTexte(e.currentTarget.value)}
               />
             </label>
-            <button type="submit" disabled={!texte.trim()}>
+            <button type="submit" className="btn-primaire" disabled={!texte.trim()}>
               {t("su.commenter")}
             </button>
           </form>
-          <button onClick={() => void agir("suivi_photo_ajouter", { occurrenceId })}>
-            {t("su.ajouterPhoto")}
-          </button>
+          <div className="actions">
+            <button onClick={() => void agir("suivi_photo_ajouter", { occurrenceId })}>
+              {t("su.ajouterPhoto")}
+            </button>
+          </div>
         </>
       )}
       {erreur && <p role="alert">{erreur}</p>}

@@ -60,7 +60,7 @@ export default function OnboardingTelegram() {
     });
 
   return (
-    <div>
+    <div className="panneau">
       <p>{t("ob.tg.intro")}</p>
       <ol>
         <li>{t("ob.tg.a1")}</li>
@@ -82,12 +82,14 @@ export default function OnboardingTelegram() {
       <p>
         {t("tg.code")} <strong>{code}</strong> {t("tg.codeAide")}
       </p>
-      <button onClick={verifier} disabled={occupe}>
-        {t("tg.verifier")}
-      </button>
-      <button onClick={tester} disabled={occupe || !etat?.conversationLiee}>
-        {t("tg.tester")}
-      </button>
+      <div className="actions">
+        <button className="btn-primaire" onClick={verifier} disabled={occupe}>
+          {t("tg.verifier")}
+        </button>
+        <button onClick={tester} disabled={occupe || !etat?.conversationLiee}>
+          {t("tg.tester")}
+        </button>
+      </div>
       {message && <p role={message.ok ? "status" : "alert"}>{message.texte}</p>}
     </div>
   );

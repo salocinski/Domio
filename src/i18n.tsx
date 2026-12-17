@@ -7,6 +7,7 @@ export type Langue = (typeof LANGUES)[number];
 // *_traduction ; les notes et documents de l'utilisateur ne sont jamais traduits (voir `choisir`).
 const fr = {
   "app.sousTitre": "Entretien résidentiel",
+  "app.signature": "Prenez soin de votre chez-vous.",
   "langue.libelle": "Langue",
   "nav.principale": "Navigation principale",
   "nav.accueil": "Accueil",
@@ -281,6 +282,7 @@ export type Cle = keyof typeof fr;
 
 const en: Record<Cle, string> = {
   "app.sousTitre": "Home maintenance",
+  "app.signature": "Take care of your home.",
   "langue.libelle": "Language",
   "nav.principale": "Main navigation",
   "nav.accueil": "Home",

@@ -113,11 +113,11 @@ function Mois({ occ, langue, auj }: { occ: Occurrence[]; langue: Langue; auj: st
   const premier = `${annee}-${deux(mois)}-01`;
   const semaines = grilleDuMois(annee, mois);
   return (
-    <div>
+    <div className="navigation-mois">
       <button onClick={() => aller(-1)}>{t("pl.precedent")}</button>
       <h3 aria-live="polite">{formater(langue, premier, { month: "long", year: "numeric" })}</h3>
       <button onClick={() => aller(1)}>{t("pl.suivant")}</button>
-      <table>
+      <table className="calendrier">
         <thead>
           <tr>
             {Array.from({ length: 7 }, (_, i) => (
@@ -161,7 +161,7 @@ function Saisons({ occ, langue, auj }: { occ: Occurrence[]; langue: Langue; auj:
   return (
     <>
       {grouperParSaison(occ).map(([s, liste]) => (
-        <section key={s} aria-labelledby={`pl-saison-${s}`}>
+        <section key={s} className={`saison saison--${s}`} aria-labelledby={`pl-saison-${s}`}>
           <h3 id={`pl-saison-${s}`}>{t(`pl.s.${s}` as "pl.s.hiver")}</h3>
           <Liste occ={liste} langue={langue} auj={auj} />
         </section>
@@ -210,11 +210,16 @@ export default function Planificateur() {
   const Affichage = { liste: Liste, mois: Mois, saisons: Saisons }[vue];
 
   const contenu = (
-    <section aria-labelledby="titre-planificateur">
+    <section className="ecran" aria-labelledby="titre-planificateur">
       <h2 id="titre-planificateur">{t("pl.titre")}</h2>
-      <div role="group" aria-label={t("pl.vues")}>
+      <div className="barre-vues" role="group" aria-label={t("pl.vues")}>
         {VUES.map((v) => (
-          <button key={v} aria-pressed={v === vue} onClick={() => setVue(v)}>
+          <button
+            key={v}
+            className="btn-segmente"
+            aria-pressed={v === vue}
+            onClick={() => setVue(v)}
+          >
             {t(`pl.${v}`)}
           </button>
         ))}

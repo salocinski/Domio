@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import DocumentsGarantie from "./DocumentsGarantie";
+import Icone from "./Icone";
 import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/composant.rs (qui revalide tout).
@@ -166,7 +167,7 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
   }
 
   return (
-    <section aria-label={t("co.titre", { nom })}>
+    <section className="panneau" aria-label={t("co.titre", { nom })}>
       <h3>{t("co.titre", { nom })}</h3>
       {aVerifier > 0 && <p role="alert">{t("co.alerteResp", { n: String(aVerifier) })}</p>}
       {liste.length === 0 && <p>{t("co.aucun")}</p>}
@@ -187,7 +188,9 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
             </button>
             {aSupprimer === c.id ? (
               <>
-                <button onClick={() => supprimer(c.id)}>{t("co.confirmer")}</button>
+                <button className="btn-danger" onClick={() => supprimer(c.id)}>
+                  {t("co.confirmer")}
+                </button>
                 <button onClick={() => setASupprimer(null)}>{t("pr.annuler")}</button>
               </>
             ) : (
@@ -199,11 +202,13 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
       </ul>
       {!form && (
         <button
+          className="btn-primaire"
           onClick={() => {
             setForm({ ...VIDE, typeId: types[0]?.id ?? "" });
             setEdite(null);
           }}
         >
+          <Icone nom="plus" />
           {t("co.ajouter")}
         </button>
       )}
@@ -268,17 +273,22 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
             {t("co.description")}
             <textarea maxLength={2000} {...champ("description")} />
           </label>
-          <button type="submit">{t("pr.enregistrer")}</button>
-          <button
-            type="button"
-            onClick={() => {
-              setForm(null);
-              setEdite(null);
-              setErreur(null);
-            }}
-          >
-            {t("pr.annuler")}
-          </button>
+          <div className="actions">
+            <button type="submit" className="btn-primaire">
+              <Icone nom="check" />
+              {t("pr.enregistrer")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setForm(null);
+                setEdite(null);
+                setErreur(null);
+              }}
+            >
+              {t("pr.annuler")}
+            </button>
+          </div>
         </form>
       )}
       <details>

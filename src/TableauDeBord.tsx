@@ -45,7 +45,7 @@ export default function TableauDeBord() {
   const total = (k: "composants" | "aFaire" | "enRetard") => liste.reduce((n, p) => n + p[k], 0);
 
   return (
-    <section aria-labelledby="titre-tableau">
+    <section className="ecran" aria-labelledby="titre-tableau">
       <h2 id="titre-tableau">{t("tb.titre")}</h2>
       {liste.length > 0 && (
         <>
@@ -72,7 +72,9 @@ export default function TableauDeBord() {
               {liste.map((p) => (
                 <tr key={p.id} aria-current={p.id === courante || undefined}>
                   <th scope="row">
-                    <button onClick={() => choisir(p.id)}>{p.nom}</button>
+                    <button className="btn-lien" onClick={() => choisir(p.id)}>
+                      {p.nom}
+                    </button>
                   </th>
                   <td>{p.composants}</td>
                   <td>{p.aFaire}</td>

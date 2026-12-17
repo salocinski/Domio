@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Composants from "./Composants";
 import InfosComplementaires from "./InfosComplementaires";
+import Icone from "./Icone";
 import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/propriete.rs (qui revalide tout).
@@ -157,7 +158,7 @@ export default function Proprietes() {
   }
 
   return (
-    <section aria-labelledby="titre-proprietes">
+    <section className="ecran" aria-labelledby="titre-proprietes">
       <h2 id="titre-proprietes">{t("pr.titre")}</h2>
       {liste.length === 0 && <p>{t("pr.aucune")}</p>}
       <ul>
@@ -176,7 +177,9 @@ export default function Proprietes() {
             </button>
             {aSupprimer === p.id ? (
               <>
-                <button onClick={() => supprimer(p.id)}>{t("pr.confirmer", { nom: p.nom })}</button>
+                <button className="btn-danger" onClick={() => supprimer(p.id)}>
+                  {t("pr.confirmer", { nom: p.nom })}
+                </button>
                 <button onClick={() => setASupprimer(null)}>{t("pr.annuler")}</button>
               </>
             ) : (
@@ -195,11 +198,13 @@ export default function Proprietes() {
       </ul>
       {!form && (
         <button
+          className="btn-primaire"
           onClick={() => {
             setForm(VIDE);
             setEdite(null);
           }}
         >
+          <Icone nom="plus" />
           {t("pr.ajouter")}
         </button>
       )}
@@ -265,17 +270,22 @@ export default function Proprietes() {
             {t("pr.notes")}
             <textarea maxLength={2000} {...champ("notes")} />
           </label>
-          <button type="submit">{t("pr.enregistrer")}</button>
-          <button
-            type="button"
-            onClick={() => {
-              setForm(null);
-              setEdite(null);
-              setErreur(null);
-            }}
-          >
-            {t("pr.annuler")}
-          </button>
+          <div className="actions">
+            <button type="submit" className="btn-primaire">
+              <Icone nom="check" />
+              {t("pr.enregistrer")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setForm(null);
+                setEdite(null);
+                setErreur(null);
+              }}
+            >
+              {t("pr.annuler")}
+            </button>
+          </div>
         </form>
       )}
       {erreur && <p role="alert">{erreur}</p>}
