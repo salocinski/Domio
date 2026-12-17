@@ -16,6 +16,7 @@ mod notification;
 mod planificateur;
 mod propriete;
 mod propriete_info;
+mod realisation;
 mod sauvegarde;
 mod secrets;
 mod suivi;
@@ -125,7 +126,35 @@ fn propriete_lister(b: Base) -> Result<Vec<propriete::Propriete>, String> {
 
 #[tauri::command]
 fn propriete_creer(b: Base, saisie: propriete::Saisie) -> Result<propriete::Propriete, String> {
-    propriete::creer(&*verrou(&b)?, &saisie)
+    let c = verrou(&b)?;
+    let p = propriete::creer(&c, &saisie)?;
+    // Calendrier selon l'ouverture de l'adresse en suivi (DOM-101).
+    // shortcut: un échec de génération n'annule pas la création ; relancer via `calendrier_generer`.
+    let _ = moteur_filtre::generer_calendrier(&c, &p.id);
+    Ok(p)
+}
+
+#[tauri::command]
+fn calendrier_generer(b: Base, propriete_id: String) -> Result<usize, String> {
+    moteur_filtre::generer_calendrier(&*verrou(&b)?, &propriete_id)
+}
+
+/// Maintenance déjà faite hors planning ; recalcule l'échéance du sujet et complète le calendrier (DOM-101).
+#[tauri::command]
+fn realisation_creer(b: Base, saisie: realisation::Saisie) -> Result<String, String> {
+    let c = verrou(&b)?;
+    let id = realisation::creer(&c, &saisie)?;
+    moteur_filtre::generer_calendrier(&c, &saisie.propriete_id)?;
+    Ok(id)
+}
+
+#[tauri::command]
+fn realisation_taches(
+    b: Base,
+    propriete_id: String,
+    langue: String,
+) -> Result<Vec<realisation::TacheProposee>, String> {
+    realisation::taches_proposees(&*verrou(&b)?, &propriete_id, &langue)
 }
 
 #[tauri::command]
@@ -486,6 +515,9 @@ pub fn run() {
             suivi_photo_ajouter,
             suivi_photo_ouvrir,
             historique_lister,
+            calendrier_generer,
+            realisation_creer,
+            realisation_taches,
             intervention_demarrer,
             intervention_interrompre,
             intervention_reprendre,

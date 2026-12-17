@@ -66,6 +66,62 @@ pub fn generer_occurrences(
     Ok(crees)
 }
 
+/// Prochaine échéance d'un sujet (propriété + tâche) : dernière réalisation + fréquence ; sans aucune réalisation
+/// dans l'historique, ouverture de l'adresse en suivi (création de la propriété) + fréquence (DOM-101).
+pub fn echeance_suivante(
+    c: &Connection,
+    propriete_id: &str,
+    tache_id: &str,
+) -> Result<String, String> {
+    c.query_row(
+        "SELECT CASE t.frequence_unite
+                  WHEN 'jour' THEN date(b.base, '+' || t.frequence_valeur || ' days')
+                  WHEN 'semaine' THEN date(b.base, '+' || (t.frequence_valeur * 7) || ' days')
+                  WHEN 'mois' THEN date(b.base, '+' || t.frequence_valeur || ' months')
+                  ELSE date(b.base, '+' || t.frequence_valeur || ' years') END
+         FROM tache t, (SELECT COALESCE(
+                 (SELECT MAX(substr(realisee_le, 1, 10)) FROM realisation WHERE propriete_id = ?1 AND tache_id = ?2),
+                 (SELECT date(created_at) FROM propriete WHERE id = ?1),
+                 date('now','localtime')) AS base) b
+         WHERE t.id = ?2",
+        params![propriete_id, tache_id],
+        |r| r.get(0),
+    )
+    .map_err(|_| "Calcul de l'échéance impossible.".to_string())
+}
+
+/// Calendrier d'une propriété : crée, pour chaque tâche pertinente sans occurrence ouverte, l'échéance
+/// `echeance_suivante`. Idempotent. Retourne le nombre d'occurrences créées.
+pub fn generer_calendrier(c: &Connection, propriete_id: &str) -> Result<usize, String> {
+    let erreur = |_| "Génération du calendrier impossible.".to_string();
+    let taches = pertinentes(c, propriete_id)?;
+    let tx = c.unchecked_transaction().map_err(erreur)?;
+    let mut crees = 0;
+    for a in &taches {
+        let ouverte: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM occurrence
+                 WHERE propriete_id = ?1 AND composant_id IS ?2 AND tache_id = ?3 AND statut <> 'terminee')",
+                params![propriete_id, a.composant_id, a.tache_id],
+                |r| r.get(0),
+            )
+            .map_err(erreur)?;
+        if ouverte {
+            continue;
+        }
+        let echeance = echeance_suivante(&tx, propriete_id, &a.tache_id)?;
+        crees += tx
+            .execute(
+                "INSERT OR IGNORE INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, strftime('%Y-%m-%dT%H:%M:%SZ','now'), strftime('%Y-%m-%dT%H:%M:%SZ','now'))",
+                params![nouvel_id()?, propriete_id, a.composant_id, a.tache_id, echeance],
+            )
+            .map_err(erreur)?;
+    }
+    tx.commit().map_err(erreur)?;
+    Ok(crees)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

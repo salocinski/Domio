@@ -235,7 +235,7 @@ pub fn historique(c: &Connection, langue: &str, f: &Filtre) -> Result<Vec<Histor
     };
     let mut st = c
         .prepare(
-            "SELECT r.id, r.occurrence_id, r.propriete_id, r.tache_id, p.nom, COALESCE(tr.titre, tx.titre, t.code), r.realisee_le,
+            "SELECT r.id, r.occurrence_id, r.propriete_id, r.tache_id, p.nom, COALESCE(r.libelle, tr.titre, tx.titre, t.code), r.realisee_le,
                     r.duree_min, r.cout_cents, r.commentaire
              FROM realisation r
              JOIN propriete p ON p.id = r.propriete_id
