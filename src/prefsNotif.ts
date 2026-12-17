@@ -36,7 +36,10 @@ export function normaliser(brut: unknown): PreferencesNotif {
   const o = (typeof brut === "object" && brut !== null ? brut : {}) as Record<string, unknown>;
   return {
     cadence: CADENCES.includes(o.cadence as Cadence) ? (o.cadence as Cadence) : PAR_DEFAUT.cadence,
-    jour: Number.isInteger(o.jour) && (o.jour as number) >= 1 && (o.jour as number) <= 7 ? (o.jour as number) : PAR_DEFAUT.jour,
+    jour:
+      Number.isInteger(o.jour) && (o.jour as number) >= 1 && (o.jour as number) <= 7
+        ? (o.jour as number)
+        : PAR_DEFAUT.jour,
     heure: heureValide(o.heure) ? o.heure : PAR_DEFAUT.heure,
     consentement: o.consentement === true,
     retards: o.retards !== false,

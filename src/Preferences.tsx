@@ -65,13 +65,13 @@ export default function Preferences() {
         <label>
           {t("pref.jour")}
           <select value={p.jour} onChange={(e) => maj({ jour: Number(e.currentTarget.value) })}>
-            {(["pref.j1", "pref.j2", "pref.j3", "pref.j4", "pref.j5", "pref.j6", "pref.j7"] as const).map(
-              (cle, i) => (
-                <option key={cle} value={i + 1}>
-                  {t(cle)}
-                </option>
-              ),
-            )}
+            {(
+              ["pref.j1", "pref.j2", "pref.j3", "pref.j4", "pref.j5", "pref.j6", "pref.j7"] as const
+            ).map((cle, i) => (
+              <option key={cle} value={i + 1}>
+                {t(cle)}
+              </option>
+            ))}
           </select>
         </label>
       )}
