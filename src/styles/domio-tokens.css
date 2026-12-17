@@ -1,0 +1,92 @@
+/*
+ * Domio — jetons de style officiels (charte graphique v1.0, kit graphique §5).
+ * Toute couleur, typographie, rayon, espacement ou ombre de l'interface provient de ce fichier.
+ */
+:root {
+  /* Brand colors */
+  --domio-forest: #315b49;
+  --domio-sage: #a8b99a;
+  --domio-amber: #d9b45d;
+  --domio-terracotta: #c77b5a;
+  --domio-winter-blue: #91aab8;
+  --domio-ivory: #f4f0e6;
+  --domio-charcoal: #29362f;
+
+  /* Semantic colors */
+  --color-brand: var(--domio-forest);
+  --color-brand-foreground: #ffffff;
+  --color-background: var(--domio-ivory);
+  --color-surface: #ffffff;
+  --color-text: var(--domio-charcoal);
+  --color-text-muted: #65736b;
+  --color-border: #dde3da;
+
+  /* Seasonal colors */
+  --season-spring: var(--domio-sage);
+  --season-summer: var(--domio-amber);
+  --season-autumn: var(--domio-terracotta);
+  --season-winter: var(--domio-winter-blue);
+
+  /* Seasonal gradient */
+  --domio-seasonal-gradient: linear-gradient(
+    135deg,
+    #a8b99a 0%,
+    #d9b45d 29%,
+    #c77b5a 57%,
+    #91aab8 80%,
+    #a8b99a 100%
+  );
+
+  /* Typography */
+  --font-brand: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  --font-editorial: "Lora", Georgia, serif;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Extensions dérivées de la palette officielle */
+  --color-brand-hover: color-mix(in srgb, var(--domio-forest) 86%, var(--domio-charcoal));
+  --color-brand-active: color-mix(in srgb, var(--domio-forest) 76%, var(--domio-charcoal));
+  --color-border-strong: var(--color-text-muted);
+  --color-surface-muted: color-mix(in srgb, var(--domio-ivory) 72%, var(--color-surface));
+  --color-warning-surface: color-mix(in srgb, var(--domio-amber) 26%, var(--color-surface));
+  --color-danger-surface: color-mix(in srgb, var(--domio-terracotta) 20%, var(--color-surface));
+  --color-success-surface: color-mix(in srgb, var(--domio-forest) 12%, var(--color-surface));
+  --color-info-surface: color-mix(in srgb, var(--domio-winter-blue) 22%, var(--color-surface));
+  --color-focus-ring: var(--domio-amber);
+  --color-focus-outline: var(--domio-charcoal);
+  --color-shadow: color-mix(in srgb, var(--domio-charcoal) 10%, transparent);
+  --shadow-card: 0 1px 4px var(--color-shadow);
+  --shadow-raised: 0 4px 14px var(--color-shadow);
+
+  /* Espacements, formes et mouvements */
+  --radius-pill: 999px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.55;
+  --transition-fast: 120ms ease;
+  --focus-ring-width: 3px;
+  --control-height: 2.5rem;
+  --content-width: 68rem;
+}

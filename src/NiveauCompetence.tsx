@@ -22,7 +22,7 @@ export default function NiveauCompetence({ competence, recours, criteres }: Prop
   const { t } = useI18n();
   const niveau = niveauEffectif(competence, recours);
   return (
-    <section aria-label={t("niv.titre")}>
+    <section className="panneau" aria-label={t("niv.titre")}>
       <p>
         <strong>{t("niv.titre")}</strong> : {t(`niv.${niveau}`)}
       </p>

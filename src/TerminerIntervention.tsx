@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, type FormEvent } from "react";
+import Icone from "./Icone";
 import { useI18n } from "./i18n";
 
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -54,7 +55,11 @@ export default function TerminerIntervention({
   };
 
   return (
-    <form onSubmit={envoyer} aria-label={t("iv.terminerTitre", { titre })}>
+    <form
+      className="formulaire-inline"
+      onSubmit={envoyer}
+      aria-label={t("iv.terminerTitre", { titre })}
+    >
       <label>
         {t("iv.date")}{" "}
         <input
@@ -73,10 +78,15 @@ export default function TerminerIntervention({
         {t("iv.cout")}{" "}
         <input inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
       </label>{" "}
-      <button type="submit">{t("iv.enregistrer")}</button>{" "}
-      <button type="button" onClick={() => setOuvert(false)}>
-        {t("iv.annuler")}
-      </button>
+      <div className="actions">
+        <button type="submit" className="btn-primaire">
+          <Icone nom="check" />
+          {t("iv.enregistrer")}
+        </button>
+        <button type="button" onClick={() => setOuvert(false)}>
+          {t("iv.annuler")}
+        </button>
+      </div>
       {erreur && <p role="alert">{erreur}</p>}
     </form>
   );

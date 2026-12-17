@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "./i18n";
+import LogoDomio from "./LogoDomio";
 import Proprietes from "./Proprietes";
 import Parametres from "./Parametres";
 import Sauvegarde from "./Sauvegarde";
@@ -17,25 +18,34 @@ export default function App() {
   const { t } = useI18n();
   const [termine, setTermine] = useState(() => lireOnboarding(ETAPES.length).termine);
   return (
-    <main>
-      <h1>Domio</h1>
-      <p>{t("app.sousTitre")}</p>
-      <SelecteurLangue />
-      {!termine ? (
-        <Onboarding onTermine={() => setTermine(true)} />
-      ) : (
-        <>
-          <Sauvegarde />
-          <Preferences />
-          <TableauDeBord />
-          <Planificateur />
-          <Guides />
-          <Interventions />
-          <Historique />
-          <Proprietes />
-          <Parametres />
-        </>
-      )}
-    </main>
+    <div className="app">
+      <header className="bandeau">
+        <div className="marque">
+          <LogoDomio className="logo-domio" />
+          <div>
+            <h1>Domio</h1>
+            <p className="signature">{t("app.signature")}</p>
+          </div>
+        </div>
+        <SelecteurLangue />
+      </header>
+      <main className="contenu">
+        {!termine ? (
+          <Onboarding onTermine={() => setTermine(true)} />
+        ) : (
+          <>
+            <Sauvegarde />
+            <Preferences />
+            <TableauDeBord />
+            <Planificateur />
+            <Guides />
+            <Interventions />
+            <Historique />
+            <Proprietes />
+            <Parametres />
+          </>
+        )}
+      </main>
+    </div>
   );
 }

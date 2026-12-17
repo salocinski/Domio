@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
+import Icone from "./Icone";
 import { useI18n } from "./i18n";
 import { INTERVENTION_DEMARREE } from "./Interventions";
 
@@ -10,6 +11,7 @@ export default function DemarrerIntervention({ o }: { o: { id: string; titre: st
   return (
     <>
       <button
+        className="btn-primaire"
         aria-label={t("iv.demarrerTitre", { titre: o.titre })}
         onClick={() =>
           void invoke("intervention_demarrer", { occurrenceId: o.id })
@@ -20,6 +22,7 @@ export default function DemarrerIntervention({ o }: { o: { id: string; titre: st
             .catch((e) => setErreur(String(e)))
         }
       >
+        <Icone nom="jouer" />
         {t("iv.demarrer")}
       </button>
       {erreur && <span role="alert">{erreur}</span>}

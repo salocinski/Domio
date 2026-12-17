@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
+import Icone from "./Icone";
 import { useI18n } from "./i18n";
 
 type Resume = { joursDepuis: number | null; cadenceJours: number; rappelDu: boolean };
@@ -98,11 +99,14 @@ export default function Sauvegarde() {
   const pourcent = progression && progression.total > 0 ? progression.fait : 0;
 
   return (
-    <section aria-labelledby="titre-sauvegarde">
+    <section className="ecran" aria-labelledby="titre-sauvegarde">
       <h2 id="titre-sauvegarde">{t("sv.titre")}</h2>
       {etat?.rappelDu && !occupe && (
         <p role="status">
-          {t("sv.rappel")} <button onClick={exporter}>{t("sv.exporterMaintenant")}</button>{" "}
+          {t("sv.rappel")}{" "}
+          <button className="btn-primaire" onClick={exporter}>
+            {t("sv.exporterMaintenant")}
+          </button>{" "}
           <button onClick={plusTard}>{t("sv.plusTard")}</button>
         </p>
       )}
@@ -125,26 +129,28 @@ export default function Sauvegarde() {
           ))}
         </select>
       </label>
-      <p>
-        <button onClick={exporter} disabled={occupe || apercu !== null}>
+      <div className="actions">
+        <button className="btn-primaire" onClick={exporter} disabled={occupe || apercu !== null}>
+          <Icone nom="telecharger" />
           {t("sv.exporter")}
-        </button>{" "}
+        </button>
         <button onClick={choisir} disabled={occupe || apercu !== null}>
+          <Icone nom="restaurer" />
           {t("sv.restaurer")}
         </button>
-      </p>
+      </div>
       {occupe && (
-        <p>
+        <div className="actions">
           <progress
             aria-label={t("sv.progression")}
             value={pourcent}
             max={progression.total > 0 ? progression.total : undefined}
-          />{" "}
+          />
           <button onClick={() => void invoke("sauvegarde_annuler")}>{t("sv.annuler")}</button>
-        </p>
+        </div>
       )}
       {apercu && !occupe && (
-        <div role="group" aria-label={t("sv.restaurer")}>
+        <div className="panneau" role="group" aria-label={t("sv.restaurer")}>
           <p>
             {t("sv.apercu", {
               date: apercu.creeLe,
@@ -155,8 +161,12 @@ export default function Sauvegarde() {
             })}
           </p>
           <p role="alert">{t("sv.avertissement")}</p>
-          <button onClick={confirmer}>{t("sv.confirmer")}</button>{" "}
-          <button onClick={abandonner}>{t("sv.annuler")}</button>
+          <div className="actions">
+            <button className="btn-danger" onClick={confirmer}>
+              {t("sv.confirmer")}
+            </button>
+            <button onClick={abandonner}>{t("sv.annuler")}</button>
+          </div>
         </div>
       )}
       {message && <p role={message.ok ? "status" : "alert"}>{message.texte}</p>}

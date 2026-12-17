@@ -73,7 +73,7 @@ export default function InfosComplementaires({ proprieteId }: { proprieteId: str
   });
 
   return (
-    <div>
+    <div className="panneau">
       <p>{t("pi.aide")}</p>
       <p>{t("pi.progres", { n: String(renseignees.size), total: String(RUBRIQUES.length) })}</p>
       {RUBRIQUES.map((r) => (
@@ -91,9 +91,11 @@ export default function InfosComplementaires({ proprieteId }: { proprieteId: str
             {t("pi.notes")}
             <textarea maxLength={1000} {...champ(r, "notes")} />
           </label>
-          <button type="button" onClick={() => enregistrer(r)}>
-            {t("pi.enregistrer")}
-          </button>
+          <div className="actions">
+            <button type="button" className="btn-primaire" onClick={() => enregistrer(r)}>
+              {t("pi.enregistrer")}
+            </button>
+          </div>
         </fieldset>
       ))}
       {erreur && <p role="alert">{erreur}</p>}

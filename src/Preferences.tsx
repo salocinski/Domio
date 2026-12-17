@@ -37,7 +37,7 @@ export default function Preferences() {
   }
 
   return (
-    <section aria-labelledby="titre-preferences">
+    <section className="ecran" aria-labelledby="titre-preferences">
       <h2 id="titre-preferences">{t("pref.titre")}</h2>
       <label>
         <input
