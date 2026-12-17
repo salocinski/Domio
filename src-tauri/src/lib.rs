@@ -473,6 +473,8 @@ pub fn run() {
             let cle = secrets::cle_base(chemin.exists())?;
             let mut conn = db::ouvrir(&chemin, &cle)?;
             catalogue::importer_embarque(&mut conn)?;
+            // Calendrier des propriétés qui n'en ont pas encore (idempotent, DOM-103).
+            let _ = moteur_filtre::generer_calendriers(&conn);
             app.manage(Mutex::new(conn));
             Ok(())
         })

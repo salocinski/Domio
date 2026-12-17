@@ -122,6 +122,21 @@ pub fn generer_calendrier(c: &Connection, propriete_id: &str) -> Result<usize, S
     Ok(crees)
 }
 
+/// Calendrier de toutes les propriétés (au démarrage, DOM-103) ; retourne le nombre d'occurrences créées.
+/// shortcut: l'échec d'une propriété est ignoré (elle sera reprise au prochain démarrage) pour ne pas bloquer
+/// l'ouverture de l'application ; journaliser si le besoin de diagnostic apparaît.
+pub fn generer_calendriers(c: &Connection) -> Result<usize, String> {
+    let erreur = |_| "Lecture des propriétés impossible.".to_string();
+    let ids: Vec<String> = c
+        .prepare("SELECT id FROM propriete")
+        .map_err(erreur)?
+        .query_map([], |r| r.get(0))
+        .map_err(erreur)?
+        .collect::<Result<_, _>>()
+        .map_err(erreur)?;
+    Ok(ids.iter().filter_map(|id| generer_calendrier(c, id).ok()).sum())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
