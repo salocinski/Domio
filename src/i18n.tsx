@@ -8,6 +8,9 @@ export type Langue = (typeof LANGUES)[number];
 const fr = {
   "app.sousTitre": "Entretien résidentiel",
   "langue.libelle": "Langue",
+  "nav.principale": "Navigation principale",
+  "nav.accueil": "Accueil",
+  "nav.guides": "Guides d'entretien",
   "tg.titre": "Notifications Telegram",
   "tg.jeton": "Jeton du bot",
   "tg.jetonEnregistre": "Jeton enregistré (laisser vide pour le garder)",
@@ -289,6 +292,9 @@ export type Cle = keyof typeof fr;
 const en: Record<Cle, string> = {
   "app.sousTitre": "Home maintenance",
   "langue.libelle": "Language",
+  "nav.principale": "Main navigation",
+  "nav.accueil": "Home",
+  "nav.guides": "Maintenance guides",
   "tg.titre": "Telegram notifications",
   "tg.jeton": "Bot token",
   "tg.jetonEnregistre": "Token saved (leave empty to keep it)",
