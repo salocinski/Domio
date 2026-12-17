@@ -1,6 +1,6 @@
 [package]
 name = "domio"
-version = "0.2.0"
+version = "0.3.0"
 description = "Domio — entretien résidentiel (application de bureau Windows)"
 authors = ["Domio"]
 edition = "2024"
