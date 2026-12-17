@@ -173,6 +173,31 @@ mod tests {
     }
 
     #[test]
+    fn aucun_secret_n_est_stocke_en_base() {
+        // Le jeton Telegram vit dans le trousseau, jamais dans le schéma (ADR 0004, 0008 ; DOM-059).
+        let (_d, p) = base();
+        let c = ouvrir(&p, CLE).unwrap();
+        let mut st = c
+            .prepare("SELECT m.name || '.' || p.name FROM sqlite_master m, pragma_table_info(m.name) p WHERE m.type='table'")
+            .unwrap();
+        let colonnes: Vec<String> = st
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert!(!colonnes.is_empty());
+        for col in colonnes {
+            let l = col.to_lowercase();
+            assert!(
+                !["jeton", "token", "secret", "password", "mot_de_passe"]
+                    .iter()
+                    .any(|m| l.contains(m)),
+                "colonne suspecte : {col}"
+            );
+        }
+    }
+
+    #[test]
     fn une_base_plus_recente_est_refusee() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
@@ -212,10 +237,9 @@ mod tests {
             .execute_batch("INSERT INTO occurrence VALUES ('o2','p','co','t','2027-01-01',NULL,'a_faire','t','t');")
             .is_err());
         // Valeur hors énumération.
-        assert!(
-            c.execute_batch("UPDATE occurrence SET statut='inconnu';")
-                .is_err()
-        );
+        assert!(c
+            .execute_batch("UPDATE occurrence SET statut='inconnu';")
+            .is_err());
         // La suppression d'une propriété emporte ses composants et échéances.
         c.execute_batch("DELETE FROM propriete WHERE id='p';")
             .unwrap();
