@@ -20,6 +20,8 @@ const MAX_LIGNES: usize = 30;
 pub enum Cadence {
     Quotidienne,
     Hebdomadaire,
+    Bihebdomadaire,
+    Mensuelle,
 }
 
 impl Cadence {
@@ -27,6 +29,8 @@ impl Cadence {
         match s {
             "quotidienne" => Some(Self::Quotidienne),
             "hebdomadaire" => Some(Self::Hebdomadaire),
+            "bihebdomadaire" => Some(Self::Bihebdomadaire),
+            "mensuelle" => Some(Self::Mensuelle),
             _ => None,
         }
     }
@@ -35,6 +39,8 @@ impl Cadence {
         match self {
             Self::Quotidienne => "quotidienne",
             Self::Hebdomadaire => "hebdomadaire",
+            Self::Bihebdomadaire => "bihebdomadaire",
+            Self::Mensuelle => "mensuelle",
         }
     }
 
@@ -43,6 +49,9 @@ impl Cadence {
         match self {
             Self::Quotidienne => "+0 days",
             Self::Hebdomadaire => "+6 days",
+            Self::Bihebdomadaire => "+13 days",
+            // shortcut: 30 jours ; le « 1er jour choisi du mois » espace les envois de 28 à 35 jours, le reste ressort en retard à l'envoi suivant.
+            Self::Mensuelle => "+30 days",
         }
     }
 }
@@ -138,6 +147,8 @@ fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Opt
         match c {
             Cadence::Quotidienne => "du jour",
             Cadence::Hebdomadaire => "de la semaine",
+            Cadence::Bihebdomadaire => "des deux semaines",
+            Cadence::Mensuelle => "du mois",
         }
     );
     // Rappels critiques (retard ou priorité élevée) en tête, puis à échéance (aujourd'hui), puis avant échéance.
@@ -240,6 +251,31 @@ fn heure_valide(h: &str) -> bool {
         && h[3..].parse::<u8>().is_ok_and(|v| v < 60)
 }
 
+/// Jour de la semaine, 1 = lundi … 7 = dimanche (noms XML du Planificateur de tâches).
+const JOURS: [&str; 7] = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+];
+const MOIS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
 fn echapper(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -248,13 +284,25 @@ fn echapper(s: &str) -> String {
 
 /// Définition XML de la tâche : seule voie de `schtasks` pour « exécuter dès que possible après un
 /// démarrage manqué » (`StartWhenAvailable`), exigé par l'ADR 0004.
-fn xml_tache(exe: &str, c: Cadence, heure: &str, types: Types) -> String {
+fn xml_tache(exe: &str, c: Cadence, jour: u8, heure: &str, types: Types) -> String {
+    let j = JOURS[usize::from(jour) - 1];
+    let semaines = |n| {
+        format!(
+            "<ScheduleByWeek><WeeksInterval>{n}</WeeksInterval><DaysOfWeek><{j}/></DaysOfWeek></ScheduleByWeek>"
+        )
+    };
     let declencheur = match c {
-        Cadence::Quotidienne => "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>",
-        // shortcut: le lundi ; jour au choix si demandé.
-        Cadence::Hebdomadaire => {
-            "<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek><Monday/></DaysOfWeek></ScheduleByWeek>"
+        Cadence::Quotidienne => {
+            "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>".to_string()
         }
+        Cadence::Hebdomadaire => semaines(1),
+        // Phase des deux semaines ancrée sur le StartBoundary (fixe).
+        Cadence::Bihebdomadaire => semaines(2),
+        // Premier <jour> de chaque mois.
+        Cadence::Mensuelle => format!(
+            "<ScheduleByMonthDayOfWeek><Weeks><Week>1</Week></Weeks><DaysOfWeek><{j}/></DaysOfWeek><Months>{}</Months></ScheduleByMonthDayOfWeek>",
+            MOIS.iter().map(|m| format!("<{m}/>")).collect::<String>()
+        ),
     };
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
@@ -289,15 +337,21 @@ pub fn notification_planifier(
     cadence: String,
     heure: String,
     types: Option<String>,
+    jour: Option<u8>,
 ) -> Result<(), String> {
     let c = Cadence::depuis(&cadence).ok_or("Cadence invalide.")?;
     let types = Types::depuis(types.as_deref()).ok_or("Types de notification invalides.")?;
     if !heure_valide(&heure) {
         return Err("Heure invalide.".into());
     }
+    // Absent = lundi (anciennes préférences).
+    let jour = jour.unwrap_or(1);
+    if !(1..=7).contains(&jour) {
+        return Err("Jour invalide.".into());
+    }
     let exe = std::env::current_exe().map_err(|_| "Exécutable introuvable.")?;
     // schtasks n'accepte le XML qu'en UTF-16 avec marque d'ordre des octets.
-    let xml = xml_tache(&exe.to_string_lossy(), c, &heure, types);
+    let xml = xml_tache(&exe.to_string_lossy(), c, jour, &heure, types);
     let mut octets = vec![0xFF, 0xFE];
     octets.extend(xml.encode_utf16().flat_map(u16::to_le_bytes));
     let fichier = std::env::temp_dir().join(format!("domio-tache-{}.xml", std::process::id()));
@@ -375,7 +429,12 @@ mod tests {
     #[test]
     fn cadence_inconnue_refusee() {
         assert_eq!(Cadence::depuis("hebdomadaire"), Some(Cadence::Hebdomadaire));
-        assert_eq!(Cadence::depuis("mensuelle"), None);
+        assert_eq!(Cadence::depuis("mensuelle"), Some(Cadence::Mensuelle));
+        assert_eq!(
+            Cadence::depuis("bihebdomadaire"),
+            Some(Cadence::Bihebdomadaire)
+        );
+        assert_eq!(Cadence::depuis("annuelle"), None);
         assert_eq!(executer(Some("x"), None), 2);
         assert_eq!(executer(None, None), 2);
         assert_eq!(executer(Some("quotidienne"), Some("inconnu")), 2);
@@ -482,6 +541,7 @@ mod tests {
         let q = xml_tache(
             r"C:\A&B\domio.exe",
             Cadence::Quotidienne,
+            1,
             "07:30",
             Types::TOUS,
         );
@@ -493,10 +553,18 @@ mod tests {
         let h = xml_tache(
             "d.exe",
             Cadence::Hebdomadaire,
+            1,
             "07:30",
             Types::depuis(Some("retards")).unwrap(),
         );
         assert!(h.contains("<Monday/>") && h.contains("--notify hebdomadaire retards"));
+        let x = |c, j| xml_tache("d.exe", c, j, "07:30", Types::TOUS);
+        let b = x(Cadence::Bihebdomadaire, 5);
+        assert!(b.contains("<WeeksInterval>2</WeeksInterval>") && b.contains("<Friday/>"));
+        let m = x(Cadence::Mensuelle, 7);
+        assert!(m.contains("<Week>1</Week>") && m.contains("<Sunday/>"));
+        assert!(m.contains("<January/>") && m.contains("<December/>"));
+        assert!(m.contains("--notify mensuelle"));
         assert!(q.contains("--notify quotidienne retards,avenir"));
     }
 
@@ -532,5 +600,9 @@ mod tests {
         assert!(jour[0].obligatoire);
         let (_, semaine) = lignes(&c, Cadence::Hebdomadaire).unwrap();
         assert_eq!(semaine.len(), 2);
+        let (_, bi) = lignes(&c, Cadence::Bihebdomadaire).unwrap();
+        assert_eq!(bi.len(), 3);
+        let (_, mois) = lignes(&c, Cadence::Mensuelle).unwrap();
+        assert_eq!(mois.len(), 3);
     }
 }
