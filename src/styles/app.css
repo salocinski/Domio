@@ -650,6 +650,143 @@ select.statut[data-statut="reportee"] {
   border-left-color: var(--season-winter);
 }
 
+/* Écran Guides : cartes pictogramme à liseré saisonnier */
+.guides-saisons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.guides-saisons button {
+  padding: var(--space-1) var(--space-4);
+  border: 1.5px solid var(--color-text);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.guides-saisons button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.guides-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.guide-carte[data-saison="printemps"] {
+  --liseret: var(--season-spring);
+}
+
+.guide-carte[data-saison="ete"] {
+  --liseret: var(--season-summer);
+}
+
+.guide-carte[data-saison="automne"] {
+  --liseret: var(--season-autumn);
+}
+
+.guide-carte[data-saison="hiver"] {
+  --liseret: var(--season-winter);
+}
+
+.guide-carte[data-saison="toute"] {
+  --liseret: var(--domio-seasonal-gradient);
+}
+
+.guide-cadre {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.guide-cadre::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background: var(--liseret);
+}
+
+.guide-cadre .picto {
+  width: 4rem;
+  height: 4rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide-carte:hover .guide-cadre {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-raised);
+}
+
+.guide-carte[aria-pressed="true"] .guide-cadre {
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--color-brand);
+}
+
+.guide-carte:focus-visible {
+  outline: var(--focus-ring-width) solid var(--domio-amber);
+  outline-offset: var(--space-1);
+}
+
+.guide-titre {
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.guide-saison {
+  margin-top: calc(var(--space-1) * -1);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-cadre {
+    transition: none;
+  }
+
+  .guide-carte:hover .guide-cadre {
+    transform: none;
+  }
+}
+
 /* Guides et fiches */
 article {
   margin-top: var(--space-4);
