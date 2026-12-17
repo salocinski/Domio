@@ -34,7 +34,11 @@ export default function EditionEcheance({ o }: { o: Cible }) {
       </button>
     );
   return (
-    <span role="group" aria-label={t("pl.ed.ouvrir", { titre: o.titre })}>
+    <span
+      className="actions-inline"
+      role="group"
+      aria-label={t("pl.ed.ouvrir", { titre: o.titre })}
+    >
       <input
         type="date"
         aria-label={t("pl.ed.date")}
@@ -42,6 +46,7 @@ export default function EditionEcheance({ o }: { o: Cible }) {
         onChange={(e) => setDate(e.target.value)}
       />
       <button
+        className="btn-primaire"
         disabled={!date || date === o.echeance}
         onClick={() => appliquer("occurrence_modifier_echeance")}
       >

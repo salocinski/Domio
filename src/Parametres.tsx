@@ -53,7 +53,7 @@ export default function Parametres() {
     });
 
   return (
-    <section aria-labelledby="titre-telegram">
+    <section className="ecran" aria-labelledby="titre-telegram">
       <h2 id="titre-telegram">{t("tg.titre")}</h2>
       <label>
         {t("tg.jeton")}
@@ -68,12 +68,14 @@ export default function Parametres() {
       <p>
         {t("tg.code")} <strong>{code}</strong> {t("tg.codeAide")}
       </p>
-      <button onClick={verifier} disabled={occupe}>
-        {t("tg.verifier")}
-      </button>
-      <button onClick={tester} disabled={occupe || !etat?.conversationLiee}>
-        {t("tg.tester")}
-      </button>
+      <div className="actions">
+        <button className="btn-primaire" onClick={verifier} disabled={occupe}>
+          {t("tg.verifier")}
+        </button>
+        <button onClick={tester} disabled={occupe || !etat?.conversationLiee}>
+          {t("tg.tester")}
+        </button>
+      </div>
       {message && <p role={message.ok ? "status" : "alert"}>{message.texte}</p>}
     </section>
   );

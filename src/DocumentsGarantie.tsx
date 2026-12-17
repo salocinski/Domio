@@ -93,7 +93,7 @@ export default function DocumentsGarantie({ composantId }: { composantId: string
   const limite = dossier?.limite ?? 0;
 
   return (
-    <div role="group" aria-label={t("dg.titre")}>
+    <div className="panneau" role="group" aria-label={t("dg.titre")}>
       <h4>{t("dg.titre")}</h4>
       <p>
         {fin
@@ -119,22 +119,25 @@ export default function DocumentsGarantie({ composantId }: { composantId: string
           {t("dg.garantie.notes")}
           <textarea maxLength={500} {...champ("notes")} />
         </label>
-        <button type="submit" disabled={!form.fin}>
-          {t("dg.garantie.enregistrer")}
-        </button>
-        {dossier?.garantie && (
-          <button
-            type="button"
-            onClick={() =>
-              agir("garantie_enregistrer", {
-                composantId,
-                garantie: { debut: null, fin: null, fournisseur: null, notes: null },
-              })
-            }
-          >
-            {t("dg.garantie.retirer")}
+        <div className="actions">
+          <button type="submit" className="btn-primaire" disabled={!form.fin}>
+            {t("dg.garantie.enregistrer")}
           </button>
-        )}
+          {dossier?.garantie && (
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() =>
+                agir("garantie_enregistrer", {
+                  composantId,
+                  garantie: { debut: null, fin: null, fournisseur: null, notes: null },
+                })
+              }
+            >
+              {t("dg.garantie.retirer")}
+            </button>
+          )}
+        </div>
       </form>
       {documents.length === 0 && <p>{t("dg.aucun")}</p>}
       <ul>
@@ -144,7 +147,10 @@ export default function DocumentsGarantie({ composantId }: { composantId: string
             <button onClick={() => agir("document_ouvrir", { id: d.id })}>{t("dg.ouvrir")}</button>
             {aSupprimer === d.id ? (
               <>
-                <button onClick={() => agir("document_supprimer", { id: d.id })}>
+                <button
+                  className="btn-danger"
+                  onClick={() => agir("document_supprimer", { id: d.id })}
+                >
                   {t("dg.confirmer")}
                 </button>
                 <button onClick={() => setASupprimer(null)}>{t("pr.annuler")}</button>
@@ -155,7 +161,9 @@ export default function DocumentsGarantie({ composantId }: { composantId: string
           </li>
         ))}
       </ul>
-      <button onClick={() => agir("document_ajouter", { composantId })}>{t("dg.ajouter")}</button>
+      <button className="btn-primaire" onClick={() => agir("document_ajouter", { composantId })}>
+        {t("dg.ajouter")}
+      </button>
       {limite > 0 && (
         <p>
           {t("dg.stockage", {

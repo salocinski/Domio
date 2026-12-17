@@ -29,6 +29,8 @@ export default function StatutOccurrence({ o }: { o: Cible }) {
   return (
     <>
       <select
+        className="statut"
+        data-statut={o.statut}
         aria-label={t("pl.st.changer", { titre: o.titre })}
         value={o.statut}
         onChange={(e) => void changer(e.target.value)}

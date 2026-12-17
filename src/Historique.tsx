@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import Icone from "./Icone";
 import { useI18n } from "./i18n";
 import SuiviIntervention from "./SuiviIntervention";
 
@@ -76,13 +77,19 @@ export default function Historique() {
     (c / 100).toLocaleString(langue, { style: "currency", currency: "EUR" });
 
   return (
-    <section aria-labelledby="titre-historique">
+    <section className="ecran" aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t("hi.titre")}</h2>
-      <button type="button" aria-expanded={filtre} onClick={() => setFiltre(!filtre)}>
+      <button
+        type="button"
+        className="btn-secondaire"
+        aria-expanded={filtre}
+        onClick={() => setFiltre(!filtre)}
+      >
+        <Icone nom="calendrier" />
         {t("hi.filtres")}
       </button>
       {(filtre || actif) && (
-        <div role="group" aria-label={t("hi.filtres")}>
+        <div role="group" aria-label={t("hi.filtres")} className="groupe-filtres">
           <label>
             {t("hi.propriete")}
             <select value={proprieteId} onChange={(e) => setProprieteId(e.target.value)}>
@@ -117,7 +124,7 @@ export default function Historique() {
       )}
       {liste.length === 0 && !erreur && <p>{t("hi.aucun")}</p>}
       {[...groupes].map(([nom, rs]) => (
-        <section key={nom} aria-label={nom}>
+        <section key={nom} className="groupe-historique" aria-label={nom}>
           <h3>{nom}</h3>
           <ul>
             {rs.map((r) => (
@@ -126,7 +133,7 @@ export default function Historique() {
                 {r.realiseeLe}
                 {r.dureeMin !== null && ` · ${t("hi.duree", { min: String(r.dureeMin) })}`}
                 {r.coutCents !== null && ` · ${euros(r.coutCents)}`}
-                {r.commentaire && <p style={{ whiteSpace: "pre-wrap" }}>{r.commentaire}</p>}
+                {r.commentaire && <p className="pre-ligne">{r.commentaire}</p>}
                 {r.occurrenceId && <SuiviIntervention occurrenceId={r.occurrenceId} lectureSeule />}
               </li>
             ))}

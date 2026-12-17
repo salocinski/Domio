@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "./i18n";
+import LogoDomio from "./LogoDomio";
 import Proprietes from "./Proprietes";
 import Parametres from "./Parametres";
 import Sauvegarde from "./Sauvegarde";
@@ -18,46 +19,57 @@ export default function App() {
   const [termine, setTermine] = useState(() => lireOnboarding(ETAPES.length).termine);
   const [vue, setVue] = useState<"accueil" | "guides">("accueil");
   return (
-    <main>
-      <h1>Domio</h1>
-      <p>{t("app.sousTitre")}</p>
-      <SelecteurLangue />
-      {!termine ? (
-        <Onboarding onTermine={() => setTermine(true)} />
-      ) : (
-        <>
-          <nav aria-label={t("nav.principale")}>
-            <button
-              type="button"
-              aria-current={vue === "accueil" ? "page" : undefined}
-              onClick={() => setVue("accueil")}
-            >
-              {t("nav.accueil")}
-            </button>
-            <button
-              type="button"
-              aria-current={vue === "guides" ? "page" : undefined}
-              onClick={() => setVue("guides")}
-            >
-              {t("nav.guides")}
-            </button>
-          </nav>
-          {vue === "guides" ? (
-            <Guides />
-          ) : (
-            <>
-              <Sauvegarde />
-              <Preferences />
-              <TableauDeBord />
-              <Planificateur />
-              <Interventions />
-              <Historique />
-              <Proprietes />
-              <Parametres />
-            </>
-          )}
-        </>
-      )}
-    </main>
+    <div className="app">
+      <header className="bandeau">
+        <div className="marque">
+          <LogoDomio className="logo-domio" />
+          <div>
+            <h1>Domio</h1>
+            <p className="signature">{t("app.signature")}</p>
+          </div>
+        </div>
+        <SelecteurLangue />
+      </header>
+      <main className="contenu">
+        {!termine ? (
+          <Onboarding onTermine={() => setTermine(true)} />
+        ) : (
+          <>
+            <nav className="navigation-principale" aria-label={t("nav.principale")}>
+              <button
+                type="button"
+                className="btn-segmente"
+                aria-current={vue === "accueil" ? "page" : undefined}
+                onClick={() => setVue("accueil")}
+              >
+                {t("nav.accueil")}
+              </button>
+              <button
+                type="button"
+                className="btn-segmente"
+                aria-current={vue === "guides" ? "page" : undefined}
+                onClick={() => setVue("guides")}
+              >
+                {t("nav.guides")}
+              </button>
+            </nav>
+            {vue === "guides" ? (
+              <Guides />
+            ) : (
+              <>
+                <Sauvegarde />
+                <Preferences />
+                <TableauDeBord />
+                <Planificateur />
+                <Interventions />
+                <Historique />
+                <Proprietes />
+                <Parametres />
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </div>
   );
 }

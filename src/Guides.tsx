@@ -84,7 +84,7 @@ export default function Guides() {
   }, [choix, langue]);
 
   return (
-    <section aria-label={t("gd.titre")}>
+    <section className="ecran" aria-label={t("gd.titre")}>
       <h2>{t("gd.titre")}</h2>
       {liste.length === 0 ? (
         <p>{t("gd.vide")}</p>

@@ -46,7 +46,7 @@ export default function Interventions() {
 
   if (liste.length === 0 && !erreur) return null;
   return (
-    <section aria-labelledby="titre-interventions">
+    <section className="ecran" aria-labelledby="titre-interventions">
       <h2 id="titre-interventions">{t("iv.titre")}</h2>
       <ul>
         {liste.map((i) => (
@@ -54,6 +54,7 @@ export default function Interventions() {
             <strong>{i.titre}</strong> ({i.propriete}) {"· "}
             {t(i.statut === "en_cours" ? "iv.enCours" : "iv.interrompue")}{" "}
             <button
+              className="btn-primaire"
               aria-label={t(i.statut === "en_cours" ? "iv.interrompreTitre" : "iv.reprendreTitre", {
                 titre: i.titre,
               })}
@@ -81,9 +82,7 @@ export default function Interventions() {
                   </p>
                 )}
                 <h3>{t("iv.instructions")}</h3>
-                <p style={{ whiteSpace: "pre-wrap" }}>
-                  {i.instructions ?? t("iv.aucuneInstruction")}
-                </p>
+                <p className="pre-ligne">{i.instructions ?? t("iv.aucuneInstruction")}</p>
               </div>
             )}
           </li>

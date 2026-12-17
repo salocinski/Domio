@@ -38,7 +38,7 @@ export default function FiltresPlanificateur({
 }: Props) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t("pl.filtres")}>
+    <div className="groupe-filtres" role="group" aria-label={t("pl.filtres")}>
       <label>
         {t("tb.propriete")}{" "}
         <select value={proprieteId ?? ""} onChange={(e) => onPropriete(e.target.value)}>
