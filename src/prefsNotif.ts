@@ -1,11 +1,13 @@
 // Préférences locales de notification (PRD v0.3, ADR 0004) : pas de compte, un seul utilisateur.
 // shortcut: localStorage faute de commande Tauri sur la table `preference` (comme la langue) ; migrer quand elle sera exposée.
 
-export const CADENCES = ["quotidienne", "hebdomadaire"] as const;
+export const CADENCES = ["quotidienne", "hebdomadaire", "bihebdomadaire", "mensuelle"] as const;
 export type Cadence = (typeof CADENCES)[number];
 
 export type PreferencesNotif = {
   cadence: Cadence;
+  /** Jour d'envoi, 1 = lundi … 7 = dimanche ; sans effet en quotidienne. */
+  jour: number;
   /** Heure d'envoi locale, « HH:MM ». */
   heure: string;
   /** Consentement explicite à l'envoi Telegram ; désactivé par défaut. */
@@ -17,6 +19,7 @@ export type PreferencesNotif = {
 
 export const PAR_DEFAUT: PreferencesNotif = {
   cadence: "hebdomadaire",
+  jour: 1,
   heure: "08:00",
   consentement: false,
   retards: true,
@@ -33,6 +36,10 @@ export function normaliser(brut: unknown): PreferencesNotif {
   const o = (typeof brut === "object" && brut !== null ? brut : {}) as Record<string, unknown>;
   return {
     cadence: CADENCES.includes(o.cadence as Cadence) ? (o.cadence as Cadence) : PAR_DEFAUT.cadence,
+    jour:
+      Number.isInteger(o.jour) && (o.jour as number) >= 1 && (o.jour as number) <= 7
+        ? (o.jour as number)
+        : PAR_DEFAUT.jour,
     heure: heureValide(o.heure) ? o.heure : PAR_DEFAUT.heure,
     consentement: o.consentement === true,
     retards: o.retards !== false,

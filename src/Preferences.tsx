@@ -31,6 +31,7 @@ export default function Preferences() {
             cadence: nouvelles.cadence,
             heure: nouvelles.heure,
             types,
+            jour: nouvelles.jour,
           })
         : invoke("notification_deplanifier");
     action.then(() => setEchecPlanif(false)).catch(() => setEchecPlanif(true));
@@ -55,11 +56,25 @@ export default function Preferences() {
         >
           {CADENCES.map((c) => (
             <option key={c} value={c}>
-              {t(c === "quotidienne" ? "pref.quotidienne" : "pref.hebdomadaire")}
+              {t(`pref.${c}`)}
             </option>
           ))}
         </select>
       </label>
+      {p.cadence !== "quotidienne" && (
+        <label>
+          {t("pref.jour")}
+          <select value={p.jour} onChange={(e) => maj({ jour: Number(e.currentTarget.value) })}>
+            {(
+              ["pref.j1", "pref.j2", "pref.j3", "pref.j4", "pref.j5", "pref.j6", "pref.j7"] as const
+            ).map((cle, i) => (
+              <option key={cle} value={i + 1}>
+                {t(cle)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         {t("pref.heure")}
         <input
