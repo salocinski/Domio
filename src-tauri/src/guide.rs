@@ -12,6 +12,10 @@ use serde::Serialize;
 pub struct GuideResume {
     pub id: String,
     pub titre: String,
+    /// Code de la catégorie (pictogramme de la carte).
+    pub categorie: String,
+    /// printemps | ete | automne | hiver ; absente = toute l'année.
+    pub saison: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -44,7 +48,9 @@ pub fn lister(conn: &Connection, langue: &str) -> Result<Vec<GuideResume>, Strin
     let erreur = |_| "Lecture des guides impossible.".to_string();
     let mut st = conn
         .prepare(
-            "SELECT t.id, tt.titre FROM tache t JOIN tache_traduction tt ON tt.tache_id = t.id
+            "SELECT t.id, tt.titre, c.code, t.saison FROM tache t
+             JOIN tache_traduction tt ON tt.tache_id = t.id
+             JOIN categorie c ON c.id = t.categorie_id
              WHERE tt.langue = ?1 AND t.retiree = 0 ORDER BY tt.titre COLLATE NOCASE",
         )
         .map_err(erreur)?;
@@ -53,6 +59,8 @@ pub fn lister(conn: &Connection, langue: &str) -> Result<Vec<GuideResume>, Strin
             Ok(GuideResume {
                 id: r.get(0)?,
                 titre: r.get(1)?,
+                categorie: r.get(2)?,
+                saison: r.get(3)?,
             })
         })
         .map_err(erreur)?
@@ -145,6 +153,12 @@ mod tests {
         assert!(lire(&c, "t2", "en").is_err()); // pas de traduction anglaise
         assert!(lire(&c, "t1", "de").is_err());
         assert!(lister(&c, "xx").is_err());
-        assert_eq!(lister(&c, "fr").unwrap().len(), 2);
+        let liste = lister(&c, "fr").unwrap();
+        assert_eq!(liste.len(), 2);
+        assert_eq!(liste[0].titre, "Ancienne");
+        assert_eq!(
+            (liste[0].categorie.as_str(), liste[0].saison.as_deref()),
+            ("exterieur", None)
+        );
     }
 }

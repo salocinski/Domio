@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useI18n } from "./i18n";
 import NiveauCompetence, { type Competence, type Recours } from "./NiveauCompetence";
+import PictoGuide from "./PictoGuide";
 
 // Aligné sur src-tauri/src/guide.rs.
 export type Guide = {
@@ -19,7 +20,9 @@ export type Guide = {
   recoursCriteres: string | null;
 };
 
-type Resume = { id: string; titre: string };
+const SAISONS = ["printemps", "ete", "automne", "hiver"] as const;
+type Saison = (typeof SAISONS)[number];
+type Resume = { id: string; titre: string; categorie: string; saison: Saison | null };
 
 /** Fiche guide : rubriques fixes, précautions et erreurs fréquentes toujours présentes. */
 export function FicheGuide({ guide }: { guide: Guide }) {
@@ -66,6 +69,7 @@ export default function Guides() {
   const [choix, setChoix] = useState("");
   const [guide, setGuide] = useState<Guide | null>(null);
   const [erreur, setErreur] = useState("");
+  const [saison, setSaison] = useState<Saison | "">("");
 
   useEffect(() => {
     invoke<Resume[]>("guide_lister", { langue })
@@ -89,17 +93,43 @@ export default function Guides() {
       {liste.length === 0 ? (
         <p>{t("gd.vide")}</p>
       ) : (
-        <label>
-          {t("gd.choisir")}
-          <select value={choix} onChange={(e) => setChoix(e.target.value)}>
-            <option value="">—</option>
-            {liste.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.titre}
-              </option>
+        <>
+          <div className="guides-saisons" role="group" aria-label={t("pl.saisons")}>
+            {(["", ...SAISONS] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={saison === s}
+                onClick={() => setSaison(s)}
+              >
+                {s ? t(`pl.s.${s}` as const) : t("pl.toutes")}
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <ul className="guides-grille" aria-label={t("gd.choisir")}>
+            {liste
+              .filter((g) => !saison || g.saison === saison)
+              .map((g) => (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    className="guide-carte"
+                    data-saison={g.saison ?? "toute"}
+                    aria-pressed={choix === g.id}
+                    onClick={() => setChoix(g.id)}
+                  >
+                    <span className="guide-cadre">
+                      <PictoGuide categorie={g.categorie} />
+                    </span>
+                    <span className="guide-titre">{g.titre}</span>
+                    <span className="guide-saison">
+                      {g.saison ? t(`pl.s.${g.saison}` as const) : t("gd.toutAn")}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </>
       )}
       {erreur && <p role="alert">{erreur}</p>}
       {choix && guide && guide.id === choix && <FicheGuide guide={guide} />}

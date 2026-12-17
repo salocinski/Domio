@@ -44,7 +44,22 @@ it("affiche toutes les rubriques, signale celles qui manquent et les critères d
 it("liste les guides puis charge celui qui est choisi", async () => {
   invoke.mockImplementation((cmd: string) =>
     Promise.resolve(
-      cmd === "guide_lister" ? [{ id: "t1", titre: "Nettoyer les gouttières" }] : guide,
+      cmd === "guide_lister"
+        ? [
+            {
+              id: "t1",
+              titre: "Nettoyer les gouttières",
+              categorie: "toiture_gouttieres",
+              saison: "printemps",
+            },
+            {
+              id: "t2",
+              titre: "Tester les détecteurs",
+              categorie: "electricite_securite",
+              saison: null,
+            },
+          ]
+        : guide,
     ),
   );
   render(
@@ -52,11 +67,33 @@ it("liste les guides puis charge celui qui est choisi", async () => {
       <Guides />
     </I18nProvider>,
   );
-  const select = await screen.findByRole("combobox");
-  await screen.findByRole("option", { name: "Nettoyer les gouttières" });
-  fireEvent.change(select, { target: { value: "t1" } });
+  const carte = await screen.findByRole("button", { name: /Nettoyer les gouttières/ });
+  expect(carte.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(carte);
   await waitFor(() => expect(screen.getByRole("article")).toBeTruthy());
   expect(invoke).toHaveBeenCalledWith("guide_lire", { id: "t1", langue: "fr" });
+  expect(carte.getAttribute("aria-pressed")).toBe("true");
+});
+
+it("filtre les cartes par saison ; un guide sans saison reste sous « Toutes »", async () => {
+  invoke.mockResolvedValue([
+    { id: "t1", titre: "Gouttières", categorie: "toiture_gouttieres", saison: "printemps" },
+    { id: "t2", titre: "Détecteurs", categorie: "electricite_securite", saison: null },
+  ]);
+  render(
+    <I18nProvider>
+      <Guides />
+    </I18nProvider>,
+  );
+  await screen.findByRole("button", { name: /Gouttières/ });
+  expect(screen.getByRole("button", { name: /Détecteurs/ }).textContent).toContain("Toute l'année");
+  fireEvent.click(screen.getByRole("button", { name: "Hiver" }));
+  expect(screen.queryByRole("button", { name: /Gouttières/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Détecteurs/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Printemps" }));
+  expect(screen.getByRole("button", { name: /Gouttières/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Toutes" }));
+  expect(screen.getByRole("button", { name: /Détecteurs/ })).toBeTruthy();
 });
 
 it("indique l'absence de guide", async () => {
