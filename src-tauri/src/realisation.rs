@@ -266,6 +266,27 @@ mod tests {
     }
 
     #[test]
+    fn calendriers_de_toutes_les_proprietes_au_demarrage() {
+        let (_d, c) = base();
+        c.execute_batch(
+            "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at)
+               VALUES ('q','Studio','appartement','2026-02-10T08:00:00Z','t');",
+        )
+        .unwrap();
+        // 'p' a déjà une occurrence ouverte (o1) : seule 'q' reçoit la sienne, à l'ouverture de 'q' + 3 mois.
+        assert_eq!(moteur_filtre::generer_calendriers(&c).unwrap(), 1);
+        assert_eq!(moteur_filtre::generer_calendriers(&c).unwrap(), 0);
+        let e: String = c
+            .query_row(
+                "SELECT echeance FROM occurrence WHERE propriete_id = 'q'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(e, "2026-05-10");
+    }
+
+    #[test]
     fn taches_proposees_dans_la_langue() {
         let (_d, c) = base();
         assert_eq!(
