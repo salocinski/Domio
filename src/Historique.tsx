@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import Icone from "./Icone";
 import { useI18n } from "./i18n";
+import AjoutMaintenance from "./AjoutMaintenance";
 import SuiviIntervention from "./SuiviIntervention";
 
 type Realisation = {
@@ -32,6 +33,7 @@ export default function Historique() {
   const [proprietes, setProprietes] = useState<Option[]>([]);
   const [taches, setTaches] = useState<Option[]>([]);
   const [filtre, setFiltre] = useState(false);
+  const [rev, setRev] = useState(0); // relance la lecture après l'ajout d'une maintenance
 
   useEffect(() => {
     const f = {
@@ -66,10 +68,9 @@ export default function Historique() {
         );
       })
       .catch((e) => setErreur(String(e)));
-  }, [langue, proprieteId, tacheId, du, au]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [langue, proprieteId, tacheId, du, au, rev]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const actif = proprieteId || tacheId || du || au;
-  if (liste.length === 0 && !erreur && !actif) return null;
 
   const groupes = new Map<string, Realisation[]>();
   liste.forEach((r) => groupes.set(r.propriete, [...(groupes.get(r.propriete) ?? []), r]));
@@ -79,6 +80,7 @@ export default function Historique() {
   return (
     <section className="ecran" aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t("hi.titre")}</h2>
+      <AjoutMaintenance onAjout={() => setRev((n) => n + 1)} />
       <button
         type="button"
         className="btn-secondaire"
