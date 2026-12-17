@@ -291,10 +291,33 @@ button:disabled {
   text-underline-offset: 2px;
 }
 
-.btn-segmente[aria-pressed="true"] {
+.btn-segmente[aria-pressed="true"],
+.navigation-principale .btn-segmente[aria-current="page"] {
   color: var(--color-brand-foreground);
   background: var(--color-brand);
   border-color: var(--color-brand);
+}
+
+.navigation-principale {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.navigation-principale .btn-segmente:hover:not(:disabled) {
+  color: var(--color-brand);
+  background: var(--color-success-surface);
+}
+
+.navigation-principale .btn-segmente[aria-current="page"]:hover:not(:disabled) {
+  color: var(--color-brand-foreground);
+  background: var(--color-brand-hover);
 }
 
 /* Formulaires */
