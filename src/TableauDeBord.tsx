@@ -63,9 +63,9 @@ export default function TableauDeBord() {
             <thead>
               <tr>
                 <th>{t("tb.propriete")}</th>
-                <th>{t("tb.composants")}</th>
-                <th>{t("tb.aFaire")}</th>
-                <th>{t("tb.enRetard")}</th>
+                <th className="nombre">{t("tb.composants")}</th>
+                <th className="nombre">{t("tb.aFaire")}</th>
+                <th className="nombre">{t("tb.enRetard")}</th>
               </tr>
             </thead>
             <tbody>
@@ -76,18 +76,18 @@ export default function TableauDeBord() {
                       {p.nom}
                     </button>
                   </th>
-                  <td>{p.composants}</td>
-                  <td>{p.aFaire}</td>
-                  <td>{p.enRetard}</td>
+                  <td className="nombre">{p.composants}</td>
+                  <td className="nombre">{p.aFaire}</td>
+                  <td className="nombre">{p.enRetard}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
                 <th scope="row">{t("tb.total")}</th>
-                <td>{total("composants")}</td>
-                <td>{total("aFaire")}</td>
-                <td>{total("enRetard")}</td>
+                <td className="nombre">{total("composants")}</td>
+                <td className="nombre">{total("aFaire")}</td>
+                <td className="nombre">{total("enRetard")}</td>
               </tr>
             </tfoot>
           </table>

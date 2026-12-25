@@ -821,6 +821,148 @@ article {
   }
 }
 
+/* Espacement et agencement (DOM-111, docs/qualite/espacement.md) :
+   8 px entre éléments liés, 16 px dans un bloc, 24 px entre blocs. */
+.ecran {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ecran > * {
+  margin-block: 0;
+}
+
+.ecran > button {
+  align-self: flex-start;
+}
+
+.panneau + * {
+  margin-top: var(--space-4);
+}
+
+.panneau .actions {
+  margin: var(--space-3) 0 0;
+}
+
+.formulaire-inline label:has(textarea) {
+  flex: 1 1 20rem;
+}
+
+.formulaire-inline label > textarea {
+  max-width: none;
+}
+
+.navigation-principale button + button,
+.formulaire-inline button + button {
+  margin-left: 0;
+}
+
+.navigation-principale {
+  border-radius: var(--radius-lg);
+}
+
+.navigation-principale .btn-segmente {
+  border-color: transparent;
+}
+
+li > .actions {
+  margin: var(--space-2) 0 0;
+}
+
+.champs-courts {
+  margin-bottom: var(--space-4);
+}
+
+.champs-courts input {
+  width: 12rem;
+}
+
+.tache {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.tache-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tache-actions button + button {
+  margin-left: 0;
+}
+
+.tache-actions select {
+  width: auto;
+  margin: 0;
+}
+
+.retard {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-danger-surface);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.tableaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.tableaux table {
+  margin: 0;
+}
+
+.tableaux + p {
+  margin-top: var(--space-2);
+}
+
+.calendrier {
+  table-layout: fixed;
+}
+
+.calendrier th,
+.calendrier td {
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+.calendrier button {
+  padding-inline: var(--space-3);
+}
+
+th.nombre,
+td.nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.guides-grille > li {
+  padding: 0;
+  border: 0;
+}
+
+.etape-progression[role="status"] {
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+}
+
+.etape-progression[role="status"]::before {
+  content: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

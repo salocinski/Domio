@@ -70,7 +70,7 @@ export default function Onboarding({
   return (
     <section className="ecran ecran--assistant" aria-label={t("ob.aria")}>
       <progress value={etape + 1} max={etapes.length} aria-label={t("ob.aria")} />
-      <p role="status">
+      <p role="status" className="etape-progression">
         {t("ob.progression", { n: String(etape + 1), total: String(etapes.length) })}
       </p>
       <h2 ref={titre} tabIndex={-1}>
