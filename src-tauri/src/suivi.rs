@@ -269,6 +269,51 @@ pub fn historique(c: &Connection, langue: &str, f: &Filtre) -> Result<Vec<Histor
     .map_err(erreur_base)
 }
 
+/// Dépenses d'une année, d'une propriété et d'une catégorie ; `total_cents` est absent si aucun coût n'est saisi.
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Depense {
+    pub annee: String,
+    pub propriete_id: String,
+    pub propriete: String,
+    pub categorie: Option<String>,
+    pub total_cents: Option<i64>,
+    pub sans_cout: i64,
+}
+
+/// Bilan de toutes les réalisations (DOM-106), sans la limite d'affichage de l'historique.
+pub fn depenses(c: &Connection, langue: &str) -> Result<Vec<Depense>, String> {
+    if !matches!(langue, "fr" | "en") {
+        return Err("Langue non prise en charge.".into());
+    }
+    let mut st = c
+        .prepare(
+            "SELECT substr(r.realisee_le,1,4), r.propriete_id, p.nom,
+                    CASE ?1 WHEN 'fr' THEN k.libelle_fr ELSE k.libelle_en END,
+                    SUM(r.cout_cents), COUNT(*) - COUNT(r.cout_cents)
+             FROM realisation r
+             JOIN propriete p ON p.id = r.propriete_id
+             LEFT JOIN tache t ON t.id = r.tache_id
+             LEFT JOIN categorie k ON k.id = t.categorie_id
+             GROUP BY 1, 2, 4
+             ORDER BY 1 DESC, 3, 4",
+        )
+        .map_err(erreur_base)?;
+    st.query_map([langue], |r| {
+        Ok(Depense {
+            annee: r.get(0)?,
+            propriete_id: r.get(1)?,
+            propriete: r.get(2)?,
+            categorie: r.get(3)?,
+            total_cents: r.get(4)?,
+            sans_cout: r.get(5)?,
+        })
+    })
+    .map_err(erreur_base)?
+    .collect::<Result<_, _>>()
+    .map_err(erreur_base)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -290,6 +335,45 @@ mod tests {
         )
         .unwrap();
         (d, c)
+    }
+
+    #[test]
+    fn depenses_par_annee_propriete_et_categorie() {
+        let (_d, c) = base();
+        for (id, tache, date, cout) in [
+            ("r1", Some("t1"), "2026-01-05", Some(1500)),
+            ("r2", Some("t1"), "2026-02-05", None),
+            ("r3", None, "2026-03-05", Some(200)),
+            ("r4", Some("t1"), "2025-03-05", None),
+        ] {
+            c.execute(
+                "INSERT INTO realisation (id, propriete_id, tache_id, realisee_le, cout_cents, created_at, updated_at)
+                 VALUES (?1,'p',?2,?3,?4,'t','t')",
+                params![id, tache, date, cout],
+            )
+            .unwrap();
+        }
+        let l = depenses(&c, "fr").unwrap();
+        let vu: Vec<_> = l
+            .iter()
+            .map(|d| {
+                (
+                    d.annee.as_str(),
+                    d.categorie.as_deref(),
+                    d.total_cents,
+                    d.sans_cout,
+                )
+            })
+            .collect();
+        assert_eq!(
+            vu,
+            [
+                ("2026", None, Some(200), 0),
+                ("2026", Some("k"), Some(1500), 1),
+                ("2025", Some("k"), None, 1),
+            ]
+        );
+        assert!(depenses(&c, "de").is_err());
     }
 
     #[test]
@@ -342,7 +426,9 @@ mod tests {
         assert_eq!((s.commentaires.len(), s.photos.len()), (1, 1));
         assert_eq!(crate::intervention::lister(&c, "fr").unwrap().len(), 1);
         let e: String = c
-            .query_row("SELECT echeance FROM occurrence WHERE id='o1'", [], |r| r.get(0))
+            .query_row("SELECT echeance FROM occurrence WHERE id='o1'", [], |r| {
+                r.get(0)
+            })
             .unwrap();
         assert_eq!(e, "2027-02-01");
         assert!(fichier_photo(&c, &s.photos[0].id).unwrap().is_file());

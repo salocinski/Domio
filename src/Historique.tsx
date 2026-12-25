@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import Icone from "./Icone";
+import Depenses from "./Depenses";
+import { dollars } from "./dollars";
 import { useI18n } from "./i18n";
 import AjoutMaintenance from "./AjoutMaintenance";
 import SuiviIntervention from "./SuiviIntervention";
@@ -74,17 +76,12 @@ export default function Historique() {
 
   const groupes = new Map<string, Realisation[]>();
   liste.forEach((r) => groupes.set(r.propriete, [...(groupes.get(r.propriete) ?? []), r]));
-  const dollars = (c: number) =>
-    (c / 100).toLocaleString(langue, {
-      style: "currency",
-      currency: "CAD",
-      currencyDisplay: "narrowSymbol",
-    });
 
   return (
     <section className="ecran" aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t("hi.titre")}</h2>
       <AjoutMaintenance onAjout={() => setRev((n) => n + 1)} />
+      <Depenses key={rev} />
       <button
         type="button"
         className="btn-secondaire"
@@ -138,7 +135,7 @@ export default function Historique() {
                 <strong>{r.titre ?? t("hi.sansTitre")}</strong> {"· "}
                 {r.realiseeLe}
                 {r.dureeMin !== null && ` · ${t("hi.duree", { min: String(r.dureeMin) })}`}
-                {r.coutCents !== null && ` · ${dollars(r.coutCents)}`}
+                {r.coutCents !== null && ` · ${dollars(r.coutCents, langue)}`}
                 {r.commentaire && <p className="pre-ligne">{r.commentaire}</p>}
                 {r.occurrenceId && <SuiviIntervention occurrenceId={r.occurrenceId} lectureSeule />}
               </li>
