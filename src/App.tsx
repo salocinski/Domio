@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "./i18n";
 import LogoDomio from "./LogoDomio";
 import Proprietes from "./Proprietes";
@@ -9,15 +9,30 @@ import Preferences from "./Preferences";
 import TableauDeBord from "./TableauDeBord";
 import Planificateur from "./Planificateur";
 import Guides from "./Guides";
-import Interventions from "./Interventions";
+import Interventions, { INTERVENTION_DEMARREE } from "./Interventions";
 import Historique from "./Historique";
 import Onboarding, { ETAPES } from "./Onboarding";
 import { lireOnboarding } from "./etatOnboarding";
 
+const VUES = [
+  "accueil",
+  "planificateur",
+  "interventions",
+  "proprietes",
+  "guides",
+  "reglages",
+] as const;
+
 export default function App() {
   const { t } = useI18n();
   const [termine, setTermine] = useState(() => lireOnboarding(ETAPES.length).termine);
-  const [vue, setVue] = useState<"accueil" | "guides">("accueil");
+  const [vue, setVue] = useState<(typeof VUES)[number]>("accueil");
+  // Démarrer une intervention depuis le planificateur mène à son suivi.
+  useEffect(() => {
+    const ouvrir = () => setVue("interventions");
+    window.addEventListener(INTERVENTION_DEMARREE, ouvrir);
+    return () => window.removeEventListener(INTERVENTION_DEMARREE, ouvrir);
+  }, []);
   return (
     <div className="app">
       <header className="bandeau">
@@ -36,34 +51,35 @@ export default function App() {
         ) : (
           <>
             <nav className="navigation-principale" aria-label={t("nav.principale")}>
-              <button
-                type="button"
-                className="btn-segmente"
-                aria-current={vue === "accueil" ? "page" : undefined}
-                onClick={() => setVue("accueil")}
-              >
-                {t("nav.accueil")}
-              </button>
-              <button
-                type="button"
-                className="btn-segmente"
-                aria-current={vue === "guides" ? "page" : undefined}
-                onClick={() => setVue("guides")}
-              >
-                {t("nav.guides")}
-              </button>
+              {VUES.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="btn-segmente"
+                  aria-current={vue === v ? "page" : undefined}
+                  onClick={() => setVue(v)}
+                >
+                  {t(`nav.${v}`)}
+                </button>
+              ))}
             </nav>
-            {vue === "guides" ? (
-              <Guides />
-            ) : (
+            {/* Toujours monté : un export ou une restauration en cours survit au changement d'onglet. */}
+            <div hidden={vue !== "accueil"}>
+              <Sauvegarde />
+            </div>
+            {vue === "accueil" && <TableauDeBord />}
+            {vue === "planificateur" && <Planificateur />}
+            {vue === "interventions" && (
               <>
-                <Sauvegarde />
-                <Preferences />
-                <TableauDeBord />
-                <Planificateur />
                 <Interventions />
                 <Historique />
-                <Proprietes />
+              </>
+            )}
+            {vue === "proprietes" && <Proprietes />}
+            {vue === "guides" && <Guides />}
+            {vue === "reglages" && (
+              <>
+                <Preferences />
                 <Parametres />
               </>
             )}

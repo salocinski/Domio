@@ -29,6 +29,7 @@ it("change de langue sans perdre la saisie, la mémorise et laisse la note intac
       <textarea aria-label="note" defaultValue="Chaudière : à revoir" />
     </I18nProvider>,
   );
+  fireEvent.click(screen.getByRole("button", { name: "Réglages" }));
   fireEvent.change(screen.getByLabelText("Jeton du bot"), { target: { value: "123:abc" } });
   fireEvent.change(screen.getByLabelText("Langue"), { target: { value: "en" } });
   expect((screen.getByLabelText("Bot token") as HTMLInputElement).value).toBe("123:abc");
