@@ -6,3 +6,5 @@ docs
 *.md
 kanban.html*
 .atlas
+# Scripts de livraison copiés tels quels d'ATLAS
+scripts
