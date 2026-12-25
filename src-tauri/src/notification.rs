@@ -192,6 +192,70 @@ fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Opt
     Some(m)
 }
 
+/// Préavis de fin de garantie (DOM-107) : plus long que le plus grand écart entre deux envois (35 jours).
+const PREAVIS_GARANTIE: &str = "+45 days";
+const MAX_GARANTIES: usize = 10;
+
+/// Ni libellé, fournisseur ni notes (texte libre, amendement v0.3 §4) : type du composant et nom de propriété.
+struct Garantie {
+    composant_id: String,
+    fin: String,
+    type_composant: String,
+    propriete: String,
+}
+
+/// Garanties qui finissent bientôt et pas encore signalées pour cette date de fin (une fin modifiée re-signale).
+fn garanties(conn: &Connection) -> Result<Vec<Garantie>, rusqlite::Error> {
+    let mut st = conn.prepare(
+        "SELECT g.composant_id, g.fin, tc.libelle_fr, substr(p.nom, 1, 40)
+         FROM composant_garantie g
+         JOIN composant c ON c.id = g.composant_id
+         JOIN type_composant tc ON tc.id = c.type_id
+         JOIN propriete p ON p.id = c.propriete_id
+         WHERE g.fin BETWEEN date('now','localtime') AND date('now','localtime', ?1)
+           AND NOT EXISTS (SELECT 1 FROM preference
+                           WHERE cle = 'garantie_alertee:' || g.composant_id AND valeur = g.fin)
+         ORDER BY g.fin, g.composant_id
+         LIMIT ?2",
+    )?;
+    st.query_map(
+        rusqlite::params![PREAVIS_GARANTIE, MAX_GARANTIES as i64],
+        |r| {
+            Ok(Garantie {
+                composant_id: r.get(0)?,
+                fin: r.get(1)?,
+                type_composant: r.get(2)?,
+                propriete: r.get(3)?,
+            })
+        },
+    )?
+    .collect()
+}
+
+/// À appeler après un envoi réussi seulement : un échec laisse l'alerte pour le prochain passage.
+fn marquer_alertees(conn: &Connection, g: &[Garantie]) -> Result<(), rusqlite::Error> {
+    for g in g {
+        conn.execute(
+            "INSERT OR REPLACE INTO preference (cle, valeur) VALUES ('garantie_alertee:' || ?1, ?2)",
+            [&g.composant_id, &g.fin],
+        )?;
+    }
+    Ok(())
+}
+
+/// Ajoute la section des garanties au récapitulatif, ou en crée un s'il n'y a qu'elles à signaler.
+fn avec_garanties(message: Option<String>, garanties: &[Garantie]) -> Option<String> {
+    if garanties.is_empty() {
+        return message;
+    }
+    let mut m = message.unwrap_or_else(|| "Domio : rappel\n".into());
+    m += "\n\nGaranties bientôt terminées :";
+    for g in garanties {
+        m += &format!("\n- {} : {} ({})", g.fin, g.type_composant, g.propriete);
+    }
+    Some(m)
+}
+
 fn dossier_donnees() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(IDENTIFIANT))
 }
@@ -207,7 +271,13 @@ fn recapitulatif(c: Cadence, types: Types) -> Result<&'static str, &'static str>
     let cle = secrets::cle_base(true).map_err(|_| "notify_cle")?;
     let conn = db::ouvrir(&chemin, &cle).map_err(|_| "notify_base")?;
     let (aujourdhui, l) = lignes(&conn, c).map_err(|_| "notify_lecture")?;
-    let Some(texte) = composer(c, &aujourdhui, &l, types) else {
+    // Les garanties suivent le type « à venir » des préférences.
+    let g = if types.a_venir {
+        garanties(&conn).map_err(|_| "notify_lecture")?
+    } else {
+        Vec::new()
+    };
+    let Some(texte) = avec_garanties(composer(c, &aujourdhui, &l, types), &g) else {
         return Ok("notify_rien");
     };
     let jeton = secrets::lire(JETON)
@@ -222,6 +292,7 @@ fn recapitulatif(c: Cadence, types: Types) -> Result<&'static str, &'static str>
     telegram::Client::new(&jeton)
         .envoyer(conversation, &texte)
         .map_err(|_| "notify_echec")?;
+    marquer_alertees(&conn, &g).map_err(|_| "notify_marquage")?;
     Ok("notify_envoye")
 }
 
@@ -392,6 +463,37 @@ mod tests {
             echeance: echeance.into(),
             obligatoire,
         }
+    }
+
+    #[test]
+    fn garantie_signalee_une_fois_sans_texte_libre() {
+        let d = tempfile::tempdir().unwrap();
+        let c = db::ouvrir(&d.path().join("domio.db"), &"0".repeat(64)).unwrap();
+        c.execute_batch(
+            "INSERT INTO type_composant (id, code, libelle_fr, libelle_en) VALUES ('ty','ty','Toiture','Roof');
+             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','Maison','maison','t','t');
+             INSERT INTO composant (id, propriete_id, type_id, libelle, created_at, updated_at)
+               VALUES ('proche','p','ty','secret','t','t'), ('loin','p','ty',NULL,'t','t'), ('finie','p','ty',NULL,'t','t');
+             INSERT INTO composant_garantie (composant_id, fin, fournisseur, notes, updated_at) VALUES
+               ('proche', date('now','localtime','+45 days'),'secret','secret','t'),
+               ('loin', date('now','localtime','+46 days'),NULL,NULL,'t'),
+               ('finie', date('now','localtime','-1 day'),NULL,NULL,'t');",
+        )
+        .unwrap();
+        let g = garanties(&c).unwrap();
+        assert_eq!(g.len(), 1);
+        let m = avec_garanties(None, &g).unwrap();
+        assert!(m.contains("Toiture (Maison)") && !m.contains("secret"));
+        marquer_alertees(&c, &g).unwrap();
+        assert!(garanties(&c).unwrap().is_empty());
+        // Garantie prolongée ou corrigée : nouvelle alerte.
+        c.execute(
+            "UPDATE composant_garantie SET fin = date('now','localtime','+10 days') WHERE composant_id='proche'",
+            [],
+        )
+        .unwrap();
+        assert_eq!(garanties(&c).unwrap().len(), 1);
+        assert_eq!(avec_garanties(None, &[]), None);
     }
 
     #[test]
