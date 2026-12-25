@@ -74,8 +74,12 @@ export default function Historique() {
 
   const groupes = new Map<string, Realisation[]>();
   liste.forEach((r) => groupes.set(r.propriete, [...(groupes.get(r.propriete) ?? []), r]));
-  const euros = (c: number) =>
-    (c / 100).toLocaleString(langue, { style: "currency", currency: "EUR" });
+  const dollars = (c: number) =>
+    (c / 100).toLocaleString(langue, {
+      style: "currency",
+      currency: "CAD",
+      currencyDisplay: "narrowSymbol",
+    });
 
   return (
     <section className="ecran" aria-labelledby="titre-historique">
@@ -134,7 +138,7 @@ export default function Historique() {
                 <strong>{r.titre ?? t("hi.sansTitre")}</strong> {"· "}
                 {r.realiseeLe}
                 {r.dureeMin !== null && ` · ${t("hi.duree", { min: String(r.dureeMin) })}`}
-                {r.coutCents !== null && ` · ${euros(r.coutCents)}`}
+                {r.coutCents !== null && ` · ${dollars(r.coutCents)}`}
                 {r.commentaire && <p className="pre-ligne">{r.commentaire}</p>}
                 {r.occurrenceId && <SuiviIntervention occurrenceId={r.occurrenceId} lectureSeule />}
               </li>

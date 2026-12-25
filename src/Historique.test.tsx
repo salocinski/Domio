@@ -46,7 +46,7 @@ it("groupe par propriété, garde date et coût, et filtre côté base", async (
   expect(await screen.findByRole("heading", { name: "Maison" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Studio" })).toBeTruthy();
   expect(screen.getByText(/2026-01-05/)).toBeTruthy();
-  expect(screen.getByText(/15,00/)).toBeTruthy();
+  expect(screen.getByText(/15,00\s\$/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Filtres" }));
   fireEvent.change(screen.getByLabelText("Propriété"), { target: { value: "p2" } });
   await waitFor(() =>

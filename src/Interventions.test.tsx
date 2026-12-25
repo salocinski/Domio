@@ -70,7 +70,7 @@ it("termine une intervention avec date, durée et coûts en centimes", async () 
   );
   fireEvent.change(screen.getByLabelText("Date effective"), { target: { value: "2026-01-05" } });
   fireEvent.change(screen.getByLabelText("Durée réelle (min)"), { target: { value: "45" } });
-  fireEvent.change(screen.getByLabelText("Coût total (€)"), { target: { value: "12,50" } });
+  fireEvent.change(screen.getByLabelText("Coût total ($)"), { target: { value: "12,50" } });
   fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
   await waitFor(() =>
     expect(invoke).toHaveBeenCalledWith("intervention_terminer", {
