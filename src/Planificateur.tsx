@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useI18n, type Langue } from "./i18n";
 import { choisirActive } from "./TableauDeBord";
 import FiltresPlanificateur, {
@@ -73,16 +73,22 @@ const formater = (langue: Langue, iso: string, opts: Intl.DateTimeFormatOptions)
   );
 
 /** Une occurrence : point d'extension des actions de report (DOM-033) et de statut (DOM-034). */
-function Entree({ o, retard }: { o: Occurrence; retard: boolean }) {
+function Entree({ o, retard, date }: { o: Occurrence; retard: boolean; date?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <>
-      <strong>{o.titre}</strong>
-      {o.composant && ` (${o.composant})`} {"· "}
-      <StatutOccurrence o={o} />
-      {retard && ` · ${t("pl.enRetard")}`} <EditionEcheance o={o} />
-      <DemarrerIntervention o={o} />
-    </>
+    <div className="tache">
+      <span>
+        {date}
+        <strong>{o.titre}</strong>
+        {o.composant && ` (${o.composant})`}
+        {retard && <span className="retard">{t("pl.enRetard")}</span>}
+      </span>
+      <span className="tache-actions">
+        <StatutOccurrence o={o} />
+        <EditionEcheance o={o} />
+        <DemarrerIntervention o={o} />
+      </span>
+    </div>
   );
 }
 
@@ -91,9 +97,18 @@ function Liste({ occ, langue, auj }: { occ: Occurrence[]; langue: Langue; auj: s
     <ul>
       {occ.map((o) => (
         <li key={o.id}>
-          <time dateTime={o.echeance}>{formater(langue, o.echeance, { dateStyle: "medium" })}</time>
-          {" : "}
-          <Entree o={o} retard={o.echeance < auj} />
+          <Entree
+            o={o}
+            retard={o.echeance < auj}
+            date={
+              <>
+                <time dateTime={o.echeance}>
+                  {formater(langue, o.echeance, { dateStyle: "medium" })}
+                </time>
+                {" : "}
+              </>
+            }
+          />
         </li>
       ))}
     </ul>

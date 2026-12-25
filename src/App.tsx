@@ -63,11 +63,11 @@ export default function App() {
                 </button>
               ))}
             </nav>
+            {vue === "accueil" && <TableauDeBord />}
             {/* Toujours monté : un export ou une restauration en cours survit au changement d'onglet. */}
             <div hidden={vue !== "accueil"}>
               <Sauvegarde />
             </div>
-            {vue === "accueil" && <TableauDeBord />}
             {vue === "planificateur" && <Planificateur />}
             {vue === "interventions" && (
               <>

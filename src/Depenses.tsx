@@ -59,24 +59,28 @@ export default function Depenses() {
   return (
     <div role="group" aria-label={t("dp.titre")}>
       <h3>{t("dp.titre")}</h3>
-      {tableaux.map(([titre, totaux]) => (
-        <table key={titre}>
-          <thead>
-            <tr>
-              <th scope="col">{t(titre)}</th>
-              <th scope="col">{t("dp.total")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {totaux.map((g, i) => (
-              <tr key={i}>
-                <th scope="row">{g.libelle}</th>
-                <td>{g.cents === null ? "—" : dollars(g.cents, langue)}</td>
+      <div className="tableaux">
+        {tableaux.map(([titre, totaux]) => (
+          <table key={titre}>
+            <thead>
+              <tr>
+                <th scope="col">{t(titre)}</th>
+                <th scope="col" className="nombre">
+                  {t("dp.total")}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ))}
+            </thead>
+            <tbody>
+              {totaux.map((g, i) => (
+                <tr key={i}>
+                  <th scope="row">{g.libelle}</th>
+                  <td className="nombre">{g.cents === null ? "—" : dollars(g.cents, langue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
       {sansCout > 0 && <p>{t("dp.sansCout", { n: String(sansCout) })}</p>}
     </div>
   );

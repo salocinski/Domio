@@ -166,32 +166,36 @@ export default function Proprietes() {
           <li key={p.id}>
             <strong>{p.nom}</strong> — {t(`pr.type.${p.typeLogement}` as Cle)}
             {p.adresse && `, ${p.adresse}`}{" "}
-            <button
-              onClick={() => {
-                setForm(enFormulaire(p));
-                setEdite(p.id);
-                setASupprimer(null);
-              }}
-            >
-              {t("pr.modifier")}
-            </button>
-            {aSupprimer === p.id ? (
-              <>
-                <button className="btn-danger" onClick={() => supprimer(p.id)}>
-                  {t("pr.confirmer", { nom: p.nom })}
+            <div className="actions">
+              <button
+                onClick={() => {
+                  setForm(enFormulaire(p));
+                  setEdite(p.id);
+                  setASupprimer(null);
+                }}
+              >
+                {t("pr.modifier")}
+              </button>
+              <button onClick={() => setOuverte(ouverte === p.id ? null : p.id)}>
+                {t("co.bouton")}
+              </button>
+              <button onClick={() => setInfosOuvertes(infosOuvertes === p.id ? null : p.id)}>
+                {t(infosOuvertes === p.id ? "pi.fermer" : "pi.ouvrir")}
+              </button>
+              {aSupprimer === p.id ? (
+                <>
+                  <button className="btn-danger" onClick={() => supprimer(p.id)}>
+                    {t("pr.confirmer", { nom: p.nom })}
+                  </button>
+                  <button onClick={() => setASupprimer(null)}>{t("pr.annuler")}</button>
+                </>
+              ) : (
+                <button className="btn-danger" onClick={() => setASupprimer(p.id)}>
+                  {t("pr.supprimer")}
                 </button>
-                <button onClick={() => setASupprimer(null)}>{t("pr.annuler")}</button>
-              </>
-            ) : (
-              <button onClick={() => setASupprimer(p.id)}>{t("pr.supprimer")}</button>
-            )}
-            <button onClick={() => setOuverte(ouverte === p.id ? null : p.id)}>
-              {t("co.bouton")}
-            </button>
+              )}
+            </div>
             {ouverte === p.id && <Composants proprieteId={p.id} nom={p.nom} />}
-            <button onClick={() => setInfosOuvertes(infosOuvertes === p.id ? null : p.id)}>
-              {t(infosOuvertes === p.id ? "pi.fermer" : "pi.ouvrir")}
-            </button>
             {infosOuvertes === p.id && <InfosComplementaires proprieteId={p.id} />}
           </li>
         ))}
@@ -239,18 +243,24 @@ export default function Proprietes() {
               ))}
             </select>
           </label>
-          <label>
-            {t("pr.annee")}
-            <input type="number" min={1600} step={1} {...champ("anneeConstruction")} />
-          </label>
-          <label>
-            {t("pr.superficie")}
-            <input type="number" min={1} max={100000} step={1} {...champ("superficieM2")} />
-          </label>
-          <label>
-            {t("pr.etages")}
-            <input type="number" min={1} max={20} step={1} {...champ("etages")} />
-          </label>
+          <div className="formulaire-inline champs-courts">
+            <label>
+              {t("pr.annee")}
+              <input type="number" min={1600} step={1} {...champ("anneeConstruction")} />
+            </label>
+            <label>
+              {t("pr.superficie")}
+              <input type="number" min={1} max={100000} step={1} {...champ("superficieM2")} />
+            </label>
+            <label>
+              {t("pr.etages")}
+              <input type="number" min={1} max={20} step={1} {...champ("etages")} />
+            </label>
+            <label>
+              {t("pr.terrain")}
+              <input type="number" min={1} step={1} {...champ("terrainM2")} />
+            </label>
+          </div>
           <label>
             {t("pr.sousSol")}
             <select {...champ("sousSol")}>
@@ -261,10 +271,6 @@ export default function Proprietes() {
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            {t("pr.terrain")}
-            <input type="number" min={1} step={1} {...champ("terrainM2")} />
           </label>
           <label>
             {t("pr.notes")}

@@ -115,29 +115,31 @@ export default function Sauvegarde() {
           ? t("sv.jamais")
           : t("sv.derniere", { n: String(etat.joursDepuis) })}
       </p>
-      <label>
-        {t("sv.cadence")}
-        <select
-          value={etat?.cadenceJours ?? 0}
-          disabled={occupe}
-          onChange={(e) => void changerCadence(Number(e.currentTarget.value))}
-        >
-          {CADENCES.map((j) => (
-            <option key={j} value={j}>
-              {j === 0 ? t("sv.jamaisRappel") : t("sv.tousLes", { n: String(j) })}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="actions">
-        <button className="btn-primaire" onClick={exporter} disabled={occupe || apercu !== null}>
-          <Icone nom="telecharger" />
-          {t("sv.exporter")}
-        </button>
-        <button onClick={choisir} disabled={occupe || apercu !== null}>
-          <Icone nom="restaurer" />
-          {t("sv.restaurer")}
-        </button>
+      <div className="formulaire-inline">
+        <label>
+          {t("sv.cadence")}
+          <select
+            value={etat?.cadenceJours ?? 0}
+            disabled={occupe}
+            onChange={(e) => void changerCadence(Number(e.currentTarget.value))}
+          >
+            {CADENCES.map((j) => (
+              <option key={j} value={j}>
+                {j === 0 ? t("sv.jamaisRappel") : t("sv.tousLes", { n: String(j) })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="actions">
+          <button className="btn-primaire" onClick={exporter} disabled={occupe || apercu !== null}>
+            <Icone nom="telecharger" />
+            {t("sv.exporter")}
+          </button>
+          <button onClick={choisir} disabled={occupe || apercu !== null}>
+            <Icone nom="restaurer" />
+            {t("sv.restaurer")}
+          </button>
+        </div>
       </div>
       {occupe && (
         <div className="actions">
