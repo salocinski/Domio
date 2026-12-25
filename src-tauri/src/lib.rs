@@ -442,6 +442,11 @@ fn suivi_photo_ouvrir(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn depenses_bilan(b: Base, langue: String) -> Result<Vec<suivi::Depense>, String> {
+    suivi::depenses(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
 fn historique_lister(
     b: Base,
     langue: String,
@@ -517,6 +522,7 @@ pub fn run() {
             suivi_photo_ajouter,
             suivi_photo_ouvrir,
             historique_lister,
+            depenses_bilan,
             calendrier_generer,
             realisation_creer,
             realisation_taches,

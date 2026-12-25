@@ -35,9 +35,10 @@ beforeEach(() => {
 });
 
 it("groupe par propriété, garde date et coût, et filtre côté base", async () => {
-  invoke.mockImplementation((_c: string, a: { filtre: { proprieteId: string | null } }) =>
-    Promise.resolve(a.filtre.proprieteId === "p2" ? [r2] : [r1, r2]),
-  );
+  invoke.mockImplementation((c: string, a: { filtre: { proprieteId: string | null } }) => {
+    if (c !== "historique_lister") return Promise.resolve([]);
+    return Promise.resolve(a.filtre.proprieteId === "p2" ? [r2] : [r1, r2]);
+  });
   render(
     <I18nProvider>
       <Historique />
