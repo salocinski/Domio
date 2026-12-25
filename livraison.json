@@ -1,0 +1,22 @@
+{
+  "nom": "Domio",
+  "version": [
+    "package.json",
+    "package-lock.json",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock"
+  ],
+  "controles": [
+    "npm --silent run build",
+    "npm --silent test",
+    "npm --silent run lint",
+    "cargo clippy --quiet --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "cargo test --quiet --manifest-path src-tauri/Cargo.toml"
+  ],
+  "build": {
+    "mode": "local",
+    "commande": "npm run tauri build"
+  },
+  "artefacts": ["src-tauri/target/release/bundle/nsis/Domio_{version}_x64-setup.exe"]
+}

@@ -145,7 +145,7 @@ pub fn taches_proposees(
             });
         }
     }
-    liste.sort_by(|a, b| a.titre.to_lowercase().cmp(&b.titre.to_lowercase()));
+    liste.sort_by_key(|a| a.titre.to_lowercase());
     Ok(liste)
 }
 
