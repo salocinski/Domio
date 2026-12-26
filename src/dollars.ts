@@ -5,3 +5,7 @@ export const dollars = (cents: number, langue: string) =>
     currency: "CAD",
     currencyDisplay: "narrowSymbol",
   });
+
+/** Montant saisi (virgule ou point) vers des centimes ; vide = absent, invalide = NaN. */
+export const centimes = (s: string) =>
+  s.trim() === "" ? null : Math.round(Number(s.replace(",", ".")) * 100);
