@@ -17,7 +17,9 @@ l'[ADR 0001](adr/0001-sauvegarde-et-restauration.md) sont conservés ; l'ADR a �
 
 ## Contenu exporté
 
-Tables de l'ADR 0005 §3.2 et fichiers des photos (adressés par SHA-256, dédupliqués). **Exclus** : le
+Tables de l'ADR 0005 §3.2 (dont interventions, commentaires et photos d'intervention, DOM-121) et fichiers des photos
+et documents (adressés par SHA-256, dédupliqués). Toute nouvelle table doit être ajoutée à `TABLES` (`archive.rs`) ou
+explicitement exclue : un test le vérifie. **Exclus** : la corbeille (locale, ses fichiers sont conservés à la restauration), le
 catalogue (reconstruit par l'application) et les réglages propres au poste dans `preference`
 (`telegram*`, `derniere_sauvegarde`, `rappel_report_jusqua`, `device_id`) : le jeton et la conversation Telegram ne
 quittent jamais le Gestionnaire d'informations d'identification (ADR 0004 §4, ADR 0008) et ne sont pas écrasés à la restauration.
