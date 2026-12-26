@@ -18,6 +18,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0010_intervention.sql"),
     include_str!("../migrations/0012_realisation_intervention.sql"),
     include_str!("../migrations/0013_intervention_suivi.sql"),
+    include_str!("../migrations/0014_tache_perso.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -101,7 +102,7 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 12);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 13);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
             22
@@ -120,7 +121,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 12);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 13);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
@@ -237,9 +238,10 @@ mod tests {
             .execute_batch("INSERT INTO occurrence VALUES ('o2','p','co','t','2027-01-01',NULL,'a_faire','t','t');")
             .is_err());
         // Valeur hors énumération.
-        assert!(c
-            .execute_batch("UPDATE occurrence SET statut='inconnu';")
-            .is_err());
+        assert!(
+            c.execute_batch("UPDATE occurrence SET statut='inconnu';")
+                .is_err()
+        );
         // La suppression d'une propriété emporte ses composants et échéances.
         c.execute_batch("DELETE FROM propriete WHERE id='p';")
             .unwrap();

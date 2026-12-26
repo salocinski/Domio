@@ -20,6 +20,7 @@ mod realisation;
 mod sauvegarde;
 mod secrets;
 mod suivi;
+mod tache_perso;
 mod telegram;
 
 use serde::Serialize;
@@ -233,6 +234,16 @@ fn taches_pertinentes(b: Base, propriete_id: String) -> Result<Vec<moteur::Appli
 #[tauri::command]
 fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Result<usize, String> {
     moteur_filtre::generer_occurrences(&*verrou(&b)?, &propriete_id, &echeance)
+}
+
+#[tauri::command]
+fn categories_lister(b: Base, langue: String) -> Result<Vec<tache_perso::Categorie>, String> {
+    tache_perso::categories(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
+fn tache_perso_creer(b: Base, saisie: tache_perso::Saisie) -> Result<String, String> {
+    tache_perso::creer(&*verrou(&b)?, &saisie)
 }
 
 #[tauri::command]
@@ -535,6 +546,8 @@ pub fn run() {
             taches_niveaux,
             taches_pertinentes,
             occurrences_generer,
+            categories_lister,
+            tache_perso_creer,
             occurrences_lister,
             occurrences_depassees,
             occurrence_reporter,

@@ -134,7 +134,10 @@ pub fn generer_calendriers(c: &Connection) -> Result<usize, String> {
         .map_err(erreur)?
         .collect::<Result<_, _>>()
         .map_err(erreur)?;
-    Ok(ids.iter().filter_map(|id| generer_calendrier(c, id).ok()).sum())
+    Ok(ids
+        .iter()
+        .filter_map(|id| generer_calendrier(c, id).ok())
+        .sum())
 }
 
 #[cfg(test)]

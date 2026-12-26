@@ -10,6 +10,7 @@ import FiltresPlanificateur, {
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 import StatutOccurrence from "./StatutOccurrence";
 import DemarrerIntervention from "./DemarrerIntervention";
+import AjoutTache from "./AjoutTache";
 
 type Occurrence = {
   id: string;
@@ -252,6 +253,13 @@ export default function Planificateur() {
           occ={occ}
           filtres={filtres}
           onChange={setFiltres}
+        />
+      )}
+      {proprieteId && (
+        <AjoutTache
+          key={proprieteId}
+          proprieteId={proprieteId}
+          onAjout={() => setRev((n) => n + 1)}
         />
       )}
       {occ && visibles && visibles.length === 0 && (
