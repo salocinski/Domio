@@ -36,7 +36,7 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 13] = [
+const TABLES: [(&str, &str); 16] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
@@ -57,7 +57,24 @@ const TABLES: [(&str, &str); 13] = [
     ("photo", ""),
     ("frequence_personnalisee", ""),
     ("tache_masquee", ""),
+    ("intervention", ""),
+    ("intervention_commentaire", ""),
+    ("intervention_photo", ""),
 ];
+
+/// Tables absentes des archives plus anciennes (la 0.4.0 n'en a aucune).
+const AJOUTEES_APRES_COUP: [&str; 7] = [
+    "tache",
+    "tache_traduction",
+    "frequence_personnalisee",
+    "tache_masquee",
+    "intervention",
+    "intervention_commentaire",
+    "intervention_photo",
+];
+
+/// Tables dont chaque ligne désigne un fichier (chemin, sha256, taille) à emporter.
+const TABLES_FICHIERS: [&str; 3] = ["composant_document", "intervention_photo", "photo"];
 
 /// Avancement partagé avec l'interface (octets de charge utile) et demande d'annulation.
 #[derive(Default)]
@@ -271,7 +288,7 @@ fn construire_index(conn: &Connection) -> Result<Index, Echec> {
             for (i, nom) in noms.iter().enumerate() {
                 d.insert(nom.clone(), json_de(l.get_ref(i)?)?);
             }
-            if matches!(table, "photo" | "composant_document") {
+            if TABLES_FICHIERS.contains(&table) {
                 let (sha, taille, chemin) = (
                     d["sha256"].as_str().unwrap_or_default().to_string(),
                     d["taille"].as_u64().unwrap_or(u64::MAX),
@@ -617,13 +634,8 @@ fn valider_dans(
             _ => return Err(corrompue()),
         }
     }
-    // Archive antérieure à une table (DOM-115, DOM-116, DOM-117) : elle y est absente, donc vide.
-    for table in [
-        "tache",
-        "tache_traduction",
-        "frequence_personnalisee",
-        "tache_masquee",
-    ] {
+    // Archive antérieure à une table (DOM-115, DOM-116, DOM-117, DOM-121) : elle y est absente, donc vide.
+    for table in AJOUTEES_APRES_COUP {
         en_tete.counts.entry(table.to_string()).or_insert(0);
     }
     if comptes != en_tete.counts {
@@ -715,7 +727,7 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
         if d.is_empty() || d.keys().any(|k| !colonnes[table].contains(k)) {
             return Err(Echec::msg("Archive incompatible avec le schéma local."));
         }
-        if matches!(table, "photo" | "composant_document") {
+        if TABLES_FICHIERS.contains(&table) {
             let chemin = d.get("chemin").and_then(Value::as_str).unwrap_or_default();
             let sha = d.get("sha256").and_then(Value::as_str).unwrap_or_default();
             if !chemin_sur(chemin) || !p.blobs.contains(sha) {
@@ -724,12 +736,17 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
             let dest = dossier.join(chemin);
             let mut nom = dest.as_os_str().to_owned();
             nom.push(".restaure");
-            copies.push((p.staging.join(sha), PathBuf::from(nom)));
-            nouveaux.insert(chemin.to_string());
+            // Un même fichier peut servir à plusieurs lignes : une seule copie (et un seul renommage).
+            if nouveaux.insert(chemin.to_string()) {
+                copies.push((p.staging.join(sha), PathBuf::from(nom)));
+            }
         }
     }
     let anciens: Vec<String> = {
-        let mut st = conn.prepare("SELECT chemin FROM photo")?;
+        let sql = TABLES_FICHIERS
+            .map(|t| format!("SELECT chemin FROM {t}"))
+            .join(" UNION ");
+        let mut st = conn.prepare(&sql)?;
         st.query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?
     };
 
@@ -825,6 +842,17 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
         .iter()
         .filter(|a| !nouveaux.contains(*a) && chemin_sur(a))
     {
+        // La corbeille, hors archive, reste locale : ses fichiers aussi (dans le doute, on garde).
+        let a_la_corbeille = conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM corbeille WHERE instr(contenu, ?1))",
+                [ancien],
+                |r| r.get(0),
+            )
+            .unwrap_or(true);
+        if a_la_corbeille {
+            continue;
+        }
         let _ = std::fs::remove_file(dossier.join(ancien));
     }
     Ok(())
@@ -873,6 +901,12 @@ mod tests {
         let s = sha256_hex(photo);
         std::fs::create_dir_all(p.dossier.path().join("photos")).unwrap();
         std::fs::write(p.dossier.path().join(format!("photos/{s}.jpg")), photo).unwrap();
+        let i = sha256_hex(b"photo-intervention");
+        std::fs::write(
+            p.dossier.path().join(format!("photos/{i}.jpg")),
+            b"photo-intervention",
+        )
+        .unwrap();
         c.execute_batch(CATALOGUE).unwrap();
         c.execute_batch(&format!(
             "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','{nom}','maison','t','t');
@@ -888,8 +922,13 @@ mod tests {
              INSERT INTO occurrence VALUES ('o-perso','p',NULL,'perso-1','2027-02-01',NULL,'a_faire','t','t');
              INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');
              INSERT INTO frequence_personnalisee VALUES ('p','t',3,'mois','t');
-             INSERT INTO tache_masquee VALUES ('p','t','t'), ('p','perso-1','t');",
+             INSERT INTO tache_masquee VALUES ('p','t','t'), ('p','perso-1','t');
+             INSERT INTO intervention VALUES ('i','o-perso','interrompue','t','t');
+             INSERT INTO intervention_commentaire VALUES ('k','o-perso','Fuite','t'), ('k2','o','Fait','t');
+             INSERT INTO intervention_photo VALUES ('ip1','o-perso','a.jpg','photos/{i}.jpg','{i}',18,'t'),
+               ('ip2','o','meme.jpg','photos/{s}.jpg','{s}',{},'t');",
             doc.len(),
+            photo.len(),
             photo.len()
         ))
         .unwrap();
@@ -1005,11 +1044,70 @@ mod tests {
             ),
             1
         );
-        let s = sha256_hex(b"photo-1");
-        assert_eq!(
-            std::fs::read(b.dossier.path().join(format!("photos/{s}.jpg"))).unwrap(),
-            b"photo-1"
-        );
+        for contenu in [&b"photo-1"[..], b"photo-intervention"] {
+            let s = sha256_hex(contenu);
+            assert_eq!(
+                std::fs::read(b.dossier.path().join(format!("photos/{s}.jpg"))).unwrap(),
+                contenu
+            );
+        }
+        // Chaque table exportée revient à l'identique, interventions comprises (DOM-121).
+        let lignes = |p: &Poste| construire_index(&p.conn.lock().unwrap()).unwrap().octets;
+        assert_eq!(lignes(&b), lignes(&a));
+    }
+
+    #[test]
+    fn chaque_table_est_exportee_ou_exclue_explicitement() {
+        // Catalogue (reconstruit par l'application) et corbeille (locale).
+        const EXCLUES: [&str; 9] = [
+            "meta",
+            "type_composant",
+            "categorie",
+            "source",
+            "article",
+            "article_traduction",
+            "tache_source",
+            "regle",
+            "corbeille",
+        ];
+        let p = poste(CLE_A);
+        let c = p.conn.lock().unwrap();
+        let mut st = c
+            .prepare(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+            )
+            .unwrap();
+        for t in st.query_map([], |r| r.get::<_, String>(0)).unwrap() {
+            let t = t.unwrap();
+            assert!(
+                TABLES.iter().any(|x| x.0 == t) != EXCLUES.contains(&t.as_str()),
+                "table {t} : l'ajouter à TABLES (archive.rs) ou aux exclusions"
+            );
+        }
+    }
+
+    #[test]
+    fn la_restauration_efface_les_anciennes_photos_mais_pas_celles_de_la_corbeille() {
+        let (_a, _s, dest) = exporte();
+        let b = poste(CLE_B);
+        remplir(&b, "Ancienne", b"autre-photo");
+        let chemin = |n: &str| b.dossier.path().join(format!("photos/{n}.jpg"));
+        let (seule, jetee) = (sha256_hex(b"seule"), sha256_hex(b"jetee"));
+        std::fs::write(chemin(&seule), b"seule").unwrap();
+        std::fs::write(chemin(&jetee), b"jetee").unwrap();
+        b.conn
+            .lock()
+            .unwrap()
+            .execute_batch(&format!(
+                "INSERT INTO intervention_photo VALUES ('x','o','x','photos/{seule}.jpg','{seule}',5,'t'),
+                   ('y','o','y','photos/{jetee}.jpg','{jetee}',5,'t');
+                 INSERT INTO corbeille (id, genre, supprime_le, contenu)
+                   VALUES ('z','photo','t','photos/{jetee}.jpg');"
+            ))
+            .unwrap();
+        restaurer(&b, &dest, 1).unwrap();
+        assert!(!chemin(&seule).exists());
+        assert!(chemin(&jetee).exists());
     }
 
     #[test]
@@ -1018,13 +1116,23 @@ mod tests {
         remplir(&a, "Maison", b"photo-1");
         let mut index = {
             let c = a.conn.lock().unwrap();
-            c.execute_batch("DELETE FROM frequence_personnalisee; DELETE FROM tache_masquee;")
-                .unwrap();
+            c.execute_batch(
+                "DELETE FROM frequence_personnalisee; DELETE FROM tache_masquee;
+                 DELETE FROM intervention; DELETE FROM intervention_commentaire; DELETE FROM intervention_photo;",
+            )
+            .unwrap();
             construire_index(&c).unwrap()
         };
         // En-tête tel qu'écrit par une version qui ignorait la table.
         index.comptes.remove("frequence_personnalisee");
         index.comptes.remove("tache_masquee");
+        for t in [
+            "intervention",
+            "intervention_commentaire",
+            "intervention_photo",
+        ] {
+            index.comptes.remove(t);
+        }
         let total = 4 + index.octets.len() as u64 + index.blobs.iter().map(|b| b.1).sum::<u64>();
         let s = tempfile::tempdir().unwrap();
         let dest = s.path().join("ancienne.domio");

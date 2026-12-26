@@ -4,7 +4,6 @@
 //! retire l'intervention, en une transaction.
 //! Clôture (DOM-042) : la prochaine occurrence est recalculée depuis la date effective selon la fréquence de la
 //! tâche ; l'ancienne reste en historique (statut `terminee`) et aucune occurrence ouverte n'est dupliquée.
-//! shortcut: table `intervention` non exportée dans l'archive (état transitoire) ; la réalisation, elle, l'est.
 
 use crate::composant::nouvel_id;
 use crate::moteur_report::date_valide;

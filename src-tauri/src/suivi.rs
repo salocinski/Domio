@@ -1,7 +1,5 @@
 //! Photos et commentaires horodatés d'une intervention (DOM-040), consultables depuis l'historique.
 //! Rattachés à l'occurrence : la réalisation créée à la clôture (DOM-039) garde le même `occurrence_id`.
-//! shortcut: tables non exportées dans l'archive .domio (archive.rs inchangé) : à ajouter à TABLES et au traitement
-//! des blobs avant de compter sur la sauvegarde pour ces photos/commentaires ; une restauration les efface.
 //! shortcut: pas de modification ni de suppression d'un commentaire ou d'une photo ; ajouter si le besoin apparaît.
 
 use crate::composant::{erreur_base, nouvel_id};
