@@ -26,6 +26,18 @@ it("masque une tâche masquable, sans bouton pour une tâche protégée", () => 
   expect(invoke).toHaveBeenCalledWith("tache_masquer", { occurrenceId: "o1" });
 });
 
+it("ne mentionne pas la copropriété pour une maison individuelle", async () => {
+  const { unmount } = render(
+    <I18nProvider>
+      <TachesMasquees proprieteId="p" rev={0} copropriete={false} />
+    </I18nProvider>,
+  );
+  expect(
+    await screen.findByText("Les tâches de sécurité ne peuvent pas être masquées."),
+  ).toBeTruthy();
+  unmount();
+});
+
 it("liste les tâches masquées et les réactive", async () => {
   render(
     <I18nProvider>

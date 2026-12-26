@@ -26,7 +26,7 @@ type Occurrence = {
   niveau: string;
   masquable: boolean;
 };
-type Propriete = { id: string; nom: string };
+type Propriete = { id: string; nom: string; typeLogement: string };
 type Vue = "liste" | "mois" | "saisons";
 
 const VUES: Vue[] = ["liste", "mois", "saisons"];
@@ -273,7 +273,14 @@ export default function Planificateur() {
       {visibles && (visibles.length > 0 || vue === "mois") && (
         <Affichage occ={visibles} langue={langue} auj={auj} />
       )}
-      {proprieteId && <TachesMasquees key={proprieteId} proprieteId={proprieteId} rev={rev} />}
+      {proprieteId && (
+        <TachesMasquees
+          key={proprieteId}
+          proprieteId={proprieteId}
+          rev={rev}
+          copropriete={proprietes.find((p) => p.id === proprieteId)?.typeLogement !== "maison"}
+        />
+      )}
       {erreur && <p role="alert">{erreur}</p>}
     </section>
   );

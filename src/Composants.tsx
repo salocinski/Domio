@@ -82,7 +82,16 @@ export const versSaisie = (proprieteId: string, f: Formulaire) => ({
   responsabilite: f.responsabilite || null, // vide : règle de la propriété, sinon « à vérifier »
 });
 
-export default function Composants({ proprieteId, nom }: { proprieteId: string; nom: string }) {
+export default function Composants({
+  proprieteId,
+  nom,
+  copropriete = true,
+}: {
+  proprieteId: string;
+  nom: string;
+  /** Faux pour une maison individuelle : aucun élément de copropriété affiché (DOM-120). */
+  copropriete?: boolean;
+}) {
   const { t, langue } = useI18n();
   const [types, setTypes] = useState<TypeComposant[]>([]);
   const [liste, setListe] = useState<Composant[]>([]);
@@ -169,13 +178,16 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
   return (
     <section className="panneau" aria-label={t("co.titre", { nom })}>
       <h3>{t("co.titre", { nom })}</h3>
-      {aVerifier > 0 && <p role="alert">{t("co.alerteResp", { n: String(aVerifier) })}</p>}
+      {copropriete && aVerifier > 0 && (
+        <p role="alert">{t("co.alerteResp", { n: String(aVerifier) })}</p>
+      )}
       {liste.length === 0 && <p>{t("co.aucun")}</p>}
       <ul>
         {liste.map((c) => (
           <li key={c.id}>
             <strong>{c.libelle ?? libelleType(c.typeId)}</strong> — {libelleType(c.typeId)} (
-            {t(`co.statut.${c.statut}` as Cle)}) · {t(`co.resp.${c.responsabilite}` as Cle)}
+            {t(`co.statut.${c.statut}` as Cle)})
+            {copropriete && ` · ${t(`co.resp.${c.responsabilite}` as Cle)}`}
             {c.remplacementPrevu && ` · ${t("co.prevu", { date: c.remplacementPrevu })}`}{" "}
             <button
               onClick={() => {
@@ -258,17 +270,19 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
               ))}
             </select>
           </label>
-          <label>
-            {t("co.resp")}
-            <select {...champ("responsabilite")}>
-              <option value="">{t("co.regle.aucune")}</option>
-              {RESPONSABILITES.map((v) => (
-                <option key={v} value={v}>
-                  {t(`co.resp.${v}` as Cle)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {copropriete && (
+            <label>
+              {t("co.resp")}
+              <select {...champ("responsabilite")}>
+                <option value="">{t("co.regle.aucune")}</option>
+                {RESPONSABILITES.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`co.resp.${v}` as Cle)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             {t("co.description")}
             <textarea maxLength={2000} {...champ("description")} />
@@ -291,26 +305,28 @@ export default function Composants({ proprieteId, nom }: { proprieteId: string; 
           </div>
         </form>
       )}
-      <details>
-        <summary>{t("co.regles")}</summary>
-        <p>{t("co.reglesAide")}</p>
-        {types.map((x) => (
-          <label key={x.id}>
-            {langue === "fr" ? x.libelleFr : x.libelleEn}
-            <select
-              value={regles[x.id] ?? ""}
-              onChange={(e) => void definirRegle(x.id, e.currentTarget.value)}
-            >
-              <option value="">{t("co.regle.aucune")}</option>
-              {RESPONSABILITES.map((v) => (
-                <option key={v} value={v}>
-                  {t(`co.resp.${v}` as Cle)}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </details>
+      {copropriete && (
+        <details>
+          <summary>{t("co.regles")}</summary>
+          <p>{t("co.reglesAide")}</p>
+          {types.map((x) => (
+            <label key={x.id}>
+              {langue === "fr" ? x.libelleFr : x.libelleEn}
+              <select
+                value={regles[x.id] ?? ""}
+                onChange={(e) => void definirRegle(x.id, e.currentTarget.value)}
+              >
+                <option value="">{t("co.regle.aucune")}</option>
+                {RESPONSABILITES.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`co.resp.${v}` as Cle)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </details>
+      )}
       {erreur && <p role="alert">{erreur}</p>}
     </section>
   );

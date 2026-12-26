@@ -195,7 +195,13 @@ export default function Proprietes() {
                 </button>
               )}
             </div>
-            {ouverte === p.id && <Composants proprieteId={p.id} nom={p.nom} />}
+            {ouverte === p.id && (
+              <Composants
+                proprieteId={p.id}
+                nom={p.nom}
+                copropriete={p.typeLogement !== "maison"}
+              />
+            )}
             {infosOuvertes === p.id && <InfosComplementaires proprieteId={p.id} />}
           </li>
         ))}

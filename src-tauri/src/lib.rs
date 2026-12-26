@@ -166,7 +166,12 @@ fn propriete_modifier(
     id: String,
     saisie: propriete::Saisie,
 ) -> Result<propriete::Propriete, String> {
-    propriete::modifier(&*verrou(&b)?, &id, &saisie)
+    let c = verrou(&b)?;
+    let p = propriete::modifier(&c, &id, &saisie)?;
+    // Un changement de type de logement peut rendre des tâches pertinentes (DOM-120).
+    // shortcut: comme à la création, un échec de génération n'annule pas la modification.
+    let _ = moteur_filtre::generer_calendrier(&c, &p.id);
+    Ok(p)
 }
 
 #[tauri::command]

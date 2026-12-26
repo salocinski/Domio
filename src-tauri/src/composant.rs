@@ -203,6 +203,15 @@ fn valider(c: &Connection, s: &Saisie) -> Result<Composant, String> {
     let responsabilite = match s.responsabilite.as_deref().filter(|x| !x.is_empty()) {
         Some(r) if RESPONSABILITES.contains(&r) => r.to_string(),
         Some(_) => return Err("Responsabilité : valeur inconnue.".into()),
+        // Maison individuelle : les règles de copropriété ne s'appliquent pas (DOM-120).
+        None if existe(
+            c,
+            "SELECT 1 FROM propriete WHERE id=?1 AND type_logement='maison'",
+            &s.propriete_id,
+        )? =>
+        {
+            "a_verifier".into()
+        }
         None => regles(c, &s.propriete_id)?
             .remove(&s.type_id)
             .unwrap_or_else(|| "a_verifier".into()),
@@ -548,6 +557,16 @@ mod tests {
         .id;
         assert!(regles(&c, &pid).unwrap().is_empty());
         definir_regle(&c, &pid, "tc-toiture", Some("commune")).unwrap();
+        // Maison individuelle : la règle reste en base mais ne s'applique pas (DOM-120).
+        assert_eq!(
+            creer(&c, &saisie(&pid)).unwrap().responsabilite,
+            "a_verifier"
+        );
+        c.execute(
+            "UPDATE propriete SET type_logement = 'condo' WHERE id = ?1",
+            [&pid],
+        )
+        .unwrap();
         // La règle fixe le défaut des nouveaux composants de ce type, pour cette propriété seulement.
         assert_eq!(creer(&c, &saisie(&pid)).unwrap().responsabilite, "commune");
         assert_eq!(

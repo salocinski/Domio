@@ -29,7 +29,15 @@ export function MasquerTache({ o }: { o: { id: string; titre: string; masquable:
 }
 
 /** Tâches masquées de la propriété, réactivables. `rev` relit la liste après un changement. */
-export default function TachesMasquees({ proprieteId, rev }: { proprieteId: string; rev: number }) {
+export default function TachesMasquees({
+  proprieteId,
+  rev,
+  copropriete = true,
+}: {
+  proprieteId: string;
+  rev: number;
+  copropriete?: boolean;
+}) {
   const { t, langue } = useI18n();
   const rafraichir = useContext(Rafraichir);
   const [liste, setListe] = useState<Masquee[]>([]);
@@ -46,7 +54,7 @@ export default function TachesMasquees({ proprieteId, rev }: { proprieteId: stri
       {liste.length > 0 && (
         <details>
           <summary>{t("mq.titre", { n: String(liste.length) })}</summary>
-          <p>{t("mq.protegees")}</p>
+          <p>{t(copropriete ? "mq.protegees" : "mq.protegeesMaison")}</p>
           <ul>
             {liste.map((m) => (
               <li key={m.tacheId}>
