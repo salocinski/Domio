@@ -1,7 +1,5 @@
 //! Photos et commentaires horodatés d'une intervention (DOM-040), consultables depuis l'historique.
 //! Rattachés à l'occurrence : la réalisation créée à la clôture (DOM-039) garde le même `occurrence_id`.
-//! shortcut: tables non exportées dans l'archive .domio (archive.rs inchangé) : à ajouter à TABLES et au traitement
-//! des blobs avant de compter sur la sauvegarde pour ces photos/commentaires ; une restauration les efface.
 //! shortcut: pas de modification ni de suppression d'un commentaire ou d'une photo ; ajouter si le besoin apparaît.
 
 use crate::composant::{erreur_base, nouvel_id};
@@ -134,6 +132,27 @@ pub fn ajouter_photo(c: &Connection, occurrence_id: &str, source: &Path) -> Resu
     )
     .map_err(erreur_base)?;
     Ok(p)
+}
+
+pub fn supprimer_commentaire(c: &Connection, id: &str) -> Result<(), String> {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "commentaire", id)? {
+        return Err("Commentaire introuvable.".into());
+    }
+    tx.execute("DELETE FROM intervention_commentaire WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
+}
+
+/// Met la photo à la corbeille ; le fichier reste sur le disque jusqu'au vidage (DOM-119).
+pub fn supprimer_photo(c: &Connection, id: &str) -> Result<(), String> {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "photo", id)? {
+        return Err("Photo introuvable.".into());
+    }
+    tx.execute("DELETE FROM intervention_photo WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 /// Chemin absolu de la photo, pour l'ouvrir avec l'application par défaut ; le chemin vient de la base.
@@ -408,6 +427,31 @@ mod tests {
         assert!(ajouter_photo(&c, "absente", &src).is_err());
         assert!(fichier_photo(&c, "absente").is_err());
         assert_eq!(lire(&c, "o1").unwrap().photos.len(), 1);
+    }
+
+    #[test]
+    fn supprime_un_commentaire_et_une_photo_avec_son_fichier() {
+        let (d, c) = base();
+        let k = commenter(&c, "o1", "à retirer").unwrap();
+        let src = d.path().join("vue.png");
+        std::fs::write(&src, b"png").unwrap();
+        let p = ajouter_photo(&c, "o1", &src).unwrap();
+        let jumelle = ajouter_photo(&c, "o1", &src).unwrap();
+        let fichier = fichier_photo(&c, &p.id).unwrap();
+        supprimer_commentaire(&c, &k.id).unwrap();
+        supprimer_photo(&c, &p.id).unwrap();
+        assert!(fichier.is_file(), "fichier encore partagé");
+        supprimer_photo(&c, &jumelle.id).unwrap();
+        assert!(
+            fichier.is_file(),
+            "conservé tant que la corbeille le désigne"
+        );
+        crate::corbeille::vider(&c).unwrap();
+        assert!(!fichier.exists());
+        let s = lire(&c, "o1").unwrap();
+        assert!(s.commentaires.is_empty() && s.photos.is_empty());
+        assert!(supprimer_commentaire(&c, &k.id).is_err());
+        assert!(supprimer_photo(&c, &p.id).is_err());
     }
 
     #[test]

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useI18n } from "./i18n";
+import { signalerSuppression } from "./Corbeille";
 
 type Garantie = {
   debut: string | null;
@@ -58,6 +59,7 @@ export default function DocumentsGarantie({ composantId }: { composantId: string
   async function agir(commande: string, args: Record<string, unknown>) {
     try {
       await invoke(commande, args);
+      if (commande === "document_supprimer") signalerSuppression();
       setErreur(null);
       setASupprimer(null);
       await charger();

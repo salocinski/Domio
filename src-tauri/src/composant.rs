@@ -203,6 +203,15 @@ fn valider(c: &Connection, s: &Saisie) -> Result<Composant, String> {
     let responsabilite = match s.responsabilite.as_deref().filter(|x| !x.is_empty()) {
         Some(r) if RESPONSABILITES.contains(&r) => r.to_string(),
         Some(_) => return Err("Responsabilité : valeur inconnue.".into()),
+        // Maison individuelle : les règles de copropriété ne s'appliquent pas (DOM-120).
+        None if existe(
+            c,
+            "SELECT 1 FROM propriete WHERE id=?1 AND type_logement='maison'",
+            &s.propriete_id,
+        )? =>
+        {
+            "a_verifier".into()
+        }
         None => regles(c, &s.propriete_id)?
             .remove(&s.type_id)
             .unwrap_or_else(|| "a_verifier".into()),
@@ -329,13 +338,13 @@ pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Composant, Strin
 
 /// Supprime le composant et ses échéances (ON DELETE CASCADE) ; les réalisations sont conservées.
 pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
-    let n = c
-        .execute("DELETE FROM composant WHERE id=?1", [id])
-        .map_err(erreur_base)?;
-    if n == 0 {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "composant", id)? {
         return Err("Composant introuvable.".into());
     }
-    Ok(())
+    tx.execute("DELETE FROM composant WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 /// Règles de copropriété de la propriété : responsabilité par défaut selon le type de composant.
@@ -548,6 +557,16 @@ mod tests {
         .id;
         assert!(regles(&c, &pid).unwrap().is_empty());
         definir_regle(&c, &pid, "tc-toiture", Some("commune")).unwrap();
+        // Maison individuelle : la règle reste en base mais ne s'applique pas (DOM-120).
+        assert_eq!(
+            creer(&c, &saisie(&pid)).unwrap().responsabilite,
+            "a_verifier"
+        );
+        c.execute(
+            "UPDATE propriete SET type_logement = 'condo' WHERE id = ?1",
+            [&pid],
+        )
+        .unwrap();
         // La règle fixe le défaut des nouveaux composants de ce type, pour cette propriété seulement.
         assert_eq!(creer(&c, &saisie(&pid)).unwrap().responsabilite, "commune");
         assert_eq!(

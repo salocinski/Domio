@@ -235,10 +235,13 @@ pub fn taches_applicables(c: &Connection, propriete_id: &str) -> Result<Vec<Appl
     let comps = composants(c, propriete_id)?;
     let erreur = |_| "Lecture du catalogue impossible.".to_string();
     let mut st = c
-        .prepare("SELECT id, code, applicabilite, responsabilite FROM tache WHERE retiree = 0 ORDER BY code")
+        .prepare(
+            "SELECT id, code, applicabilite, responsabilite FROM tache
+             WHERE retiree = 0 AND (propriete_id IS NULL OR propriete_id = ?1) ORDER BY code",
+        )
         .map_err(erreur)?;
     let lignes = st
-        .query_map([], |r| {
+        .query_map([propriete_id], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -249,6 +252,9 @@ pub fn taches_applicables(c: &Connection, propriete_id: &str) -> Result<Vec<Appl
         .map_err(erreur)?
         .collect::<Result<Vec<_>, _>>()
         .map_err(erreur)?;
+    // Maison individuelle : pas de copropriété, toute tâche est à la charge du propriétaire (DOM-120).
+    // La responsabilité saisie reste en base et revient si le type de logement change.
+    let maison = p.type_logement == "maison";
     let mut sortie = vec![];
     for (id, code, json, resp) in lignes {
         let Ok(cond) = serde_json::from_str::<Value>(&json) else {
@@ -262,8 +268,11 @@ pub fn taches_applicables(c: &Connection, propriete_id: &str) -> Result<Vec<Appl
                 tache_id: id.clone(),
                 code: code.clone(),
                 composant_id: cible.map(|i| comps[i].id.clone()),
-                responsabilite: cible
-                    .map_or_else(|| resp.clone(), |i| comps[i].responsabilite.clone()),
+                responsabilite: if maison {
+                    "privative".into()
+                } else {
+                    cible.map_or_else(|| resp.clone(), |i| comps[i].responsabilite.clone())
+                },
             });
         }
     }
@@ -407,7 +416,7 @@ mod tests {
         let c = db::ouvrir(&d.path().join("domio.db"), CLE).unwrap();
         c.execute_batch(
             "INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES ('k','k',1,'k','k');
-             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','M','maison','t','t');
+             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','M','jumelee','t','t');
              INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('q','N','condo','t','t');",
         )
         .unwrap();
@@ -417,7 +426,7 @@ mod tests {
             ("t3", r#"{"type_composant":"piscine"}"#, 0),
             ("t4", r#"{"toutes_maisons":true}"#, 1),
             ("t5", r#"{"bidon":1}"#, 0),
-            ("t6", r#"{"type_logement":"maison"}"#, 0),
+            ("t6", r#"{"type_logement":"jumelee"}"#, 0),
         ] {
             c.execute(
                 "INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, niveau, competence, applicabilite, retiree)

@@ -1,11 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icone from "./Icone";
 import Depenses from "./Depenses";
 import { dollars } from "./dollars";
 import { useI18n } from "./i18n";
 import AjoutMaintenance from "./AjoutMaintenance";
-import SuiviIntervention from "./SuiviIntervention";
+import CorrigerIntervention from "./CorrigerIntervention";
 
 type Realisation = {
   id: string;
@@ -35,7 +35,13 @@ export default function Historique() {
   const [proprietes, setProprietes] = useState<Option[]>([]);
   const [taches, setTaches] = useState<Option[]>([]);
   const [filtre, setFiltre] = useState(false);
-  const [rev, setRev] = useState(0); // relance la lecture après l'ajout d'une maintenance
+  const [rev, setRev] = useState(0); // relance la lecture après un ajout, une correction ou une suppression
+  const [annonce, setAnnonce] = useState("");
+  const titre = useRef<HTMLHeadingElement>(null);
+  const relire = (message: string) => {
+    setAnnonce(message);
+    setRev((n) => n + 1);
+  };
 
   useEffect(() => {
     const f = {
@@ -79,7 +85,10 @@ export default function Historique() {
 
   return (
     <section className="ecran" aria-labelledby="titre-historique">
-      <h2 id="titre-historique">{t("hi.titre")}</h2>
+      <h2 id="titre-historique" ref={titre} tabIndex={-1}>
+        {t("hi.titre")}
+      </h2>
+      <p role="status">{annonce}</p>
       <AjoutMaintenance onAjout={() => setRev((n) => n + 1)} />
       <Depenses key={rev} />
       <button
@@ -137,7 +146,14 @@ export default function Historique() {
                 {r.dureeMin !== null && ` · ${t("hi.duree", { min: String(r.dureeMin) })}`}
                 {r.coutCents !== null && ` · ${dollars(r.coutCents, langue)}`}
                 {r.commentaire && <p className="pre-ligne">{r.commentaire}</p>}
-                {r.occurrenceId && <SuiviIntervention occurrenceId={r.occurrenceId} lectureSeule />}
+                <CorrigerIntervention
+                  r={r}
+                  onModifie={() => relire(t("hi.enregistree"))}
+                  onSupprime={() => {
+                    titre.current?.focus();
+                    relire(t("hi.supprimee"));
+                  }}
+                />
               </li>
             ))}
           </ul>

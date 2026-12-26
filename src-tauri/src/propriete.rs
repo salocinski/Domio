@@ -1,7 +1,7 @@
 //! Propriétés : création, modification, suppression et liste (DOM-016, schéma ADR 0005).
 //! Seuls le nom et le type de logement sont obligatoires : configuration progressive (DOM-018).
 
-use rusqlite::{params, Connection, Row};
+use rusqlite::{Connection, Row, params};
 use serde::{Deserialize, Serialize};
 
 pub const TYPES_LOGEMENT: [&str; 4] = ["maison", "jumelee", "rangee", "condo"];
@@ -185,13 +185,13 @@ pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Propriete, Strin
 
 /// Supprime la propriété ; ses composants, échéances et réalisations partent avec (ON DELETE CASCADE).
 pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
-    let n = c
-        .execute("DELETE FROM propriete WHERE id=?1", [id])
-        .map_err(erreur_base)?;
-    if n == 0 {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "propriete", id)? {
         return Err("Propriété introuvable.".into());
     }
-    Ok(())
+    tx.execute("DELETE FROM propriete WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 /// Synthèse d'une propriété pour le tableau de bord consolidé (DOM-017).
@@ -200,6 +200,7 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
 pub struct Synthese {
     pub id: String,
     pub nom: String,
+    pub type_logement: String,
     pub composants: i64,
     /// Échéances non terminées.
     pub a_faire: i64,
@@ -213,8 +214,11 @@ pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
         .prepare(
             "SELECT p.id, p.nom,
                (SELECT count(*) FROM composant WHERE propriete_id = p.id),
-               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee'),
-               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now'))
+               (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee'
+                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)),
+               (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now')
+                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)),
+               p.type_logement
              FROM propriete p ORDER BY p.nom COLLATE NOCASE, p.created_at",
         )
         .map_err(erreur_base)?;
@@ -225,6 +229,7 @@ pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
             composants: r.get(2)?,
             a_faire: r.get(3)?,
             en_retard: r.get(4)?,
+            type_logement: r.get(5)?,
         })
     })
     .map_err(erreur_base)?

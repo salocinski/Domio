@@ -18,6 +18,11 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0010_intervention.sql"),
     include_str!("../migrations/0012_realisation_intervention.sql"),
     include_str!("../migrations/0013_intervention_suivi.sql"),
+    include_str!("../migrations/0014_tache_perso.sql"),
+    include_str!("../migrations/0015_frequence_personnalisee.sql"),
+    include_str!("../migrations/0016_tache_masquee.sql"),
+    include_str!("../migrations/0018_corbeille.sql"),
+    include_str!("../migrations/0019_frequence_par_propriete.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -101,10 +106,10 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 12);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 17);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
-            22
+            25
         );
         assert_eq!(
             nombre(
@@ -120,7 +125,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 12);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 17);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 
@@ -219,6 +224,54 @@ mod tests {
     }
 
     #[test]
+    fn la_frequence_globale_est_reprise_par_propriete() {
+        let (_d, p) = base();
+        let c = ouvrir_avec(&p, CLE, &MIGRATIONS[..16]).unwrap();
+        c.execute_batch(
+            r#"INSERT INTO categorie VALUES ('c','ext',1,'Ext','Ext');
+             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES
+               ('p','M','maison','t','t'), ('q','C','maison','t','t');
+             INSERT INTO tache (id,code,categorie_id,frequence_valeur,frequence_unite,niveau,competence) VALUES
+               ('t','x','c',1,'annee','recommandee','debutant');
+             INSERT INTO tache (id,code,categorie_id,frequence_valeur,frequence_unite,niveau,competence,propriete_id)
+               VALUES ('perso','y','c',1,'mois','recommandee','debutant','p');
+             INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','u'), ('perso',2,'jour','u');
+             INSERT INTO corbeille (id, genre, supprime_le, contenu) VALUES ('e','propriete','t',
+               '{"lignes":[["propriete",{"id":"z","nom":"Z","type_logement":"maison","created_at":"t","updated_at":"t"}]],"liens":[]}');"#,
+        )
+        .unwrap();
+        drop(c);
+        let c = ouvrir(&p, CLE).unwrap();
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT count(*) FROM frequence_personnalisee WHERE tache_id='t' AND frequence_valeur=3"
+            ),
+            2
+        );
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT count(*) FROM frequence_personnalisee WHERE tache_id='perso' AND propriete_id='p'"
+            ),
+            1
+        );
+        assert_eq!(
+            nombre(&c, "SELECT count(*) FROM frequence_personnalisee"),
+            3
+        );
+        // La propriété à la corbeille revient avec le réglage.
+        crate::corbeille::restaurer(&c, "e").unwrap();
+        assert_eq!(
+            nombre(
+                &c,
+                "SELECT frequence_valeur FROM frequence_personnalisee WHERE propriete_id='z' AND tache_id='t'"
+            ),
+            3
+        );
+    }
+
+    #[test]
     fn les_contraintes_du_schema_sont_actives() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
@@ -237,9 +290,10 @@ mod tests {
             .execute_batch("INSERT INTO occurrence VALUES ('o2','p','co','t','2027-01-01',NULL,'a_faire','t','t');")
             .is_err());
         // Valeur hors énumération.
-        assert!(c
-            .execute_batch("UPDATE occurrence SET statut='inconnu';")
-            .is_err());
+        assert!(
+            c.execute_batch("UPDATE occurrence SET statut='inconnu';")
+                .is_err()
+        );
         // La suppression d'une propriété emporte ses composants et échéances.
         c.execute_batch("DELETE FROM propriete WHERE id='p';")
             .unwrap();

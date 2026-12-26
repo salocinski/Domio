@@ -122,6 +122,29 @@ it("alerte pour un composant à vérifier et permet de saisir la responsabilité
   );
 });
 
+it("n'affiche aucun élément de copropriété pour une maison individuelle", async () => {
+  invoke.mockImplementation(async (cmd: string) =>
+    cmd === "type_composant_lister" ? types : cmd === "composant_lister" ? [toit] : {},
+  );
+  render(
+    <I18nProvider>
+      <Composants proprieteId="p1" nom="Maison" copropriete={false} />
+    </I18nProvider>,
+  );
+  fireEvent.click(await screen.findByText("Modifier"));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByLabelText("Responsabilité")).toBeNull();
+  expect(document.body.textContent).not.toMatch(/copropriété|à vérifier|commune|privative/i);
+  // La responsabilité saisie est conservée à l'enregistrement.
+  fireEvent.click(screen.getByText("Enregistrer"));
+  await waitFor(() =>
+    expect(invoke).toHaveBeenCalledWith("composant_modifier", {
+      id: "k1",
+      saisie: expect.objectContaining({ responsabilite: "a_verifier" }),
+    }),
+  );
+});
+
 it("adapte une règle de copropriété de la propriété", async () => {
   invoke.mockImplementation(async (cmd: string) =>
     cmd === "type_composant_lister"

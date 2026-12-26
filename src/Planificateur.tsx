@@ -10,6 +10,10 @@ import FiltresPlanificateur, {
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 import StatutOccurrence from "./StatutOccurrence";
 import DemarrerIntervention from "./DemarrerIntervention";
+import AjoutTache from "./AjoutTache";
+import FrequenceTache from "./FrequenceTache";
+import TachePerso from "./TachePerso";
+import TachesMasquees, { MasquerTache } from "./TachesMasquees";
 
 type Occurrence = {
   id: string;
@@ -21,8 +25,9 @@ type Occurrence = {
   categorieId: string;
   categorie: string;
   niveau: string;
+  masquable: boolean;
 };
-type Propriete = { id: string; nom: string };
+type Propriete = { id: string; nom: string; typeLogement: string };
 type Vue = "liste" | "mois" | "saisons";
 
 const VUES: Vue[] = ["liste", "mois", "saisons"];
@@ -86,6 +91,9 @@ function Entree({ o, retard, date }: { o: Occurrence; retard: boolean; date?: Re
       <span className="tache-actions">
         <StatutOccurrence o={o} />
         <EditionEcheance o={o} />
+        <FrequenceTache o={o} />
+        <MasquerTache o={o} />
+        {o.tacheId.startsWith("perso-") && <TachePerso o={o} />}
         <DemarrerIntervention o={o} />
       </span>
     </div>
@@ -254,11 +262,26 @@ export default function Planificateur() {
           onChange={setFiltres}
         />
       )}
+      {proprieteId && (
+        <AjoutTache
+          key={proprieteId}
+          proprieteId={proprieteId}
+          onAjout={() => setRev((n) => n + 1)}
+        />
+      )}
       {occ && visibles && visibles.length === 0 && (
         <p>{t(occ.length === 0 ? "pl.aucune" : "pl.aucuneFiltre")}</p>
       )}
       {visibles && (visibles.length > 0 || vue === "mois") && (
         <Affichage occ={visibles} langue={langue} auj={auj} />
+      )}
+      {proprieteId && (
+        <TachesMasquees
+          key={proprieteId}
+          proprieteId={proprieteId}
+          rev={rev}
+          copropriete={proprietes.find((p) => p.id === proprieteId)?.typeLogement !== "maison"}
+        />
       )}
       {erreur && <p role="alert">{erreur}</p>}
     </section>

@@ -23,6 +23,8 @@ pub struct OccurrenceVue {
     pub categorie: String,
     /// Priorité = niveau de la tâche : obligatoire, recommandee ou facultative.
     pub niveau: String,
+    /// Faux pour les tâches de sécurité et de copropriété (DOM-117).
+    pub masquable: bool,
 }
 
 /// Occurrences non terminées de la propriété, par échéance puis titre.
@@ -43,7 +45,9 @@ pub fn lister(
                     CASE WHEN o.composant_id IS NULL THEN NULL
                          ELSE COALESCE(co.libelle, CASE ?2 WHEN 'en' THEN tc.libelle_en ELSE tc.libelle_fr END) END,
                     o.echeance, o.statut, t.categorie_id,
-                    CASE ?2 WHEN 'en' THEN ca.libelle_en ELSE ca.libelle_fr END, t.niveau
+                    CASE ?2 WHEN 'en' THEN ca.libelle_en ELSE ca.libelle_fr END, t.niveau,
+                    NOT EXISTS(SELECT 1 FROM tache_protegee g
+                               WHERE g.propriete_id = o.propriete_id AND g.tache_id = o.tache_id)
              FROM occurrence o
              JOIN tache t ON t.id = o.tache_id
              JOIN categorie ca ON ca.id = t.categorie_id
@@ -52,6 +56,8 @@ pub fn lister(
              LEFT JOIN composant co ON co.id = o.composant_id
              LEFT JOIN type_composant tc ON tc.id = co.type_id
              WHERE o.propriete_id = ?1 AND o.statut <> 'terminee'
+               AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m
+                              WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)
              ORDER BY o.echeance, 3, o.id",
         )
         .map_err(erreur)?;
@@ -66,6 +72,7 @@ pub fn lister(
             categorie_id: r.get(6)?,
             categorie: r.get(7)?,
             niveau: r.get(8)?,
+            masquable: r.get(9)?,
         })
     })
     .map_err(erreur)?

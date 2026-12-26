@@ -4,7 +4,6 @@
 //! retire l'intervention, en une transaction.
 //! Clôture (DOM-042) : la prochaine occurrence est recalculée depuis la date effective selon la fréquence de la
 //! tâche ; l'ancienne reste en historique (statut `terminee`) et aucune occurrence ouverte n'est dupliquée.
-//! shortcut: table `intervention` non exportée dans l'archive (état transitoire) ; la réalisation, elle, l'est.
 
 use crate::composant::nouvel_id;
 use crate::moteur_report::date_valide;
@@ -196,7 +195,7 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
                       WHEN 'mois' THEN date(?3, '+' || t.frequence_valeur || ' months')
                       ELSE date(?3, '+' || t.frequence_valeur || ' years') END,
                     {MAJ}, {MAJ}
-             FROM occurrence o JOIN tache t ON t.id = o.tache_id
+             FROM occurrence o JOIN tache_frequence_effective t ON t.id = o.tache_id AND t.propriete_id = o.propriete_id
              WHERE o.id = ?1 AND NOT EXISTS (
                SELECT 1 FROM occurrence x WHERE x.propriete_id = o.propriete_id AND x.composant_id IS o.composant_id
                  AND x.tache_id = o.tache_id AND x.statut <> 'terminee')"

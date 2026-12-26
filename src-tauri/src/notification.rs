@@ -112,6 +112,8 @@ fn lignes(conn: &Connection, c: Cadence) -> Result<(String, Vec<Ligne>), rusqlit
          JOIN tache_traduction tt ON tt.tache_id = ta.id AND tt.langue = 'fr'
          WHERE o.statut IN ('a_faire','planifiee','reportee')
            AND o.echeance <= date('now','localtime', ?1)
+           AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m
+                          WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)
          ORDER BY o.echeance, tt.titre",
     )?;
     let v = st
@@ -678,10 +680,10 @@ mod tests {
 
     #[test]
     fn lit_les_occurrences_ouvertes_echues_dans_la_periode() {
-        let c = Connection::open_in_memory().unwrap();
+        let d = tempfile::tempdir().unwrap();
+        let cle = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
+        let c = crate::db::ouvrir(&d.path().join("domio.db"), cle).unwrap();
         c.execute_batch("PRAGMA foreign_keys = OFF;").unwrap();
-        c.execute_batch(include_str!("../migrations/0001_init.sql"))
-            .unwrap();
         c.execute_batch(
             "INSERT INTO tache (id, code, categorie_id, frequence_valeur, frequence_unite, niveau, competence)
                VALUES ('t1','a','c',1,'mois','obligatoire','debutant'), ('t2','b','c',1,'mois','facultative','debutant');
@@ -706,5 +708,10 @@ mod tests {
         assert_eq!(bi.len(), 3);
         let (_, mois) = lignes(&c, Cadence::Mensuelle).unwrap();
         assert_eq!(mois.len(), 3);
+        // Une tâche masquée (DOM-117) n'est plus rappelée.
+        c.execute("INSERT INTO tache_masquee VALUES ('p','t2','t')", [])
+            .unwrap();
+        let (_, apres) = lignes(&c, Cadence::Mensuelle).unwrap();
+        assert_eq!(apres.len(), 1);
     }
 }

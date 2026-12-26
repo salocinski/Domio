@@ -79,11 +79,11 @@ pub fn echeance_suivante(
                   WHEN 'semaine' THEN date(b.base, '+' || (t.frequence_valeur * 7) || ' days')
                   WHEN 'mois' THEN date(b.base, '+' || t.frequence_valeur || ' months')
                   ELSE date(b.base, '+' || t.frequence_valeur || ' years') END
-         FROM tache t, (SELECT COALESCE(
+         FROM tache_frequence_effective t, (SELECT COALESCE(
                  (SELECT MAX(substr(realisee_le, 1, 10)) FROM realisation WHERE propriete_id = ?1 AND tache_id = ?2),
                  (SELECT date(created_at) FROM propriete WHERE id = ?1),
                  date('now','localtime')) AS base) b
-         WHERE t.id = ?2",
+         WHERE t.propriete_id = ?1 AND t.id = ?2",
         params![propriete_id, tache_id],
         |r| r.get(0),
     )
@@ -134,7 +134,10 @@ pub fn generer_calendriers(c: &Connection) -> Result<usize, String> {
         .map_err(erreur)?
         .collect::<Result<_, _>>()
         .map_err(erreur)?;
-    Ok(ids.iter().filter_map(|id| generer_calendrier(c, id).ok()).sum())
+    Ok(ids
+        .iter()
+        .filter_map(|id| generer_calendrier(c, id).ok())
+        .sum())
 }
 
 #[cfg(test)]
@@ -149,7 +152,7 @@ mod tests {
         let c = db::ouvrir(&d.path().join("domio.db"), CLE).unwrap();
         c.execute_batch(
             "INSERT INTO categorie (id, code, ordre, libelle_fr, libelle_en) VALUES ('k','k',1,'k','k');
-             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','M','maison','t','t');",
+             INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('p','M','jumelee','t','t');",
         )
         .unwrap();
         for (id, ap, resp) in [
@@ -182,6 +185,35 @@ mod tests {
     fn les_taches_communes_sont_exclues_et_les_a_verifier_gardees() {
         let (_d, c) = base();
         assert_eq!(codes(&pertinentes(&c, "p").unwrap()), ["t1", "t3", "t4"]);
+    }
+
+    #[test]
+    fn une_maison_n_exclut_aucune_tache_et_le_changement_de_type_suit() {
+        let (_d, c) = base();
+        let type_logement = |t: &str| {
+            c.execute("UPDATE propriete SET type_logement = ?1", [t])
+                .unwrap();
+        };
+        c.execute("UPDATE composant SET responsabilite = 'commune'", [])
+            .unwrap();
+        type_logement("condo");
+        assert_eq!(generer_calendrier(&c, "p").unwrap(), 2);
+        // Devenue maison : les tâches communes (catalogue et composant) reviennent.
+        type_logement("maison");
+        assert_eq!(
+            codes(&pertinentes(&c, "p").unwrap()),
+            ["t1", "t2", "t3", "t4"]
+        );
+        assert!(
+            pertinentes(&c, "p")
+                .unwrap()
+                .iter()
+                .all(|a| a.responsabilite == "privative")
+        );
+        assert_eq!(generer_calendrier(&c, "p").unwrap(), 2);
+        // Retour en condo : la saisie d'origine est intacte.
+        type_logement("condo");
+        assert_eq!(codes(&pertinentes(&c, "p").unwrap()), ["t1", "t3"]);
     }
 
     #[test]

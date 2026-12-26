@@ -2,16 +2,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { useState, type FormEvent } from "react";
 import Icone from "./Icone";
 import { useI18n } from "./i18n";
+import { centimes } from "./dollars";
 
 const deux = (n: number) => String(n).padStart(2, "0");
 const aujourdhui = () => {
   const d = new Date();
   return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
 };
-
-/** Montant saisi en euros (virgule ou point) vers des centimes ; vide = absent, invalide = NaN. */
-const centimes = (s: string) =>
-  s.trim() === "" ? null : Math.round(Number(s.replace(",", ".")) * 100);
 
 /** Clôture d'une intervention : date effective, durée réelle et coûts (DOM-039) ; validation de fond côté Rust. */
 export default function TerminerIntervention({

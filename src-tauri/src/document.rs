@@ -187,22 +187,15 @@ pub fn fichier(c: &Connection, id: &str) -> Result<PathBuf, String> {
     }
 }
 
-/// Retire le document ; le fichier n'est effacé que si aucun autre document ne le partage.
+/// Met le document à la corbeille ; le fichier reste sur le disque jusqu'au vidage (DOM-119).
 pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
-    let chemin = chemin_de(c, id)?;
-    c.execute("DELETE FROM composant_document WHERE id=?1", [id])
-        .map_err(erreur_base)?;
-    let reste: i64 = c
-        .query_row(
-            "SELECT count(*) FROM composant_document WHERE chemin=?1",
-            [&chemin],
-            |r| r.get(0),
-        )
-        .map_err(erreur_base)?;
-    if reste == 0 && chemin_sur(&chemin) {
-        let _ = std::fs::remove_file(dossier_donnees(c)?.join(chemin));
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "document", id)? {
+        return Err("Document introuvable.".into());
     }
-    Ok(())
+    tx.execute("DELETE FROM composant_document WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 fn lire_garantie(c: &Connection, composant_id: &str) -> Result<Option<Garantie>, String> {
@@ -256,11 +249,15 @@ pub fn enregistrer_garantie(
 ) -> Result<Option<Garantie>, String> {
     exige_composant(c, composant_id)?;
     let Some(fin) = date(&g.fin, "Fin de garantie")? else {
-        c.execute(
-            "DELETE FROM composant_garantie WHERE composant_id=?1",
-            [composant_id],
-        )
-        .map_err(erreur_base)?;
+        let tx = c.unchecked_transaction().map_err(erreur_base)?;
+        if crate::corbeille::garder(&tx, "garantie", composant_id)? {
+            tx.execute(
+                "DELETE FROM composant_garantie WHERE composant_id=?1",
+                [composant_id],
+            )
+            .map_err(erreur_base)?;
+        }
+        tx.commit().map_err(erreur_base)?;
         return Ok(None);
     };
     let debut = date(&g.debut, "Début de garantie")?;
@@ -354,6 +351,7 @@ mod tests {
         supprimer(&c, &a.id).unwrap();
         assert!(fichier(&c, &b.id).is_ok());
         supprimer(&c, &b.id).unwrap();
+        crate::corbeille::vider(&c).unwrap();
         assert!(
             std::fs::read_dir(d.path().join("documents"))
                 .unwrap()

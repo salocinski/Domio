@@ -3,11 +3,14 @@ mod archive;
 #[allow(dead_code)]
 mod catalogue;
 mod composant;
+mod corbeille;
 mod db;
 mod document;
+mod frequence;
 mod guide;
 mod intervention;
 mod journal;
+mod masquage;
 mod moteur;
 mod moteur_filtre;
 mod moteur_niveau;
@@ -20,6 +23,7 @@ mod realisation;
 mod sauvegarde;
 mod secrets;
 mod suivi;
+mod tache_perso;
 mod telegram;
 
 use serde::Serialize;
@@ -148,6 +152,27 @@ fn realisation_creer(b: Base, saisie: realisation::Saisie) -> Result<String, Str
     Ok(id)
 }
 
+/// Corrige une intervention réalisée (DOM-118) ; les échéances suivent.
+#[tauri::command]
+fn realisation_modifier(
+    b: Base,
+    id: String,
+    saisie: realisation::Correction,
+) -> Result<(), String> {
+    let c = verrou(&b)?;
+    let propriete_id = realisation::modifier(&c, &id, &saisie)?;
+    moteur_filtre::generer_calendrier(&c, &propriete_id)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn realisation_supprimer(b: Base, id: String) -> Result<(), String> {
+    let c = verrou(&b)?;
+    let propriete_id = realisation::supprimer(&c, &id)?;
+    moteur_filtre::generer_calendrier(&c, &propriete_id)?;
+    Ok(())
+}
+
 #[tauri::command]
 fn realisation_taches(
     b: Base,
@@ -163,7 +188,12 @@ fn propriete_modifier(
     id: String,
     saisie: propriete::Saisie,
 ) -> Result<propriete::Propriete, String> {
-    propriete::modifier(&*verrou(&b)?, &id, &saisie)
+    let c = verrou(&b)?;
+    let p = propriete::modifier(&c, &id, &saisie)?;
+    // Un changement de type de logement peut rendre des tâches pertinentes (DOM-120).
+    // shortcut: comme à la création, un échec de génération n'annule pas la modification.
+    let _ = moteur_filtre::generer_calendrier(&c, &p.id);
+    Ok(p)
 }
 
 #[tauri::command]
@@ -236,6 +266,35 @@ fn occurrences_generer(b: Base, propriete_id: String, echeance: String) -> Resul
 }
 
 #[tauri::command]
+fn categories_lister(b: Base, langue: String) -> Result<Vec<tache_perso::Categorie>, String> {
+    tache_perso::categories(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
+fn tache_perso_creer(b: Base, saisie: tache_perso::Saisie) -> Result<String, String> {
+    tache_perso::creer(&*verrou(&b)?, &saisie)
+}
+
+#[tauri::command]
+fn tache_perso_lire(b: Base, tache_id: String) -> Result<tache_perso::Saisie, String> {
+    tache_perso::lire(&*verrou(&b)?, &tache_id)
+}
+
+#[tauri::command]
+fn tache_perso_modifier(
+    b: Base,
+    tache_id: String,
+    saisie: tache_perso::Saisie,
+) -> Result<(), String> {
+    tache_perso::modifier(&*verrou(&b)?, &tache_id, &saisie)
+}
+
+#[tauri::command]
+fn tache_perso_supprimer(b: Base, tache_id: String) -> Result<(), String> {
+    tache_perso::supprimer(&*verrou(&b)?, &tache_id)
+}
+
+#[tauri::command]
 fn occurrences_lister(
     b: Base,
     propriete_id: String,
@@ -266,6 +325,20 @@ fn occurrence_modifier_echeance(b: Base, id: String, echeance: String) -> Result
 #[tauri::command]
 fn occurrence_changer_statut(b: Base, id: String, statut: String) -> Result<(), String> {
     moteur_report::changer_statut(&*verrou(&b)?, &id, &statut)
+}
+
+#[tauri::command]
+fn tache_frequence_lire(b: Base, occurrence_id: String) -> Result<frequence::Reglage, String> {
+    frequence::lire(&*verrou(&b)?, &occurrence_id)
+}
+
+#[tauri::command]
+fn tache_frequence_definir(
+    b: Base,
+    occurrence_id: String,
+    frequence: Option<frequence::Frequence>,
+) -> Result<(), String> {
+    frequence::definir(&*verrou(&b)?, &occurrence_id, frequence.as_ref())
 }
 
 #[tauri::command]
@@ -308,6 +381,25 @@ fn taches_niveaux(
     propriete_id: String,
 ) -> Result<Vec<moteur_niveau::NiveauJustifie>, String> {
     moteur_niveau::niveaux_justifies(&*verrou(&b)?, &propriete_id)
+}
+
+#[tauri::command]
+fn tache_masquer(b: Base, occurrence_id: String) -> Result<(), String> {
+    masquage::masquer(&*verrou(&b)?, &occurrence_id)
+}
+
+#[tauri::command]
+fn tache_reactiver(b: Base, propriete_id: String, tache_id: String) -> Result<(), String> {
+    masquage::reactiver(&*verrou(&b)?, &propriete_id, &tache_id)
+}
+
+#[tauri::command]
+fn taches_masquees(
+    b: Base,
+    propriete_id: String,
+    langue: String,
+) -> Result<Vec<masquage::Masquee>, String> {
+    masquage::lister(&*verrou(&b)?, &propriete_id, &langue)
 }
 
 #[tauri::command]
@@ -442,6 +534,31 @@ fn suivi_photo_ouvrir(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn suivi_commentaire_supprimer(b: Base, id: String) -> Result<(), String> {
+    suivi::supprimer_commentaire(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn suivi_photo_supprimer(b: Base, id: String) -> Result<(), String> {
+    suivi::supprimer_photo(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn corbeille_lister(b: Base, langue: String) -> Result<Vec<corbeille::Entree>, String> {
+    corbeille::lister(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
+fn corbeille_restaurer(b: Base, id: String) -> Result<(), String> {
+    corbeille::restaurer(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn corbeille_vider(b: Base) -> Result<(), String> {
+    corbeille::vider(&*verrou(&b)?)
+}
+
+#[tauri::command]
 fn depenses_bilan(b: Base, langue: String) -> Result<Vec<suivi::Depense>, String> {
     suivi::depenses(&*verrou(&b)?, &langue)
 }
@@ -485,6 +602,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             telegram_etat,
+            corbeille_lister,
+            corbeille_restaurer,
+            corbeille_vider,
             telegram_verifier,
             telegram_tester,
             notification::notification_planifier,
@@ -521,10 +641,14 @@ pub fn run() {
             suivi_commenter,
             suivi_photo_ajouter,
             suivi_photo_ouvrir,
+            suivi_commentaire_supprimer,
+            suivi_photo_supprimer,
             historique_lister,
             depenses_bilan,
             calendrier_generer,
             realisation_creer,
+            realisation_modifier,
+            realisation_supprimer,
             realisation_taches,
             intervention_demarrer,
             intervention_interrompre,
@@ -535,11 +659,21 @@ pub fn run() {
             taches_niveaux,
             taches_pertinentes,
             occurrences_generer,
+            categories_lister,
+            tache_perso_creer,
+            tache_perso_lire,
+            tache_perso_modifier,
+            tache_perso_supprimer,
             occurrences_lister,
             occurrences_depassees,
             occurrence_reporter,
             occurrence_modifier_echeance,
             occurrence_changer_statut,
+            tache_frequence_lire,
+            tache_frequence_definir,
+            tache_masquer,
+            tache_reactiver,
+            taches_masquees,
             regles_copropriete,
             regle_copropriete_definir
         ])
