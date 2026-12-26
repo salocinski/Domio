@@ -1,7 +1,7 @@
 //! Tâches personnelles (DOM-115) : des lignes de `tache` propres à une propriété, qui empruntent ensuite
 //! le moteur, le planificateur, les rappels et l'historique des fiches du catalogue.
-//! shortcut: création seule (ni modification ni suppression) ; à ajouter avec le masquage et la corbeille
-//! (DOM-117, DOM-119).
+//! shortcut: création seule (ni modification ni suppression, mais masquable depuis DOM-117) ; à ajouter avec
+//! la corbeille (DOM-119).
 
 use crate::composant::nouvel_id;
 use rusqlite::{Connection, params};

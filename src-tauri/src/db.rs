@@ -20,6 +20,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0013_intervention_suivi.sql"),
     include_str!("../migrations/0014_tache_perso.sql"),
     include_str!("../migrations/0015_frequence_personnalisee.sql"),
+    include_str!("../migrations/0016_tache_masquee.sql"),
 ];
 
 pub fn ouvrir(chemin: &Path, cle_hex: &str) -> Result<Connection, String> {
@@ -103,10 +104,10 @@ mod tests {
     fn la_migration_initiale_cree_le_schema() {
         let (_d, p) = base();
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 14);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 15);
         assert_eq!(
             nombre(&c, "SELECT count(*) FROM sqlite_master WHERE type='table'"),
-            23
+            24
         );
         assert_eq!(
             nombre(
@@ -122,7 +123,7 @@ mod tests {
         let (_d, p) = base();
         drop(ouvrir(&p, CLE).unwrap());
         let c = ouvrir(&p, CLE).unwrap();
-        assert_eq!(nombre(&c, "PRAGMA user_version"), 14);
+        assert_eq!(nombre(&c, "PRAGMA user_version"), 15);
         assert!(!p.with_extension("avant-v1.bak").exists());
     }
 

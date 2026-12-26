@@ -36,7 +36,7 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 12] = [
+const TABLES: [(&str, &str); 13] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
@@ -56,6 +56,7 @@ const TABLES: [(&str, &str); 12] = [
     ("realisation", ""),
     ("photo", ""),
     ("frequence_personnalisee", ""),
+    ("tache_masquee", ""),
 ];
 
 /// Avancement partagé avec l'interface (octets de charge utile) et demande d'annulation.
@@ -616,8 +617,13 @@ fn valider_dans(
             _ => return Err(corrompue()),
         }
     }
-    // Archives antérieures aux migrations 0014 et 0015 : ces tables y sont absentes, donc vides.
-    for table in ["tache", "tache_traduction", "frequence_personnalisee"] {
+    // Archive antérieure à une table (DOM-115, DOM-116, DOM-117) : elle y est absente, donc vide.
+    for table in [
+        "tache",
+        "tache_traduction",
+        "frequence_personnalisee",
+        "tache_masquee",
+    ] {
         en_tete.counts.entry(table.to_string()).or_insert(0);
     }
     if comptes != en_tete.counts {
@@ -856,7 +862,8 @@ mod tests {
              INSERT INTO tache_traduction (tache_id,langue,titre,instructions) VALUES ('perso-1','fr','Spa',''), ('perso-1','en','Spa','');
              INSERT INTO occurrence VALUES ('o-perso','p',NULL,'perso-1','2027-02-01',NULL,'a_faire','t','t');
              INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');
-             INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t');",
+             INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t');
+             INSERT INTO tache_masquee VALUES ('p','t','t'), ('p','perso-1','t');",
             doc.len(),
             photo.len()
         ))
@@ -944,6 +951,7 @@ mod tests {
             nombre(&b, "SELECT frequence_valeur FROM frequence_personnalisee"),
             3
         );
+        assert_eq!(nombre(&b, "SELECT count(*) FROM tache_masquee"), 2);
         assert_eq!(nombre(&b, "SELECT count(*) FROM composant_garantie"), 1);
         let d = sha256_hex(b"doc-1");
         assert_eq!(
@@ -985,12 +993,13 @@ mod tests {
         remplir(&a, "Maison", b"photo-1");
         let mut index = {
             let c = a.conn.lock().unwrap();
-            c.execute("DELETE FROM frequence_personnalisee", [])
+            c.execute_batch("DELETE FROM frequence_personnalisee; DELETE FROM tache_masquee;")
                 .unwrap();
             construire_index(&c).unwrap()
         };
         // En-tête tel qu'écrit par une version qui ignorait la table.
         index.comptes.remove("frequence_personnalisee");
+        index.comptes.remove("tache_masquee");
         let total = 4 + index.octets.len() as u64 + index.blobs.iter().map(|b| b.1).sum::<u64>();
         let s = tempfile::tempdir().unwrap();
         let dest = s.path().join("ancienne.domio");
@@ -1067,7 +1076,8 @@ mod tests {
             .lock()
             .unwrap()
             .execute_batch(
-                "DELETE FROM occurrence WHERE id='o-perso'; DELETE FROM tache WHERE id='perso-1';",
+                "DELETE FROM occurrence WHERE id='o-perso'; DELETE FROM tache WHERE id='perso-1';
+                 DELETE FROM tache_masquee;",
             )
             .unwrap();
         // En-tête tel qu'écrit avant la migration 0014 : ni `tache` ni `tache_traduction`.
