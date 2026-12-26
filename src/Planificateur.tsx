@@ -12,6 +12,7 @@ import StatutOccurrence from "./StatutOccurrence";
 import DemarrerIntervention from "./DemarrerIntervention";
 import AjoutTache from "./AjoutTache";
 import FrequenceTache from "./FrequenceTache";
+import TachePerso from "./TachePerso";
 import TachesMasquees, { MasquerTache } from "./TachesMasquees";
 
 type Occurrence = {
@@ -92,6 +93,7 @@ function Entree({ o, retard, date }: { o: Occurrence; retard: boolean; date?: Re
         <EditionEcheance o={o} />
         <FrequenceTache o={o} />
         <MasquerTache o={o} />
+        {o.tacheId.startsWith("perso-") && <TachePerso o={o} />}
         <DemarrerIntervention o={o} />
       </span>
     </div>
