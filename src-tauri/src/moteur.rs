@@ -235,10 +235,13 @@ pub fn taches_applicables(c: &Connection, propriete_id: &str) -> Result<Vec<Appl
     let comps = composants(c, propriete_id)?;
     let erreur = |_| "Lecture du catalogue impossible.".to_string();
     let mut st = c
-        .prepare("SELECT id, code, applicabilite, responsabilite FROM tache WHERE retiree = 0 ORDER BY code")
+        .prepare(
+            "SELECT id, code, applicabilite, responsabilite FROM tache
+             WHERE retiree = 0 AND (propriete_id IS NULL OR propriete_id = ?1) ORDER BY code",
+        )
         .map_err(erreur)?;
     let lignes = st
-        .query_map([], |r| {
+        .query_map([propriete_id], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,

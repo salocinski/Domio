@@ -82,7 +82,13 @@ pub fn creer(c: &Connection, s: &Saisie) -> Result<String, String> {
         return Err("Propriété introuvable.".into());
     }
     if let Some(t) = tache_id
-        && !existe("SELECT EXISTS(SELECT 1 FROM tache WHERE id = ?1)", t)?
+        && !c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM tache WHERE id = ?1 AND (propriete_id IS NULL OR propriete_id = ?2))",
+                [t, &s.propriete_id],
+                |r| r.get::<_, bool>(0),
+            )
+            .map_err(erreur_base)?
     {
         return Err("Tâche introuvable.".into());
     }

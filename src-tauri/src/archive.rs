@@ -36,7 +36,7 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 10] = [
+const TABLES: [(&str, &str); 12] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
@@ -46,6 +46,12 @@ const TABLES: [(&str, &str); 10] = [
     ("composant", ""),
     ("composant_garantie", ""),
     ("composant_document", ""),
+    // Tâches personnelles seulement (DOM-115) : le catalogue reste hors de l'archive.
+    ("tache", "WHERE propriete_id IS NOT NULL"),
+    (
+        "tache_traduction",
+        "WHERE tache_id IN (SELECT id FROM tache WHERE propriete_id IS NOT NULL)",
+    ),
     ("occurrence", ""),
     ("realisation", ""),
     ("photo", ""),
@@ -610,11 +616,10 @@ fn valider_dans(
             _ => return Err(corrompue()),
         }
     }
-    // Archive antérieure à la fréquence personnalisée (DOM-116) : la table y est absente, donc vide.
-    en_tete
-        .counts
-        .entry("frequence_personnalisee".into())
-        .or_insert(0);
+    // Archives antérieures aux migrations 0014 et 0015 : ces tables y sont absentes, donc vides.
+    for table in ["tache", "tache_traduction", "frequence_personnalisee"] {
+        en_tete.counts.entry(table.to_string()).or_insert(0);
+    }
     if comptes != en_tete.counts {
         return Err(Echec::msg(
             "Les compteurs de l'archive ne correspondent pas à son contenu.",
@@ -847,6 +852,9 @@ mod tests {
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
              INSERT INTO photo VALUES ('ph','r','photos/{s}.jpg','{s}',{},'t');
+             INSERT INTO tache (id,code,categorie_id,frequence_valeur,frequence_unite,niveau,competence,propriete_id) VALUES ('perso-1','perso-1','c',1,'mois','recommandee','debutant','p');
+             INSERT INTO tache_traduction (tache_id,langue,titre,instructions) VALUES ('perso-1','fr','Spa',''), ('perso-1','en','Spa','');
+             INSERT INTO occurrence VALUES ('o-perso','p',NULL,'perso-1','2027-02-01',NULL,'a_faire','t','t');
              INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');
              INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t');",
             doc.len(),
@@ -924,6 +932,14 @@ mod tests {
             2015
         );
         assert_eq!(nombre(&b, "SELECT cout_cents FROM realisation"), 1250);
+        // Tâche personnelle (DOM-115) restaurée avec ses textes et son occurrence ; le catalogue reste intact.
+        assert_eq!(
+            nombre(
+                &b,
+                "SELECT count(*) FROM tache_traduction JOIN occurrence USING (tache_id) WHERE tache_id='perso-1'"
+            ),
+            2
+        );
         assert_eq!(
             nombre(&b, "SELECT frequence_valeur FROM frequence_personnalisee"),
             3
@@ -1041,6 +1057,38 @@ mod tests {
         let travail = b.dossier.path().join(DOSSIER_RESTAURATION);
         assert!(std::fs::read_dir(travail).map_or(true, |mut d| d.next().is_none()));
         e
+    }
+
+    #[test]
+    fn une_archive_sans_taches_personnelles_dans_ses_compteurs_se_restaure() {
+        let a = poste(CLE_A);
+        remplir(&a, "Maison", b"photo-1");
+        a.conn
+            .lock()
+            .unwrap()
+            .execute_batch(
+                "DELETE FROM occurrence WHERE id='o-perso'; DELETE FROM tache WHERE id='perso-1';",
+            )
+            .unwrap();
+        // En-tête tel qu'écrit avant la migration 0014 : ni `tache` ni `tache_traduction`.
+        let mut index = construire_index(&a.conn.lock().unwrap()).unwrap();
+        index.comptes.retain(|t, _| !t.starts_with("tache"));
+        let total = 4 + index.octets.len() as u64 + index.blobs.iter().map(|b| b.1).sum::<u64>();
+        let sortie = tempfile::tempdir().unwrap();
+        let dest = sortie.path().join("ancienne.domio");
+        ecrire_archive(
+            &dest,
+            a.dossier.path(),
+            &CTX,
+            &index,
+            total,
+            &Suivi::default(),
+        )
+        .unwrap();
+        let b = poste(CLE_B);
+        b.conn.lock().unwrap().execute_batch(CATALOGUE).unwrap();
+        restaurer(&b, &dest, 1).unwrap();
+        assert_eq!(nombre(&b, "SELECT count(*) FROM propriete"), 1);
     }
 
     #[test]

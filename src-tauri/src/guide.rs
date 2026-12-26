@@ -51,7 +51,7 @@ pub fn lister(conn: &Connection, langue: &str) -> Result<Vec<GuideResume>, Strin
             "SELECT t.id, tt.titre, c.code, t.saison FROM tache t
              JOIN tache_traduction tt ON tt.tache_id = t.id
              JOIN categorie c ON c.id = t.categorie_id
-             WHERE tt.langue = ?1 AND t.retiree = 0 ORDER BY tt.titre COLLATE NOCASE",
+             WHERE tt.langue = ?1 AND t.retiree = 0 AND t.propriete_id IS NULL ORDER BY tt.titre COLLATE NOCASE",
         )
         .map_err(erreur)?;
     let lignes = st
@@ -76,7 +76,7 @@ pub fn lire(conn: &Connection, id: &str, langue: &str) -> Result<Guide, String> 
             "SELECT t.id, tt.titre, tt.description, tt.objectif, tt.materiel, t.duree_minutes, t.competence, t.recours,
                     tt.instructions, COALESCE(tt.securite, ''), COALESCE(tt.erreurs_frequentes, ''), tt.recours_criteres
              FROM tache t JOIN tache_traduction tt ON tt.tache_id = t.id
-             WHERE t.id = ?1 AND tt.langue = ?2 AND t.retiree = 0",
+             WHERE t.id = ?1 AND tt.langue = ?2 AND t.retiree = 0 AND t.propriete_id IS NULL",
             [id, langue],
             |r| {
                 let instructions: String = r.get(8)?;

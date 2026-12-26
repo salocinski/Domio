@@ -64,6 +64,18 @@ it("revient à la fréquence du catalogue", async () => {
   });
 });
 
+it("ne parle pas de catalogue pour une tâche personnelle", async () => {
+  document.body.innerHTML = "";
+  render(
+    <I18nProvider>
+      <FrequenceTache o={{ tacheId: "perso-1", titre: "Spa" }} />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Changer la fréquence de Spa" }));
+  expect(await screen.findByText(/À la création/)).toBeTruthy();
+  expect(screen.queryByText(/toutes vos propriétés/)).toBeNull();
+});
+
 it("affiche l'erreur sans rafraîchir", async () => {
   await ouvrir();
   invoke.mockRejectedValue("Refusé");
