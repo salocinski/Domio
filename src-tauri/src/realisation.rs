@@ -136,8 +136,8 @@ pub(crate) fn recalculer(
                           WHEN 'semaine' THEN date(?2, '+' || (t.frequence_valeur * 7) || ' days')
                           WHEN 'mois' THEN date(?2, '+' || t.frequence_valeur || ' months')
                           ELSE date(?2, '+' || t.frequence_valeur || ' years') END
-                 FROM tache_frequence_effective t WHERE t.id = ?1",
-                [tache_id, &base],
+                 FROM tache_frequence_effective t WHERE t.id = ?1 AND t.propriete_id = ?3",
+                [tache_id, &base, propriete_id],
                 |r| r.get(0),
             )
             .map_err(erreur_base)?;

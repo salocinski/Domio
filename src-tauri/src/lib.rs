@@ -309,17 +309,17 @@ fn occurrence_changer_statut(b: Base, id: String, statut: String) -> Result<(), 
 }
 
 #[tauri::command]
-fn tache_frequence_lire(b: Base, tache_id: String) -> Result<frequence::Reglage, String> {
-    frequence::lire(&*verrou(&b)?, &tache_id)
+fn tache_frequence_lire(b: Base, occurrence_id: String) -> Result<frequence::Reglage, String> {
+    frequence::lire(&*verrou(&b)?, &occurrence_id)
 }
 
 #[tauri::command]
 fn tache_frequence_definir(
     b: Base,
-    tache_id: String,
+    occurrence_id: String,
     frequence: Option<frequence::Frequence>,
 ) -> Result<(), String> {
-    frequence::definir(&*verrou(&b)?, &tache_id, frequence.as_ref())
+    frequence::definir(&*verrou(&b)?, &occurrence_id, frequence.as_ref())
 }
 
 #[tauri::command]

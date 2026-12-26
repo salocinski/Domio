@@ -755,7 +755,27 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
         tx.execute_batch(&format!(
             "DELETE FROM preference {filtre_pref}; DELETE FROM propriete; DELETE FROM frequence_personnalisee;"
         ))?;
+        // Archive antérieure à DOM-123 : un réglage sans propriété vaut pour chacune (une tâche personnelle : la
+        // sienne). `ajoutees` corrige le compteur de contrôle.
+        let mut ajoutees: i64 = 0;
         for (i, d) in &p.entites {
+            if TABLES[*i].0 == "frequence_personnalisee" && !d.contains_key("propriete_id") {
+                let champ = |k: &str| valeur_sql(d.get(k).unwrap_or(&Value::Null));
+                let n = tx.execute(
+                    "INSERT INTO frequence_personnalisee
+                       (propriete_id, tache_id, frequence_valeur, frequence_unite, updated_at)
+                     SELECT p.id, ?1, ?2, ?3, ?4 FROM propriete p
+                     WHERE NOT EXISTS (SELECT 1 FROM tache t WHERE t.id = ?1 AND t.propriete_id <> p.id)",
+                    rusqlite::params![
+                        champ("tache_id")?,
+                        champ("frequence_valeur")?,
+                        champ("frequence_unite")?,
+                        champ("updated_at")?
+                    ],
+                )?;
+                ajoutees += n as i64 - 1;
+                continue;
+            }
             let noms: Vec<&String> = d.keys().collect();
             let sql = format!(
                 "INSERT INTO {} ({}) VALUES ({})",
@@ -778,6 +798,11 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
             let n: i64 = tx.query_row(&format!("SELECT count(*) FROM {t} {filtre}"), [], |r| {
                 r.get(0)
             })?;
+            let n = if t == "frequence_personnalisee" {
+                n - ajoutees
+            } else {
+                n
+            };
             if p.en_tete.counts.get(t).copied() != Some(n as u64) {
                 return Err(Echec::msg(
                     "Écart de compteurs après import : restauration annulée.",
@@ -862,7 +887,7 @@ mod tests {
              INSERT INTO tache_traduction (tache_id,langue,titre,instructions) VALUES ('perso-1','fr','Spa',''), ('perso-1','en','Spa','');
              INSERT INTO occurrence VALUES ('o-perso','p',NULL,'perso-1','2027-02-01',NULL,'a_faire','t','t');
              INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');
-             INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t');
+             INSERT INTO frequence_personnalisee VALUES ('p','t',3,'mois','t');
              INSERT INTO tache_masquee VALUES ('p','t','t'), ('p','perso-1','t');",
             doc.len(),
             photo.len()
@@ -1017,7 +1042,8 @@ mod tests {
             .lock()
             .unwrap()
             .execute_batch(&format!(
-                "{CATALOGUE} INSERT INTO frequence_personnalisee VALUES ('t',5,'jour','t');"
+                "{CATALOGUE} INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('z','Z','maison','t','t');
+                 INSERT INTO frequence_personnalisee VALUES ('z','t',5,'jour','t');"
             ))
             .unwrap();
         restaurer(&b, &dest, 1).unwrap();
@@ -1027,6 +1053,58 @@ mod tests {
             0
         );
         assert_eq!(nombre(&b, "SELECT count(*) FROM realisation"), 1);
+    }
+
+    #[test]
+    fn une_archive_a_frequence_globale_est_reprise_sur_chaque_propriete() {
+        let a = poste(CLE_A);
+        remplir(&a, "Maison", b"photo-1");
+        let index = {
+            let c = a.conn.lock().unwrap();
+            // Forme de la table avant DOM-123 : sans propriété.
+            c.execute_batch(
+                "INSERT INTO propriete (id, nom, type_logement, created_at, updated_at) VALUES ('q','C','maison','t','t');
+                 DROP VIEW tache_frequence_effective; DROP TABLE frequence_personnalisee;
+                 CREATE TABLE frequence_personnalisee (tache_id TEXT PRIMARY KEY, frequence_valeur INTEGER,
+                   frequence_unite TEXT, updated_at TEXT);
+                 INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t'), ('perso-1',2,'mois','t');",
+            )
+            .unwrap();
+            construire_index(&c).unwrap()
+        };
+        let total = 4 + index.octets.len() as u64 + index.blobs.iter().map(|b| b.1).sum::<u64>();
+        let s = tempfile::tempdir().unwrap();
+        let dest = s.path().join("globale.domio");
+        ecrire_archive(
+            &dest,
+            a.dossier.path(),
+            &CTX,
+            &index,
+            total,
+            &Suivi::default(),
+        )
+        .unwrap();
+        let b = poste(CLE_B);
+        b.conn.lock().unwrap().execute_batch(CATALOGUE).unwrap();
+        restaurer(&b, &dest, 1).unwrap();
+        assert_eq!(
+            nombre(
+                &b,
+                "SELECT count(*) FROM frequence_personnalisee WHERE tache_id='t' AND frequence_valeur=3"
+            ),
+            2
+        );
+        assert_eq!(
+            nombre(
+                &b,
+                "SELECT count(*) FROM frequence_personnalisee WHERE tache_id='perso-1' AND propriete_id='p'"
+            ),
+            1
+        );
+        assert_eq!(
+            nombre(&b, "SELECT count(*) FROM frequence_personnalisee"),
+            3
+        );
     }
 
     #[test]

@@ -83,7 +83,7 @@ pub fn echeance_suivante(
                  (SELECT MAX(substr(realisee_le, 1, 10)) FROM realisation WHERE propriete_id = ?1 AND tache_id = ?2),
                  (SELECT date(created_at) FROM propriete WHERE id = ?1),
                  date('now','localtime')) AS base) b
-         WHERE t.id = ?2",
+         WHERE t.propriete_id = ?1 AND t.id = ?2",
         params![propriete_id, tache_id],
         |r| r.get(0),
     )
