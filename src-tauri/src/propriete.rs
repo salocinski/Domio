@@ -1,7 +1,7 @@
 //! Propriétés : création, modification, suppression et liste (DOM-016, schéma ADR 0005).
 //! Seuls le nom et le type de logement sont obligatoires : configuration progressive (DOM-018).
 
-use rusqlite::{params, Connection, Row};
+use rusqlite::{Connection, Row, params};
 use serde::{Deserialize, Serialize};
 
 pub const TYPES_LOGEMENT: [&str; 4] = ["maison", "jumelee", "rangee", "condo"];

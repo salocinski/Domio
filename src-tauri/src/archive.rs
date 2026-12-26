@@ -36,7 +36,7 @@ pub const DOSSIER_RESTAURATION: &str = "restauration-tmp";
 /// Tables exportées (ADR 0005 §3.2) et filtre des lignes. Le catalogue est exclu (reconstruit par
 /// l'application). Les réglages propres à ce PC (secrets Telegram, état de la sauvegarde, identifiant
 /// d'appareil) restent locaux : ils ne sont ni exportés ni écrasés à la restauration.
-const TABLES: [(&str, &str); 9] = [
+const TABLES: [(&str, &str); 10] = [
     (
         "preference",
         "WHERE cle NOT LIKE 'telegram%' AND cle NOT IN ('derniere_sauvegarde','rappel_report_jusqua','device_id')",
@@ -49,6 +49,7 @@ const TABLES: [(&str, &str); 9] = [
     ("occurrence", ""),
     ("realisation", ""),
     ("photo", ""),
+    ("frequence_personnalisee", ""),
 ];
 
 /// Avancement partagé avec l'interface (octets de charge utile) et demande d'annulation.
@@ -536,7 +537,7 @@ fn valider_dans(
     }
     let mut json = vec![0u8; longueur];
     f.read_exact(&mut json).map_err(|_| corrompue())?;
-    let en_tete: EnTete =
+    let mut en_tete: EnTete =
         serde_json::from_slice(&json).map_err(|_| Echec::msg("En-tête d'archive illisible."))?;
     if en_tete.format != "domio-backup"
         || en_tete.format_version != FORMAT_VERSION as u32
@@ -609,6 +610,11 @@ fn valider_dans(
             _ => return Err(corrompue()),
         }
     }
+    // Archive antérieure à la fréquence personnalisée (DOM-116) : la table y est absente, donc vide.
+    en_tete
+        .counts
+        .entry("frequence_personnalisee".into())
+        .or_insert(0);
     if comptes != en_tete.counts {
         return Err(Echec::msg(
             "Les compteurs de l'archive ne correspondent pas à son contenu.",
@@ -736,7 +742,7 @@ pub fn appliquer(conn: &mut Connection, dossier: &Path, p: &Preparee) -> Result<
         let tx = conn.transaction()?;
         let (_, filtre_pref) = TABLES[0];
         tx.execute_batch(&format!(
-            "DELETE FROM preference {filtre_pref}; DELETE FROM propriete;"
+            "DELETE FROM preference {filtre_pref}; DELETE FROM propriete; DELETE FROM frequence_personnalisee;"
         ))?;
         for (i, d) in &p.entites {
             let noms: Vec<&String> = d.keys().collect();
@@ -841,7 +847,8 @@ mod tests {
              INSERT INTO occurrence VALUES ('o','p','co','t','2027-01-01',NULL,'a_faire','t','t');
              INSERT INTO realisation VALUES ('r','p','o','t',NULL,'2026-12-01',30,1250,'note','t','t');
              INSERT INTO photo VALUES ('ph','r','photos/{s}.jpg','{s}',{},'t');
-             INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');",
+             INSERT INTO preference VALUES ('langue','fr'),('telegram_chat_id','42'),('device_id','local');
+             INSERT INTO frequence_personnalisee VALUES ('t',3,'mois','t');",
             doc.len(),
             photo.len()
         ))
@@ -917,6 +924,10 @@ mod tests {
             2015
         );
         assert_eq!(nombre(&b, "SELECT cout_cents FROM realisation"), 1250);
+        assert_eq!(
+            nombre(&b, "SELECT frequence_valeur FROM frequence_personnalisee"),
+            3
+        );
         assert_eq!(nombre(&b, "SELECT count(*) FROM composant_garantie"), 1);
         let d = sha256_hex(b"doc-1");
         assert_eq!(
@@ -950,6 +961,47 @@ mod tests {
             std::fs::read(b.dossier.path().join(format!("photos/{s}.jpg"))).unwrap(),
             b"photo-1"
         );
+    }
+
+    #[test]
+    fn une_archive_sans_frequence_personnalisee_reste_restaurable() {
+        let a = poste(CLE_A);
+        remplir(&a, "Maison", b"photo-1");
+        let mut index = {
+            let c = a.conn.lock().unwrap();
+            c.execute("DELETE FROM frequence_personnalisee", [])
+                .unwrap();
+            construire_index(&c).unwrap()
+        };
+        // En-tête tel qu'écrit par une version qui ignorait la table.
+        index.comptes.remove("frequence_personnalisee");
+        let total = 4 + index.octets.len() as u64 + index.blobs.iter().map(|b| b.1).sum::<u64>();
+        let s = tempfile::tempdir().unwrap();
+        let dest = s.path().join("ancienne.domio");
+        ecrire_archive(
+            &dest,
+            a.dossier.path(),
+            &CTX,
+            &index,
+            total,
+            &Suivi::default(),
+        )
+        .unwrap();
+        let b = poste(CLE_B);
+        b.conn
+            .lock()
+            .unwrap()
+            .execute_batch(&format!(
+                "{CATALOGUE} INSERT INTO frequence_personnalisee VALUES ('t',5,'jour','t');"
+            ))
+            .unwrap();
+        restaurer(&b, &dest, 1).unwrap();
+        // Remplacement : le choix local absent de l'archive disparaît.
+        assert_eq!(
+            nombre(&b, "SELECT count(*) FROM frequence_personnalisee"),
+            0
+        );
+        assert_eq!(nombre(&b, "SELECT count(*) FROM realisation"), 1);
     }
 
     #[test]
