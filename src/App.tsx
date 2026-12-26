@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import Corbeille, { AnnulerSuppression } from "./Corbeille";
 import { useI18n } from "./i18n";
 import LogoDomio from "./LogoDomio";
 import Proprietes from "./Proprietes";
@@ -27,6 +28,8 @@ export default function App() {
   const { t } = useI18n();
   const [termine, setTermine] = useState(() => lireOnboarding(ETAPES.length).termine);
   const [vue, setVue] = useState<(typeof VUES)[number]>("accueil");
+  // Une restauration remonte la vue pour relire ses données.
+  const [rev, setRev] = useState(0);
   // Démarrer une intervention depuis le planificateur mène à son suivi.
   useEffect(() => {
     const ouvrir = () => setVue("interventions");
@@ -63,26 +66,30 @@ export default function App() {
                 </button>
               ))}
             </nav>
-            {vue === "accueil" && <TableauDeBord />}
+            <AnnulerSuppression onRestaure={() => setRev((n) => n + 1)} />
+            {vue === "accueil" && <TableauDeBord key={`accueil-${rev}`} />}
             {/* Toujours monté : un export ou une restauration en cours survit au changement d'onglet. */}
             <div hidden={vue !== "accueil"}>
               <Sauvegarde />
             </div>
-            {vue === "planificateur" && <Planificateur />}
-            {vue === "interventions" && (
-              <>
-                <Interventions />
-                <Historique />
-              </>
-            )}
-            {vue === "proprietes" && <Proprietes />}
-            {vue === "guides" && <Guides />}
-            {vue === "reglages" && (
-              <>
-                <Preferences />
-                <Parametres />
-              </>
-            )}
+            <Fragment key={rev}>
+              {vue === "planificateur" && <Planificateur />}
+              {vue === "interventions" && (
+                <>
+                  <Interventions />
+                  <Historique />
+                </>
+              )}
+              {vue === "proprietes" && <Proprietes />}
+              {vue === "guides" && <Guides />}
+              {vue === "reglages" && (
+                <>
+                  <Preferences />
+                  <Parametres />
+                  <Corbeille />
+                </>
+              )}
+            </Fragment>
           </>
         )}
       </main>

@@ -3,6 +3,7 @@ mod archive;
 #[allow(dead_code)]
 mod catalogue;
 mod composant;
+mod corbeille;
 mod db;
 mod document;
 mod frequence;
@@ -519,6 +520,21 @@ fn suivi_photo_supprimer(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn corbeille_lister(b: Base, langue: String) -> Result<Vec<corbeille::Entree>, String> {
+    corbeille::lister(&*verrou(&b)?, &langue)
+}
+
+#[tauri::command]
+fn corbeille_restaurer(b: Base, id: String) -> Result<(), String> {
+    corbeille::restaurer(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn corbeille_vider(b: Base) -> Result<(), String> {
+    corbeille::vider(&*verrou(&b)?)
+}
+
+#[tauri::command]
 fn depenses_bilan(b: Base, langue: String) -> Result<Vec<suivi::Depense>, String> {
     suivi::depenses(&*verrou(&b)?, &langue)
 }
@@ -562,6 +578,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             telegram_etat,
+            corbeille_lister,
+            corbeille_restaurer,
+            corbeille_vider,
             telegram_verifier,
             telegram_tester,
             notification::notification_planifier,

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { centimes } from "./dollars";
+import { signalerSuppression } from "./Corbeille";
 import { useI18n } from "./i18n";
 import SuiviIntervention from "./SuiviIntervention";
 
@@ -78,7 +79,10 @@ export default function CorrigerIntervention({
 
   const confirmer = () =>
     invoke("realisation_supprimer", { id: r.id })
-      .then(onSupprime)
+      .then(() => {
+        signalerSuppression();
+        onSupprime();
+      })
       .catch((err) => setErreur(String(err)));
 
   const d = new Date();

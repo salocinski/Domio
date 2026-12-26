@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Composants from "./Composants";
 import InfosComplementaires from "./InfosComplementaires";
 import Icone from "./Icone";
+import { signalerSuppression } from "./Corbeille";
 import { useI18n, type Cle } from "./i18n";
 
 // Doivent rester alignés sur src-tauri/src/propriete.rs (qui revalide tout).
@@ -149,6 +150,7 @@ export default function Proprietes() {
   async function supprimer(id: string) {
     try {
       await invoke("propriete_supprimer", { id });
+      signalerSuppression();
       setASupprimer(null);
       setErreur(null);
       await charger();

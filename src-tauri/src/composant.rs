@@ -329,13 +329,13 @@ pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Composant, Strin
 
 /// Supprime le composant et ses échéances (ON DELETE CASCADE) ; les réalisations sont conservées.
 pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
-    let n = c
-        .execute("DELETE FROM composant WHERE id=?1", [id])
-        .map_err(erreur_base)?;
-    if n == 0 {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "composant", id)? {
         return Err("Composant introuvable.".into());
     }
-    Ok(())
+    tx.execute("DELETE FROM composant WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 /// Règles de copropriété de la propriété : responsabilité par défaut selon le type de composant.

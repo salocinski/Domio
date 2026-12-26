@@ -244,7 +244,7 @@ struct Index {
     comptes: BTreeMap<String, u64>,
 }
 
-fn json_de(v: ValueRef) -> Result<Value, Echec> {
+pub(crate) fn json_de(v: ValueRef) -> Result<Value, Echec> {
     Ok(match v {
         ValueRef::Null => Value::Null,
         ValueRef::Integer(i) => json!(i),
@@ -682,7 +682,7 @@ fn hex_vers_octets<const N: usize>(s: &str) -> Option<[u8; N]> {
     Some(o)
 }
 
-fn valeur_sql(v: &Value) -> Result<Sql, Echec> {
+pub(crate) fn valeur_sql(v: &Value) -> Result<Sql, Echec> {
     Ok(match v {
         Value::Null => Sql::Null,
         Value::Bool(b) => Sql::Integer(*b as i64),

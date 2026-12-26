@@ -96,7 +96,7 @@ fn sujet(c: &Connection, id: &str) -> Result<(String, Option<String>, Option<Str
 
 /// (occurrence ouverte, date de départ du calcul) : dernière réalisation de ce composant ou hors planning,
 /// sinon création de la propriété.
-fn bases(
+pub(crate) fn bases(
     c: &Connection,
     propriete_id: &str,
     tache_id: &str,
@@ -119,7 +119,7 @@ fn bases(
 }
 
 /// Recalcule les échéances ouvertes dont la date de départ diffère de `avant`.
-fn recalculer(
+pub(crate) fn recalculer(
     c: &Connection,
     propriete_id: &str,
     tache_id: &str,
@@ -190,7 +190,7 @@ pub fn modifier(c: &Connection, id: &str, s: &Correction) -> Result<String, Stri
 
 /// Supprime une réalisation et, si elle vient d'une intervention, l'occurrence terminée avec ses photos et
 /// commentaires ; retourne l'id de la propriété. L'appelant complète ensuite le calendrier.
-/// shortcut: suppression définitive (fichiers des photos laissés sur disque) ; corbeille : DOM-119.
+/// Le tout passe d'abord par la corbeille (DOM-119).
 pub fn supprimer(c: &Connection, id: &str) -> Result<String, String> {
     let (propriete_id, tache_id, occurrence_id) = sujet(c, id)?;
     let tx = c.unchecked_transaction().map_err(erreur_base)?;
@@ -198,6 +198,7 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<String, String> {
         Some(t) => bases(&tx, &propriete_id, t)?,
         None => Vec::new(),
     };
+    crate::corbeille::garder(&tx, "intervention", id)?;
     tx.execute("DELETE FROM realisation WHERE id = ?1", [id])
         .map_err(erreur_base)?;
     if let Some(o) = occurrence_id {
