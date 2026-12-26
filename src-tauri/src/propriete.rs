@@ -213,8 +213,10 @@ pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
         .prepare(
             "SELECT p.id, p.nom,
                (SELECT count(*) FROM composant WHERE propriete_id = p.id),
-               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee'),
-               (SELECT count(*) FROM occurrence WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now'))
+               (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee'
+                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)),
+               (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now')
+                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id))
              FROM propriete p ORDER BY p.nom COLLATE NOCASE, p.created_at",
         )
         .map_err(erreur_base)?;

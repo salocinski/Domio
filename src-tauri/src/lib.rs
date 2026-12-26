@@ -9,6 +9,7 @@ mod frequence;
 mod guide;
 mod intervention;
 mod journal;
+mod masquage;
 mod moteur;
 mod moteur_filtre;
 mod moteur_niveau;
@@ -326,6 +327,25 @@ fn taches_niveaux(
 }
 
 #[tauri::command]
+fn tache_masquer(b: Base, occurrence_id: String) -> Result<(), String> {
+    masquage::masquer(&*verrou(&b)?, &occurrence_id)
+}
+
+#[tauri::command]
+fn tache_reactiver(b: Base, propriete_id: String, tache_id: String) -> Result<(), String> {
+    masquage::reactiver(&*verrou(&b)?, &propriete_id, &tache_id)
+}
+
+#[tauri::command]
+fn taches_masquees(
+    b: Base,
+    propriete_id: String,
+    langue: String,
+) -> Result<Vec<masquage::Masquee>, String> {
+    masquage::lister(&*verrou(&b)?, &propriete_id, &langue)
+}
+
+#[tauri::command]
 fn regles_copropriete(
     b: Base,
     propriete_id: String,
@@ -557,6 +577,9 @@ pub fn run() {
             occurrence_changer_statut,
             tache_frequence_lire,
             tache_frequence_definir,
+            tache_masquer,
+            tache_reactiver,
+            taches_masquees,
             regles_copropriete,
             regle_copropriete_definir
         ])

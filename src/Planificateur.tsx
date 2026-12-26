@@ -11,6 +11,7 @@ import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 import StatutOccurrence from "./StatutOccurrence";
 import DemarrerIntervention from "./DemarrerIntervention";
 import FrequenceTache from "./FrequenceTache";
+import TachesMasquees, { MasquerTache } from "./TachesMasquees";
 
 type Occurrence = {
   id: string;
@@ -22,6 +23,7 @@ type Occurrence = {
   categorieId: string;
   categorie: string;
   niveau: string;
+  masquable: boolean;
 };
 type Propriete = { id: string; nom: string };
 type Vue = "liste" | "mois" | "saisons";
@@ -88,6 +90,7 @@ function Entree({ o, retard, date }: { o: Occurrence; retard: boolean; date?: Re
         <StatutOccurrence o={o} />
         <EditionEcheance o={o} />
         <FrequenceTache o={o} />
+        <MasquerTache o={o} />
         <DemarrerIntervention o={o} />
       </span>
     </div>
@@ -262,6 +265,7 @@ export default function Planificateur() {
       {visibles && (visibles.length > 0 || vue === "mois") && (
         <Affichage occ={visibles} langue={langue} auj={auj} />
       )}
+      {proprieteId && <TachesMasquees key={proprieteId} proprieteId={proprieteId} rev={rev} />}
       {erreur && <p role="alert">{erreur}</p>}
     </section>
   );

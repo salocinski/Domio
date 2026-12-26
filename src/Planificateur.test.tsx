@@ -17,6 +17,7 @@ const occ = [
     categorieId: "k1",
     categorie: "Toiture",
     niveau: "recommandee",
+    masquable: true,
   },
   {
     id: "o2",
@@ -28,6 +29,7 @@ const occ = [
     categorieId: "k2",
     categorie: "Sécurité",
     niveau: "obligatoire",
+    masquable: false,
   },
 ];
 
@@ -37,7 +39,13 @@ beforeEach(() => {
   localStorage.setItem("domio.langue", "fr");
   invoke.mockReset();
   invoke.mockImplementation((cmd: string) =>
-    Promise.resolve(cmd === "propriete_synthese" ? [{ id: "p", nom: "Maison" }] : occ),
+    Promise.resolve(
+      cmd === "propriete_synthese"
+        ? [{ id: "p", nom: "Maison" }]
+        : cmd === "taches_masquees"
+          ? []
+          : occ,
+    ),
   );
   document.body.innerHTML = "";
 });

@@ -41,14 +41,16 @@ beforeEach(() => {
   invoke.mockReset();
   invoke.mockImplementation((cmd: string, args: { proprieteId?: string }) =>
     Promise.resolve(
-      cmd === "propriete_synthese"
-        ? [
-            { id: "p", nom: "Maison" },
-            { id: "q", nom: "Chalet" },
-          ]
-        : args.proprieteId === "q"
-          ? [o("9", "k3", "recommandee")]
-          : occ,
+      cmd === "taches_masquees"
+        ? []
+        : cmd === "propriete_synthese"
+          ? [
+              { id: "p", nom: "Maison" },
+              { id: "q", nom: "Chalet" },
+            ]
+          : args.proprieteId === "q"
+            ? [o("9", "k3", "recommandee")]
+            : occ,
     ),
   );
 });
