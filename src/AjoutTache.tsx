@@ -8,67 +8,61 @@ const SAISONS = ["printemps", "ete", "automne", "hiver"] as const;
 
 type Categorie = { id: string; libelle: string };
 
-/** Création d'une tâche personnelle de la propriété affichée (DOM-115) ; la validation de fond reste côté Rust. */
-export default function AjoutTache({
-  proprieteId,
-  onAjout,
-}: {
+export type Saisie = {
   proprieteId: string;
-  onAjout: () => void;
+  titre: string;
+  categorieId: string;
+  frequenceValeur: number;
+  frequenceUnite: string;
+  saison: string | null;
+};
+
+/** Formulaire d'une tâche personnelle, création et modification ; la validation de fond reste côté Rust. */
+export function FormulaireTache({
+  initiale,
+  nomFormulaire,
+  aide,
+  envoyer: enregistrer,
+  onFermer: fermer,
+}: {
+  initiale: Saisie;
+  nomFormulaire: string;
+  aide: string;
+  envoyer: (saisie: Saisie) => Promise<unknown>;
+  onFermer: () => void;
 }) {
   const { t, langue } = useI18n();
-  const [ouvert, setOuvert] = useState(false);
   const [categories, setCategories] = useState<Categorie[]>([]);
-  const [categorieId, setCategorieId] = useState("");
-  const [titre, setTitre] = useState("");
-  const [frequence, setFrequence] = useState("1");
-  const [unite, setUnite] = useState<string>("mois");
-  const [saison, setSaison] = useState("");
+  const [categorieId, setCategorieId] = useState(initiale.categorieId);
+  const [titre, setTitre] = useState(initiale.titre);
+  const [frequence, setFrequence] = useState(String(initiale.frequenceValeur));
+  const [unite, setUnite] = useState(initiale.frequenceUnite);
+  const [saison, setSaison] = useState(initiale.saison ?? "");
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!ouvert) return;
     invoke<Categorie[]>("categories_lister", { langue })
       .then((l) => {
         setCategories(l);
         setCategorieId((cur) => cur || (l[0]?.id ?? ""));
       })
       .catch((e) => setErreur(String(e)));
-  }, [ouvert, langue]);
+  }, [langue]);
 
-  if (!ouvert)
-    return (
-      <button type="button" className="btn-secondaire" onClick={() => setOuvert(true)}>
-        <Icone nom="plus" />
-        {t("tp.ajouter")}
-      </button>
-    );
-
-  const fermer = () => {
-    setOuvert(false);
-    setErreur(null);
-  };
   const envoyer = (e: FormEvent) => {
     e.preventDefault();
-    const saisie = {
-      proprieteId,
+    enregistrer({
+      proprieteId: initiale.proprieteId,
       titre,
       categorieId,
       frequenceValeur: Number(frequence),
       frequenceUnite: unite,
       saison: saison || null,
-    };
-    invoke("tache_perso_creer", { saisie })
-      .then(() => {
-        fermer();
-        setTitre("");
-        onAjout();
-      })
-      .catch((err) => setErreur(String(err)));
+    }).catch((err) => setErreur(String(err)));
   };
 
   return (
-    <form className="formulaire-inline" onSubmit={envoyer} aria-label={t("tp.titreFormulaire")}>
+    <form className="formulaire-inline" onSubmit={envoyer} aria-label={nomFormulaire}>
       <label>
         {t("tp.nom")}{" "}
         <input
@@ -122,7 +116,7 @@ export default function AjoutTache({
           ))}
         </select>
       </label>
-      <p>{t("tp.aide")}</p>
+      <p>{aide}</p>
       <div className="actions">
         <button type="submit" className="btn-primaire">
           <Icone nom="check" />
@@ -134,5 +128,47 @@ export default function AjoutTache({
       </div>
       {erreur && <span role="alert">{erreur}</span>}
     </form>
+  );
+}
+
+/** Création d'une tâche personnelle de la propriété affichée (DOM-115). */
+export default function AjoutTache({
+  proprieteId,
+  onAjout,
+}: {
+  proprieteId: string;
+  onAjout: () => void;
+}) {
+  const { t } = useI18n();
+  const [ouvert, setOuvert] = useState(false);
+
+  if (!ouvert)
+    return (
+      <button type="button" className="btn-secondaire" onClick={() => setOuvert(true)}>
+        <Icone nom="plus" />
+        {t("tp.ajouter")}
+      </button>
+    );
+
+  return (
+    <FormulaireTache
+      initiale={{
+        proprieteId,
+        titre: "",
+        categorieId: "",
+        frequenceValeur: 1,
+        frequenceUnite: "mois",
+        saison: null,
+      }}
+      nomFormulaire={t("tp.titreFormulaire")}
+      aide={t("tp.aide")}
+      envoyer={(saisie) =>
+        invoke("tache_perso_creer", { saisie }).then(() => {
+          setOuvert(false);
+          onAjout();
+        })
+      }
+      onFermer={() => setOuvert(false)}
+    />
   );
 }

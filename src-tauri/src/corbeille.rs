@@ -57,6 +57,23 @@ fn portee(genre: &str) -> Vec<(&'static str, String)> {
             p.extend(suivi("SELECT id FROM occurrence WHERE propriete_id=?1"));
             p
         }
+        "tache" => {
+            let occurrences = "SELECT id FROM occurrence WHERE tache_id=?1";
+            let mut p = vec![
+                seule("tache", "id=?1"),
+                seule("tache_traduction", "tache_id=?1"),
+                seule("frequence_personnalisee", "tache_id=?1"),
+                seule("tache_masquee", "tache_id=?1"),
+                seule("occurrence", "tache_id=?1"),
+                seule("realisation", "tache_id=?1"),
+                seule(
+                    "photo",
+                    "realisation_id IN (SELECT id FROM realisation WHERE tache_id=?1)",
+                ),
+            ];
+            p.extend(suivi(occurrences));
+            p
+        }
         "composant" => {
             let mut p = vec![
                 seule("composant", "id=?1"),
@@ -93,11 +110,15 @@ fn portee(genre: &str) -> Vec<(&'static str, String)> {
 fn etiquette(genre: &str) -> &'static str {
     match genre {
         "propriete" => "SELECT nom, NULL, NULL FROM propriete WHERE id=?1",
+        // Tâche personnelle seulement : le catalogue n'a pas de propriété.
+        "tache" => {
+            "SELECT tr.titre, NULL, p.nom FROM tache t JOIN propriete p ON p.id=t.propriete_id JOIN tache_traduction tr ON tr.tache_id=t.id AND tr.langue='fr' WHERE t.id=?1"
+        }
         "composant" => {
             "SELECT c.libelle, c.type_id, p.nom FROM composant c JOIN propriete p ON p.id=c.propriete_id WHERE c.id=?1"
         }
         "intervention" => {
-            "SELECT libelle, tache_id, substr(realisee_le, 1, 10) FROM realisation WHERE id=?1"
+            "SELECT COALESCE(r.libelle, (SELECT tr.titre FROM tache_traduction tr JOIN tache t ON t.id=tr.tache_id WHERE t.id=r.tache_id AND t.propriete_id IS NOT NULL AND tr.langue='fr')), r.tache_id, substr(r.realisee_le, 1, 10) FROM realisation r WHERE r.id=?1"
         }
         "document" => "SELECT nom, NULL, NULL FROM composant_document WHERE id=?1",
         "photo" => "SELECT nom, NULL, NULL FROM intervention_photo WHERE id=?1",
@@ -206,7 +227,8 @@ pub fn lister(c: &Connection, langue: &str) -> Result<Vec<Entree>, String> {
 fn refus(e: rusqlite::Error) -> String {
     match e.sqlite_error().map(|x| x.extended_code) {
         Some(rusqlite::ffi::SQLITE_CONSTRAINT_FOREIGNKEY) => {
-            "Restaurez d'abord l'élément parent (propriété, composant ou intervention).".into()
+            "Restaurez d'abord l'élément parent (propriété, tâche, composant ou intervention)."
+                .into()
         }
         Some(rusqlite::ffi::SQLITE_CONSTRAINT_PRIMARYKEY)
         | Some(rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE) => {
@@ -218,10 +240,12 @@ fn refus(e: rusqlite::Error) -> String {
 
 /// Réinsère l'entrée en une transaction et la retire de la corbeille ; en cas de refus, rien ne change.
 pub fn restaurer(c: &Connection, id: &str) -> Result<(), String> {
-    let json: String = c
-        .query_row("SELECT contenu FROM corbeille WHERE id=?1", [id], |r| {
-            r.get(0)
-        })
+    let (genre, json): (String, String) = c
+        .query_row(
+            "SELECT genre, contenu FROM corbeille WHERE id=?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
         .optional()
         .map_err(erreur_base)?
         .ok_or("Élément introuvable dans la corbeille.")?;
@@ -234,7 +258,7 @@ pub fn restaurer(c: &Connection, id: &str) -> Result<(), String> {
     let sujet = contenu
         .lignes
         .iter()
-        .find(|(t, _)| t == "realisation")
+        .find(|(t, _)| genre == "intervention" && t == "realisation")
         .and_then(|(_, d)| {
             Some((
                 texte(d, "propriete_id")?,

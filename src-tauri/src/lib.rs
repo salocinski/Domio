@@ -276,6 +276,25 @@ fn tache_perso_creer(b: Base, saisie: tache_perso::Saisie) -> Result<String, Str
 }
 
 #[tauri::command]
+fn tache_perso_lire(b: Base, tache_id: String) -> Result<tache_perso::Saisie, String> {
+    tache_perso::lire(&*verrou(&b)?, &tache_id)
+}
+
+#[tauri::command]
+fn tache_perso_modifier(
+    b: Base,
+    tache_id: String,
+    saisie: tache_perso::Saisie,
+) -> Result<(), String> {
+    tache_perso::modifier(&*verrou(&b)?, &tache_id, &saisie)
+}
+
+#[tauri::command]
+fn tache_perso_supprimer(b: Base, tache_id: String) -> Result<(), String> {
+    tache_perso::supprimer(&*verrou(&b)?, &tache_id)
+}
+
+#[tauri::command]
 fn occurrences_lister(
     b: Base,
     propriete_id: String,
@@ -642,6 +661,9 @@ pub fn run() {
             occurrences_generer,
             categories_lister,
             tache_perso_creer,
+            tache_perso_lire,
+            tache_perso_modifier,
+            tache_perso_supprimer,
             occurrences_lister,
             occurrences_depassees,
             occurrence_reporter,

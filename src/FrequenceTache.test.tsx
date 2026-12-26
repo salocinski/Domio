@@ -72,7 +72,7 @@ it("ne parle pas de catalogue pour une tâche personnelle", async () => {
     </I18nProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Changer la fréquence de Spa" }));
-  expect(await screen.findByText(/À la création/)).toBeTruthy();
+  expect(await screen.findByText(/Fréquence de la tâche/)).toBeTruthy();
   expect(screen.queryByText(/cette propriété/)).toBeNull();
 });
 
