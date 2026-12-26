@@ -12,12 +12,13 @@ CREATE TABLE tache_masquee (
 CREATE VIEW tache_protegee AS
   SELECT p.id AS propriete_id, t.id AS tache_id
   FROM propriete p CROSS JOIN tache t JOIN categorie c ON c.id = t.categorie_id
-  WHERE c.code IN ('electricite_securite','interieur_prevention')
-     OR t.niveau = 'obligatoire' OR t.recours = 'obligatoire'
-     OR (p.type_logement = 'condo' AND EXISTS (
-           SELECT 1 FROM occurrence o LEFT JOIN composant co ON co.id = o.composant_id
-           WHERE o.propriete_id = p.id AND o.tache_id = t.id AND o.statut <> 'terminee'
-             AND COALESCE(co.responsabilite, t.responsabilite) <> 'privative'));
+  WHERE t.propriete_id IS NULL -- les tâches personnelles (DOM-115) restent toujours masquables
+    AND (c.code IN ('electricite_securite','interieur_prevention')
+      OR t.niveau = 'obligatoire' OR t.recours = 'obligatoire'
+      OR (p.type_logement = 'condo' AND EXISTS (
+            SELECT 1 FROM occurrence o LEFT JOIN composant co ON co.id = o.composant_id
+            WHERE o.propriete_id = p.id AND o.tache_id = t.id AND o.statut <> 'terminee'
+              AND COALESCE(co.responsabilite, t.responsabilite) <> 'privative')));
 
 -- Masquages à appliquer : une tâche devenue protégée (catalogue, type de logement) redevient visible.
 CREATE VIEW tache_masquee_effective AS

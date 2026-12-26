@@ -19,6 +19,8 @@ export default function FrequenceTache({ o }: { o: { tacheId: string; titre: str
   const [unite, setUnite] = useState<Frequence["unite"]>("mois");
   const [erreur, setErreur] = useState<string | null>(null);
   const nom = t("fq.ouvrir", { titre: o.titre });
+  // Une tâche personnelle (DOM-115) n'est pas au catalogue et ne vise qu'une propriété.
+  const perso = o.tacheId.startsWith("perso-");
 
   const fermer = () => {
     setReglage(null);
@@ -75,15 +77,17 @@ export default function FrequenceTache({ o }: { o: { tacheId: string; titre: str
             {t("fq.enregistrer")}
           </button>
           {reglage.personnalisee && (
-            <button onClick={() => definir(null)}>{t("fq.retablir")}</button>
+            <button onClick={() => definir(null)}>
+              {t(perso ? "tp.retablir" : "fq.retablir")}
+            </button>
           )}
           <button onClick={fermer}>{t("pl.ed.annuler")}</button>
           <small>
-            {t("fq.catalogue", {
+            {t(perso ? "tp.initiale" : "fq.catalogue", {
               valeur: String(reglage.catalogue.valeur),
               unite: t(`fq.u.${reglage.catalogue.unite}`),
             })}{" "}
-            {t("fq.portee")}
+            {!perso && t("fq.portee")}
           </small>
         </span>
       ) : (

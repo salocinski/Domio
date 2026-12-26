@@ -152,6 +152,14 @@ mod tests {
     }
 
     #[test]
+    fn une_tache_personnelle_reste_masquable() {
+        let (_d, c) = base();
+        c.execute("UPDATE tache SET propriete_id = 'q' WHERE id = 'secu'", [])
+            .unwrap();
+        masquer(&c, "q-secu").unwrap();
+    }
+
+    #[test]
     fn une_tache_devenue_protegee_redevient_visible() {
         let (_d, c) = base();
         masquer(&c, "p-libre").unwrap();
