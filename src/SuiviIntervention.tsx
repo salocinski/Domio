@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useI18n } from "./i18n";
+import { signalerSuppression } from "./Corbeille";
 
 type Suivi = {
   commentaires: { id: string; texte: string; createdAt: string }[];
@@ -60,7 +61,12 @@ export default function SuiviIntervention({
         <button
           type="button"
           className="btn-danger"
-          onClick={() => void agir(commande, { id }).then(() => setASupprimer(null))}
+          onClick={() =>
+            void agir(commande, { id }).then(() => {
+              setASupprimer(null);
+              signalerSuppression();
+            })
+          }
         >
           {t("su.confirmer")}
         </button>{" "}

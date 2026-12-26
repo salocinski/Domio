@@ -78,11 +78,15 @@ pub fn enregistrer(
         return Err("Propriété introuvable.".into());
     }
     if detail.is_none() && annee.is_none() && notes.is_none() {
-        c.execute(
-            "DELETE FROM propriete_info WHERE propriete_id=?1 AND rubrique=?2",
-            params![propriete_id, rubrique],
-        )
-        .map_err(erreur_base)?;
+        let tx = c.unchecked_transaction().map_err(erreur_base)?;
+        if crate::corbeille::garder(&tx, "info", &format!("{propriete_id}/{rubrique}"))? {
+            tx.execute(
+                "DELETE FROM propriete_info WHERE propriete_id=?1 AND rubrique=?2",
+                params![propriete_id, rubrique],
+            )
+            .map_err(erreur_base)?;
+        }
+        tx.commit().map_err(erreur_base)?;
         return Ok(());
     }
     c.execute(

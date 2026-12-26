@@ -185,13 +185,13 @@ pub fn modifier(c: &Connection, id: &str, s: &Saisie) -> Result<Propriete, Strin
 
 /// Supprime la propriété ; ses composants, échéances et réalisations partent avec (ON DELETE CASCADE).
 pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
-    let n = c
-        .execute("DELETE FROM propriete WHERE id=?1", [id])
-        .map_err(erreur_base)?;
-    if n == 0 {
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    if !crate::corbeille::garder(&tx, "propriete", id)? {
         return Err("Propriété introuvable.".into());
     }
-    Ok(())
+    tx.execute("DELETE FROM propriete WHERE id=?1", [id])
+        .map_err(erreur_base)?;
+    tx.commit().map_err(erreur_base)
 }
 
 /// Synthèse d'une propriété pour le tableau de bord consolidé (DOM-017).

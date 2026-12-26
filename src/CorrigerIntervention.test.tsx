@@ -66,7 +66,7 @@ it("ne supprime qu'après confirmation, annulable au clavier", async () => {
   expect(document.activeElement).toBe(bouton);
   expect(invoke).not.toHaveBeenCalledWith("realisation_supprimer", { id: "r1" });
   fireEvent.click(bouton);
-  fireEvent.click(screen.getByRole("button", { name: "Supprimer définitivement" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
   expect(await screen.findByText("Intervention supprimée.")).toBeTruthy();
   expect(invoke).toHaveBeenCalledWith("realisation_supprimer", { id: "r1" });
 });

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import DocumentsGarantie from "./DocumentsGarantie";
+import { signalerSuppression } from "./Corbeille";
 import Icone from "./Icone";
 import { useI18n, type Cle } from "./i18n";
 
@@ -167,6 +168,7 @@ export default function Composants({
   async function supprimer(id: string) {
     try {
       await invoke("composant_supprimer", { id });
+      signalerSuppression();
       setASupprimer(null);
       setErreur(null);
       await charger();
