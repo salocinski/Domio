@@ -189,7 +189,8 @@ const fr = {
   "hi.modifierTitre": "Modifier l'intervention : {titre} du {date}",
   "hi.supprimerTitre": "Supprimer l'intervention : {titre} du {date}",
   "hi.confirmerTitre": "Supprimer l'intervention : {titre} du {date} ?",
-  "hi.confirmerTexte": "La suppression est définitive : coûts, photos et commentaires sont retirés et la prochaine échéance est recalculée.",
+  "hi.confirmerTexte":
+    "La suppression est définitive : coûts, photos et commentaires sont retirés et la prochaine échéance est recalculée.",
   "hi.confirmer": "Supprimer définitivement",
   "hi.enregistree": "Intervention corrigée.",
   "hi.supprimee": "Intervention supprimée.",
@@ -528,7 +529,8 @@ const en: Record<Cle, string> = {
   "hi.modifierTitre": "Edit the intervention: {titre} on {date}",
   "hi.supprimerTitre": "Delete the intervention: {titre} on {date}",
   "hi.confirmerTitre": "Delete the intervention: {titre} on {date}?",
-  "hi.confirmerTexte": "Deletion is permanent: costs, photos and comments are removed and the next due date is recalculated.",
+  "hi.confirmerTexte":
+    "Deletion is permanent: costs, photos and comments are removed and the next due date is recalculated.",
   "hi.confirmer": "Delete permanently",
   "hi.enregistree": "Intervention corrected.",
   "hi.supprimee": "Intervention deleted.",
