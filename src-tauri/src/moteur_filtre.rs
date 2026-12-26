@@ -79,7 +79,7 @@ pub fn echeance_suivante(
                   WHEN 'semaine' THEN date(b.base, '+' || (t.frequence_valeur * 7) || ' days')
                   WHEN 'mois' THEN date(b.base, '+' || t.frequence_valeur || ' months')
                   ELSE date(b.base, '+' || t.frequence_valeur || ' years') END
-         FROM tache t, (SELECT COALESCE(
+         FROM tache_frequence_effective t, (SELECT COALESCE(
                  (SELECT MAX(substr(realisee_le, 1, 10)) FROM realisation WHERE propriete_id = ?1 AND tache_id = ?2),
                  (SELECT date(created_at) FROM propriete WHERE id = ?1),
                  date('now','localtime')) AS base) b

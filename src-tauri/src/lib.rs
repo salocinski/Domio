@@ -5,6 +5,7 @@ mod catalogue;
 mod composant;
 mod db;
 mod document;
+mod frequence;
 mod guide;
 mod intervention;
 mod journal;
@@ -277,6 +278,20 @@ fn occurrence_modifier_echeance(b: Base, id: String, echeance: String) -> Result
 #[tauri::command]
 fn occurrence_changer_statut(b: Base, id: String, statut: String) -> Result<(), String> {
     moteur_report::changer_statut(&*verrou(&b)?, &id, &statut)
+}
+
+#[tauri::command]
+fn tache_frequence_lire(b: Base, tache_id: String) -> Result<frequence::Reglage, String> {
+    frequence::lire(&*verrou(&b)?, &tache_id)
+}
+
+#[tauri::command]
+fn tache_frequence_definir(
+    b: Base,
+    tache_id: String,
+    frequence: Option<frequence::Frequence>,
+) -> Result<(), String> {
+    frequence::definir(&*verrou(&b)?, &tache_id, frequence.as_ref())
 }
 
 #[tauri::command]
@@ -553,6 +568,8 @@ pub fn run() {
             occurrence_reporter,
             occurrence_modifier_echeance,
             occurrence_changer_statut,
+            tache_frequence_lire,
+            tache_frequence_definir,
             regles_copropriete,
             regle_copropriete_definir
         ])

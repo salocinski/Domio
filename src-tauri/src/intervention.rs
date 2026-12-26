@@ -196,7 +196,7 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
                       WHEN 'mois' THEN date(?3, '+' || t.frequence_valeur || ' months')
                       ELSE date(?3, '+' || t.frequence_valeur || ' years') END,
                     {MAJ}, {MAJ}
-             FROM occurrence o JOIN tache t ON t.id = o.tache_id
+             FROM occurrence o JOIN tache_frequence_effective t ON t.id = o.tache_id
              WHERE o.id = ?1 AND NOT EXISTS (
                SELECT 1 FROM occurrence x WHERE x.propriete_id = o.propriete_id AND x.composant_id IS o.composant_id
                  AND x.tache_id = o.tache_id AND x.statut <> 'terminee')"
