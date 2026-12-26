@@ -10,6 +10,7 @@ import FiltresPlanificateur, {
 import EditionEcheance, { Rafraichir } from "./EditionEcheance";
 import StatutOccurrence from "./StatutOccurrence";
 import DemarrerIntervention from "./DemarrerIntervention";
+import FrequenceTache from "./FrequenceTache";
 
 type Occurrence = {
   id: string;
@@ -86,6 +87,7 @@ function Entree({ o, retard, date }: { o: Occurrence; retard: boolean; date?: Re
       <span className="tache-actions">
         <StatutOccurrence o={o} />
         <EditionEcheance o={o} />
+        <FrequenceTache o={o} />
         <DemarrerIntervention o={o} />
       </span>
     </div>
