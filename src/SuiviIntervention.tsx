@@ -37,6 +37,8 @@ export default function SuiviIntervention({
     void charger();
   }, [charger]);
 
+  const [aSupprimer, setASupprimer] = useState<string | null>(null);
+
   const agir = (commande: string, args: Record<string, unknown>) =>
     invoke(commande, args)
       .then(() => {
@@ -51,6 +53,30 @@ export default function SuiviIntervention({
     void agir("suivi_commenter", { occurrenceId, texte }).then(() => setTexte(""));
   };
 
+  const retrait = (id: string, commande: string, libelle: string) =>
+    lectureSeule ? null : aSupprimer === id ? (
+      <>
+        {" "}
+        <button
+          type="button"
+          className="btn-danger"
+          onClick={() => void agir(commande, { id }).then(() => setASupprimer(null))}
+        >
+          {t("su.confirmer")}
+        </button>{" "}
+        <button type="button" autoFocus onClick={() => setASupprimer(null)}>
+          {t("pr.annuler")}
+        </button>
+      </>
+    ) : (
+      <>
+        {" "}
+        <button type="button" aria-label={libelle} onClick={() => setASupprimer(id)}>
+          {t("pr.supprimer")}
+        </button>
+      </>
+    );
+
   return (
     <div className="panneau" role="group" aria-label={t("su.titre")}>
       <h4>{t("su.titre")}</h4>
@@ -60,6 +86,11 @@ export default function SuiviIntervention({
           <li key={k.id}>
             <time dateTime={k.createdAt}>{horodatage(k.createdAt, langue)}</time> {"· "}
             <span className="pre-ligne">{k.texte}</span>
+            {retrait(
+              k.id,
+              "suivi_commentaire_supprimer",
+              t("su.supprimerCommentaire", { date: horodatage(k.createdAt, langue) }),
+            )}
           </li>
         ))}
         {suivi.photos.map((p) => (
@@ -72,6 +103,7 @@ export default function SuiviIntervention({
             >
               {t("su.ouvrir")}
             </button>
+            {retrait(p.id, "suivi_photo_supprimer", t("su.supprimerPhoto", { nom: p.nom }))}
           </li>
         ))}
       </ul>

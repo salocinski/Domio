@@ -1,12 +1,13 @@
 //! Maintenance déjà faite, saisie hors planning (DOM-101) : une réalisation sans occurrence, avec un libellé libre
 //! et/ou une tâche du catalogue. Une tâche du catalogue recalcule l'échéance ouverte de ce sujet
 //! (dernière réalisation + fréquence, voir `moteur_filtre::echeance_suivante`).
-//! shortcut: pas de modification ni de suppression d'une réalisation saisie ; à ajouter si le besoin apparaît.
+//! Correction et suppression (DOM-118) : `modifier` et `supprimer` valent pour toute réalisation, saisie ou issue
+//! d'une intervention ; les échéances ouvertes ne sont recalculées que si la dernière réalisation du sujet change.
 //! shortcut: le recalcul vise toutes les occurrences ouvertes de la tâche dans la propriété (tous composants).
 
 use crate::composant::{erreur_base, nouvel_id};
 use crate::moteur_filtre;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 const MAJ: &str = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
@@ -43,29 +44,176 @@ fn texte(v: &Option<String>, max: usize, nom: &str) -> Result<Option<String>, St
     Ok(t.map(str::to_string))
 }
 
-/// Enregistre la réalisation ; retourne son id. Avec une tâche, l'échéance ouverte de ce sujet est recalculée.
-pub fn creer(c: &Connection, s: &Saisie) -> Result<String, String> {
+/// Date effective réelle et passée, durée et coût positifs bornés.
+fn controler(
+    c: &Connection,
+    realisee_le: &str,
+    duree_min: Option<i64>,
+    cout_cents: Option<i64>,
+) -> Result<(), String> {
     let valide: bool = c
-        .query_row("SELECT date(?1) = ?1", [&s.realisee_le], |r| r.get(0))
+        .query_row("SELECT date(?1) = ?1", [realisee_le], |r| r.get(0))
         .unwrap_or(false);
     if !valide {
         return Err("Date effective invalide (AAAA-MM-JJ attendu).".into());
     }
     let futur: bool = c
-        .query_row(
-            "SELECT ?1 > date('now','localtime')",
-            [&s.realisee_le],
-            |r| r.get(0),
-        )
+        .query_row("SELECT ?1 > date('now','localtime')", [realisee_le], |r| {
+            r.get(0)
+        })
         .map_err(erreur_base)?;
     if futur {
         return Err("La date effective ne peut pas être dans le futur.".into());
     }
-    for v in [s.duree_min, s.cout_cents].into_iter().flatten() {
+    for v in [duree_min, cout_cents].into_iter().flatten() {
         if !(0..=VALEUR_MAX).contains(&v) {
             return Err("Durée ou coût invalide (entier positif attendu).".into());
         }
     }
+    Ok(())
+}
+
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Correction {
+    pub realisee_le: String,
+    pub duree_min: Option<i64>,
+    pub cout_cents: Option<i64>,
+    pub commentaire: Option<String>,
+}
+
+/// Propriété, tâche et occurrence d'une réalisation existante.
+fn sujet(c: &Connection, id: &str) -> Result<(String, Option<String>, Option<String>), String> {
+    c.query_row(
+        "SELECT propriete_id, tache_id, occurrence_id FROM realisation WHERE id = ?1",
+        [id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )
+    .optional()
+    .map_err(erreur_base)?
+    .ok_or_else(|| "Intervention introuvable.".to_string())
+}
+
+/// (occurrence ouverte, date de départ du calcul) : dernière réalisation de ce composant ou hors planning,
+/// sinon création de la propriété.
+fn bases(
+    c: &Connection,
+    propriete_id: &str,
+    tache_id: &str,
+) -> Result<Vec<(String, String)>, String> {
+    c.prepare(
+        "SELECT o.id, COALESCE(
+                (SELECT MAX(substr(r.realisee_le, 1, 10)) FROM realisation r
+                 LEFT JOIN occurrence x ON x.id = r.occurrence_id
+                 WHERE r.propriete_id = o.propriete_id AND r.tache_id = o.tache_id
+                   AND (x.id IS NULL OR x.composant_id IS o.composant_id)),
+                (SELECT date(created_at) FROM propriete WHERE id = o.propriete_id),
+                date('now','localtime'))
+         FROM occurrence o WHERE o.propriete_id = ?1 AND o.tache_id = ?2 AND o.statut <> 'terminee'",
+    )
+    .map_err(erreur_base)?
+    .query_map([propriete_id, tache_id], |r| Ok((r.get(0)?, r.get(1)?)))
+    .map_err(erreur_base)?
+    .collect::<Result<_, _>>()
+    .map_err(erreur_base)
+}
+
+/// Recalcule les échéances ouvertes dont la date de départ diffère de `avant`.
+fn recalculer(
+    c: &Connection,
+    propriete_id: &str,
+    tache_id: &str,
+    avant: &[(String, String)],
+) -> Result<(), String> {
+    for (id, base) in bases(c, propriete_id, tache_id)? {
+        if avant.iter().any(|(i, b)| *i == id && *b == base) {
+            continue;
+        }
+        let echeance: String = c
+            .query_row(
+                "SELECT CASE t.frequence_unite
+                          WHEN 'jour' THEN date(?2, '+' || t.frequence_valeur || ' days')
+                          WHEN 'semaine' THEN date(?2, '+' || (t.frequence_valeur * 7) || ' days')
+                          WHEN 'mois' THEN date(?2, '+' || t.frequence_valeur || ' months')
+                          ELSE date(?2, '+' || t.frequence_valeur || ' years') END
+                 FROM tache_frequence_effective t WHERE t.id = ?1",
+                [tache_id, &base],
+                |r| r.get(0),
+            )
+            .map_err(erreur_base)?;
+        // Une occurrence terminée peut déjà occuper cette date (index unique) : elle prend sa date effective.
+        c.execute(
+            "UPDATE OR IGNORE occurrence SET echeance =
+                 (SELECT substr(r.realisee_le, 1, 10) FROM realisation r WHERE r.occurrence_id = occurrence.id)
+             WHERE statut = 'terminee' AND echeance = ?2
+               AND EXISTS (SELECT 1 FROM realisation r WHERE r.occurrence_id = occurrence.id)
+               AND (propriete_id, IFNULL(composant_id, ''), tache_id) =
+                   (SELECT propriete_id, IFNULL(composant_id, ''), tache_id FROM occurrence WHERE id = ?1)",
+            [&id, &echeance],
+        )
+        .map_err(erreur_base)?;
+        c.execute(
+            &format!(
+                "UPDATE OR IGNORE occurrence SET echeance = ?2, updated_at = {MAJ} WHERE id = ?1"
+            ),
+            [&id, &echeance],
+        )
+        .map_err(erreur_base)?;
+    }
+    Ok(())
+}
+
+/// Corrige une réalisation ; retourne l'id de sa propriété.
+pub fn modifier(c: &Connection, id: &str, s: &Correction) -> Result<String, String> {
+    controler(c, &s.realisee_le, s.duree_min, s.cout_cents)?;
+    let commentaire = texte(&s.commentaire, COMMENTAIRE_MAX, "Commentaire")?;
+    let (propriete_id, tache_id, _) = sujet(c, id)?;
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    let avant = match &tache_id {
+        Some(t) => bases(&tx, &propriete_id, t)?,
+        None => Vec::new(),
+    };
+    tx.execute(
+        &format!(
+            "UPDATE realisation SET realisee_le = ?2, duree_min = ?3, cout_cents = ?4, commentaire = ?5,
+                 updated_at = {MAJ} WHERE id = ?1"
+        ),
+        params![id, s.realisee_le, s.duree_min, s.cout_cents, commentaire],
+    )
+    .map_err(erreur_base)?;
+    if let Some(t) = &tache_id {
+        recalculer(&tx, &propriete_id, t, &avant)?;
+    }
+    tx.commit().map_err(erreur_base)?;
+    Ok(propriete_id)
+}
+
+/// Supprime une réalisation et, si elle vient d'une intervention, l'occurrence terminée avec ses photos et
+/// commentaires ; retourne l'id de la propriété. L'appelant complète ensuite le calendrier.
+/// shortcut: suppression définitive (fichiers des photos laissés sur disque) ; corbeille : DOM-119.
+pub fn supprimer(c: &Connection, id: &str) -> Result<String, String> {
+    let (propriete_id, tache_id, occurrence_id) = sujet(c, id)?;
+    let tx = c.unchecked_transaction().map_err(erreur_base)?;
+    let avant = match &tache_id {
+        Some(t) => bases(&tx, &propriete_id, t)?,
+        None => Vec::new(),
+    };
+    tx.execute("DELETE FROM realisation WHERE id = ?1", [id])
+        .map_err(erreur_base)?;
+    if let Some(o) = occurrence_id {
+        tx.execute("DELETE FROM occurrence WHERE id = ?1", [o])
+            .map_err(erreur_base)?;
+    }
+    if let Some(t) = &tache_id {
+        recalculer(&tx, &propriete_id, t, &avant)?;
+    }
+    tx.commit().map_err(erreur_base)?;
+    Ok(propriete_id)
+}
+
+/// Enregistre la réalisation ; retourne son id. Avec une tâche, l'échéance ouverte de ce sujet est recalculée.
+pub fn creer(c: &Connection, s: &Saisie) -> Result<String, String> {
+    controler(c, &s.realisee_le, s.duree_min, s.cout_cents)?;
     let libelle = texte(&s.libelle, LIBELLE_MAX, "Libellé")?;
     let commentaire = texte(&s.commentaire, COMMENTAIRE_MAX, "Commentaire")?;
     let tache_id = s.tache_id.as_deref().filter(|t| !t.is_empty());
@@ -304,5 +452,90 @@ mod tests {
         );
         assert_eq!(taches_proposees(&c, "p", "en").unwrap()[0].titre, "Clean");
         assert!(taches_proposees(&c, "p", "de").is_err());
+    }
+
+    fn correction(date: &str, cout: Option<i64>) -> Correction {
+        Correction {
+            realisee_le: date.into(),
+            duree_min: Some(10),
+            cout_cents: cout,
+            commentaire: Some("  corrigé  ".into()),
+        }
+    }
+
+    fn ouvertes(c: &Connection) -> Vec<String> {
+        c.prepare("SELECT echeance FROM occurrence WHERE statut <> 'terminee' ORDER BY echeance")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    }
+
+    #[test]
+    fn corriger_met_a_jour_le_bilan_et_l_echeance_seulement_si_la_date_change() {
+        let (_d, c) = base();
+        let id = creer(&c, &saisie(Some("t1"), None, "2026-03-01")).unwrap();
+        // Échéance déplacée à la main : une correction de coût ne l'écrase pas.
+        c.execute("UPDATE occurrence SET echeance = '2026-07-15'", [])
+            .unwrap();
+        modifier(&c, &id, &correction("2026-03-01", Some(2500))).unwrap();
+        assert_eq!(echeance(&c), "2026-07-15");
+        let bilan = crate::suivi::depenses(&c, "fr").unwrap();
+        assert_eq!(bilan[0].total_cents, Some(2500));
+        let commentaire: String = c
+            .query_row("SELECT commentaire FROM realisation", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(commentaire, "corrigé");
+        modifier(&c, &id, &correction("2026-02-01", None)).unwrap();
+        assert_eq!(echeance(&c), "2026-05-01");
+    }
+
+    #[test]
+    fn corrections_refusees() {
+        let (_d, c) = base();
+        let id = creer(&c, &saisie(Some("t1"), None, "2026-03-01")).unwrap();
+        for s in [
+            correction("2999-01-01", None),
+            correction("2026-02-30", None),
+            correction("2026-03-01", Some(-1)),
+            Correction {
+                commentaire: Some("x".repeat(2001)),
+                ..correction("2026-03-01", None)
+            },
+        ] {
+            assert!(modifier(&c, &id, &s).is_err(), "{s:?}");
+        }
+        assert!(modifier(&c, "absente", &correction("2026-03-01", None)).is_err());
+        assert!(supprimer(&c, "absente").is_err());
+    }
+
+    #[test]
+    fn corriger_puis_supprimer_une_intervention() {
+        let (_d, c) = base();
+        let iv = crate::intervention::demarrer(&c, "o1").unwrap();
+        crate::suivi::commenter(&c, "o1", "fait").unwrap();
+        let fin = crate::intervention::Saisie {
+            realisee_le: "2026-04-10".into(),
+            duree_min: None,
+            cout_cents: Some(100),
+            commentaire: None,
+        };
+        let id = crate::intervention::terminer(&c, &iv, &fin).unwrap();
+        assert_eq!(ouvertes(&c), ["2026-07-10"]);
+        // La nouvelle échéance tombe sur celle de l'occurrence terminée (2026-04-10) : elle suit quand même.
+        modifier(&c, &id, &correction("2026-01-10", Some(100))).unwrap();
+        assert_eq!(ouvertes(&c), ["2026-04-10"]);
+        supprimer(&c, &id).unwrap();
+        // Plus aucune réalisation : retour à l'ouverture de l'adresse + 3 mois, sans doublon.
+        moteur_filtre::generer_calendrier(&c, "p").unwrap();
+        assert_eq!(ouvertes(&c), ["2026-04-10"]);
+        assert!(crate::suivi::depenses(&c, "fr").unwrap().is_empty());
+        assert!(
+            crate::suivi::lire(&c, "o1")
+                .unwrap()
+                .commentaires
+                .is_empty()
+        );
     }
 }

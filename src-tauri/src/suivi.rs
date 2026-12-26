@@ -136,6 +136,40 @@ pub fn ajouter_photo(c: &Connection, occurrence_id: &str, source: &Path) -> Resu
     Ok(p)
 }
 
+pub fn supprimer_commentaire(c: &Connection, id: &str) -> Result<(), String> {
+    match c
+        .execute("DELETE FROM intervention_commentaire WHERE id = ?1", [id])
+        .map_err(erreur_base)?
+    {
+        0 => Err("Commentaire introuvable.".into()),
+        _ => Ok(()),
+    }
+}
+
+/// Retire la photo ; le fichier n'est effacé que si aucune autre photo ne le partage.
+pub fn supprimer_photo(c: &Connection, id: &str) -> Result<(), String> {
+    let chemin: String = c
+        .query_row(
+            "DELETE FROM intervention_photo WHERE id = ?1 RETURNING chemin",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(erreur_base)?
+        .ok_or("Photo introuvable.")?;
+    let reste: i64 = c
+        .query_row(
+            "SELECT count(*) FROM intervention_photo WHERE chemin = ?1",
+            [&chemin],
+            |r| r.get(0),
+        )
+        .map_err(erreur_base)?;
+    if reste == 0 && crate::archive::chemin_sur(&chemin) {
+        let _ = std::fs::remove_file(crate::document::dossier_donnees(c)?.join(chemin));
+    }
+    Ok(())
+}
+
 /// Chemin absolu de la photo, pour l'ouvrir avec l'application par défaut ; le chemin vient de la base.
 pub fn fichier_photo(c: &Connection, id: &str) -> Result<PathBuf, String> {
     let chemin: String = c
@@ -408,6 +442,26 @@ mod tests {
         assert!(ajouter_photo(&c, "absente", &src).is_err());
         assert!(fichier_photo(&c, "absente").is_err());
         assert_eq!(lire(&c, "o1").unwrap().photos.len(), 1);
+    }
+
+    #[test]
+    fn supprime_un_commentaire_et_une_photo_avec_son_fichier() {
+        let (d, c) = base();
+        let k = commenter(&c, "o1", "à retirer").unwrap();
+        let src = d.path().join("vue.png");
+        std::fs::write(&src, b"png").unwrap();
+        let p = ajouter_photo(&c, "o1", &src).unwrap();
+        let jumelle = ajouter_photo(&c, "o1", &src).unwrap();
+        let fichier = fichier_photo(&c, &p.id).unwrap();
+        supprimer_commentaire(&c, &k.id).unwrap();
+        supprimer_photo(&c, &p.id).unwrap();
+        assert!(fichier.is_file(), "fichier encore partagé");
+        supprimer_photo(&c, &jumelle.id).unwrap();
+        assert!(!fichier.exists());
+        let s = lire(&c, "o1").unwrap();
+        assert!(s.commentaires.is_empty() && s.photos.is_empty());
+        assert!(supprimer_commentaire(&c, &k.id).is_err());
+        assert!(supprimer_photo(&c, &p.id).is_err());
     }
 
     #[test]

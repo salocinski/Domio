@@ -151,6 +151,27 @@ fn realisation_creer(b: Base, saisie: realisation::Saisie) -> Result<String, Str
     Ok(id)
 }
 
+/// Corrige une intervention réalisée (DOM-118) ; les échéances suivent.
+#[tauri::command]
+fn realisation_modifier(
+    b: Base,
+    id: String,
+    saisie: realisation::Correction,
+) -> Result<(), String> {
+    let c = verrou(&b)?;
+    let propriete_id = realisation::modifier(&c, &id, &saisie)?;
+    moteur_filtre::generer_calendrier(&c, &propriete_id)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn realisation_supprimer(b: Base, id: String) -> Result<(), String> {
+    let c = verrou(&b)?;
+    let propriete_id = realisation::supprimer(&c, &id)?;
+    moteur_filtre::generer_calendrier(&c, &propriete_id)?;
+    Ok(())
+}
+
 #[tauri::command]
 fn realisation_taches(
     b: Base,
@@ -488,6 +509,16 @@ fn suivi_photo_ouvrir(b: Base, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn suivi_commentaire_supprimer(b: Base, id: String) -> Result<(), String> {
+    suivi::supprimer_commentaire(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
+fn suivi_photo_supprimer(b: Base, id: String) -> Result<(), String> {
+    suivi::supprimer_photo(&*verrou(&b)?, &id)
+}
+
+#[tauri::command]
 fn depenses_bilan(b: Base, langue: String) -> Result<Vec<suivi::Depense>, String> {
     suivi::depenses(&*verrou(&b)?, &langue)
 }
@@ -567,10 +598,14 @@ pub fn run() {
             suivi_commenter,
             suivi_photo_ajouter,
             suivi_photo_ouvrir,
+            suivi_commentaire_supprimer,
+            suivi_photo_supprimer,
             historique_lister,
             depenses_bilan,
             calendrier_generer,
             realisation_creer,
+            realisation_modifier,
+            realisation_supprimer,
             realisation_taches,
             intervention_demarrer,
             intervention_interrompre,
