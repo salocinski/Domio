@@ -97,7 +97,8 @@ const fr = {
   "tp.u.annee": "ans",
   "tp.saison": "Saison",
   "tp.toutesSaisons": "Toute l'année",
-  "tp.aide": "La tâche s'ajoute au planificateur de la propriété affichée. Avec une saison, la première échéance tombe dans cette saison.",
+  "tp.aide":
+    "La tâche s'ajoute au planificateur de la propriété affichée. Avec une saison, la première échéance tombe dans cette saison.",
   "pl.titre": "Planificateur",
   "pl.vues": "Vue du planificateur",
   "pl.liste": "Liste",
@@ -411,7 +412,8 @@ const en: Record<Cle, string> = {
   "tp.u.annee": "years",
   "tp.saison": "Season",
   "tp.toutesSaisons": "All year",
-  "tp.aide": "The task is added to the planner of the property shown. With a season, the first due date falls within that season.",
+  "tp.aide":
+    "The task is added to the planner of the property shown. With a season, the first due date falls within that season.",
   "pl.titre": "Planner",
   "pl.vues": "Planner view",
   "pl.liste": "List",
