@@ -45,7 +45,7 @@ fn portee(genre: &str) -> Vec<(&'static str, String)> {
                 seule("composant_document", composants),
                 seule("tache", "propriete_id=?1"),
                 seule("tache_traduction", perso),
-                seule("frequence_personnalisee", perso),
+                seule("frequence_personnalisee", "propriete_id=?1"),
                 seule("tache_masquee", "propriete_id=?1"),
                 seule("occurrence", "propriete_id=?1"),
                 seule("realisation", "propriete_id=?1"),

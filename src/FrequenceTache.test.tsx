@@ -23,7 +23,7 @@ beforeEach(() => {
   render(
     <I18nProvider>
       <Rafraichir.Provider value={rafraichir}>
-        <FrequenceTache o={{ tacheId: "t1", titre: "Nettoyer" }} />
+        <FrequenceTache o={{ id: "o1", tacheId: "t1", titre: "Nettoyer" }} />
       </Rafraichir.Provider>
     </I18nProvider>,
   );
@@ -48,7 +48,7 @@ it("préremplit avec le catalogue, refuse une valeur hors bornes puis enregistre
   fireEvent.click(bouton("Enregistrer"));
   await waitFor(() => expect(rafraichir).toHaveBeenCalled());
   expect(invoke).toHaveBeenCalledWith("tache_frequence_definir", {
-    tacheId: "t1",
+    occurrenceId: "o1",
     frequence: { valeur: 3, unite: "mois" },
   });
 });
@@ -59,7 +59,7 @@ it("revient à la fréquence du catalogue", async () => {
   fireEvent.click(bouton("Revenir au catalogue"));
   await waitFor(() => expect(rafraichir).toHaveBeenCalled());
   expect(invoke).toHaveBeenCalledWith("tache_frequence_definir", {
-    tacheId: "t1",
+    occurrenceId: "o1",
     frequence: null,
   });
 });
@@ -68,12 +68,12 @@ it("ne parle pas de catalogue pour une tâche personnelle", async () => {
   document.body.innerHTML = "";
   render(
     <I18nProvider>
-      <FrequenceTache o={{ tacheId: "perso-1", titre: "Spa" }} />
+      <FrequenceTache o={{ id: "o2", tacheId: "perso-1", titre: "Spa" }} />
     </I18nProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Changer la fréquence de Spa" }));
   expect(await screen.findByText(/À la création/)).toBeTruthy();
-  expect(screen.queryByText(/toutes vos propriétés/)).toBeNull();
+  expect(screen.queryByText(/cette propriété/)).toBeNull();
 });
 
 it("affiche l'erreur sans rafraîchir", async () => {

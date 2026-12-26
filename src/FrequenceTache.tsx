@@ -11,7 +11,11 @@ type Reglage = { catalogue: Frequence; personnalisee: Frequence | null };
  * Changer la fréquence d'une tâche du catalogue, ou revenir à celle du catalogue (DOM-116).
  * La validation de fond et le recalcul des échéances à venir restent côté Rust.
  */
-export default function FrequenceTache({ o }: { o: { tacheId: string; titre: string } }) {
+export default function FrequenceTache({
+  o,
+}: {
+  o: { id: string; tacheId: string; titre: string };
+}) {
   const { t } = useI18n();
   const rafraichir = useContext(Rafraichir);
   const [reglage, setReglage] = useState<Reglage | null>(null);
@@ -19,7 +23,7 @@ export default function FrequenceTache({ o }: { o: { tacheId: string; titre: str
   const [unite, setUnite] = useState<Frequence["unite"]>("mois");
   const [erreur, setErreur] = useState<string | null>(null);
   const nom = t("fq.ouvrir", { titre: o.titre });
-  // Une tâche personnelle (DOM-115) n'est pas au catalogue et ne vise qu'une propriété.
+  // Une tâche personnelle (DOM-115) n'est pas au catalogue.
   const perso = o.tacheId.startsWith("perso-");
 
   const fermer = () => {
@@ -27,7 +31,7 @@ export default function FrequenceTache({ o }: { o: { tacheId: string; titre: str
     setErreur(null);
   };
   const ouvrir = () =>
-    invoke<Reglage>("tache_frequence_lire", { tacheId: o.tacheId })
+    invoke<Reglage>("tache_frequence_lire", { occurrenceId: o.id })
       .then((r) => {
         const f = r.personnalisee ?? r.catalogue;
         setValeur(String(f.valeur));
@@ -37,7 +41,7 @@ export default function FrequenceTache({ o }: { o: { tacheId: string; titre: str
       })
       .catch((e) => setErreur(String(e)));
   const definir = (frequence: Frequence | null) =>
-    invoke("tache_frequence_definir", { tacheId: o.tacheId, frequence })
+    invoke("tache_frequence_definir", { occurrenceId: o.id, frequence })
       .then(() => {
         fermer();
         rafraichir();
