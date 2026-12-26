@@ -200,6 +200,7 @@ pub fn supprimer(c: &Connection, id: &str) -> Result<(), String> {
 pub struct Synthese {
     pub id: String,
     pub nom: String,
+    pub type_logement: String,
     pub composants: i64,
     /// Échéances non terminées.
     pub a_faire: i64,
@@ -216,7 +217,8 @@ pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
                (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee'
                   AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)),
                (SELECT count(*) FROM occurrence o WHERE propriete_id = p.id AND statut <> 'terminee' AND echeance < date('now')
-                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id))
+                  AND NOT EXISTS(SELECT 1 FROM tache_masquee_effective m WHERE m.propriete_id = o.propriete_id AND m.tache_id = o.tache_id)),
+               p.type_logement
              FROM propriete p ORDER BY p.nom COLLATE NOCASE, p.created_at",
         )
         .map_err(erreur_base)?;
@@ -227,6 +229,7 @@ pub fn synthese(c: &Connection) -> Result<Vec<Synthese>, String> {
             composants: r.get(2)?,
             a_faire: r.get(3)?,
             en_retard: r.get(4)?,
+            type_logement: r.get(5)?,
         })
     })
     .map_err(erreur_base)?
