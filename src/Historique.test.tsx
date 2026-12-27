@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import Historique from "./Historique";
 import { I18nProvider } from "./i18n";
@@ -57,4 +57,34 @@ it("groupe par propriété, garde date et coût, et filtre côté base", async (
     }),
   );
   await waitFor(() => expect(screen.queryByRole("heading", { name: "Maison" })).toBeNull());
+});
+
+it.each([
+  ["fr", "Exporter en PDF : Maison", "Carnet d'entretien", "Commentaires"],
+  ["en", "Export to PDF: Maison", "Maintenance log", "Comments"],
+])("imprime le carnet d'une seule propriété (%s)", async (langue, bouton, titre, colonne) => {
+  localStorage.setItem("domio.langue", langue);
+  invoke.mockImplementation((c: string) =>
+    Promise.resolve(c === "historique_lister" ? [{ ...r1, commentaire: "Filtre changé" }, r2] : []),
+  );
+  let imprime = "";
+  let nomPropose = "";
+  window.print = vi.fn(() => {
+    imprime = document.querySelector("body > .impression")?.textContent ?? "";
+    nomPropose = document.title;
+  });
+  document.title = "Domio";
+  render(
+    <I18nProvider>
+      <Historique />
+    </I18nProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: bouton }));
+  for (const attendu of [titre, colonne, "Maison", "2026-01-05", "Nettoyer", "Filtre changé"])
+    expect(imprime).toContain(attendu);
+  expect(imprime).not.toContain("Purger");
+  expect(nomPropose).toBe(`${titre} - Maison`);
+  act(() => void window.dispatchEvent(new Event("afterprint")));
+  expect(document.querySelector(".impression")).toBeNull();
+  expect(document.title).toBe("Domio");
 });

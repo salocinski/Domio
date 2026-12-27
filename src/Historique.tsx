@@ -1,5 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import CarnetImprime from "./CarnetImprime";
+import { imprimer } from "./imprimer";
 import Icone from "./Icone";
 import Depenses from "./Depenses";
 import { dollars } from "./dollars";
@@ -38,6 +41,12 @@ export default function Historique() {
   const [rev, setRev] = useState(0); // relance la lecture après un ajout, une correction ou une suppression
   const [annonce, setAnnonce] = useState("");
   const titre = useRef<HTMLHeadingElement>(null);
+  const [exportee, setExportee] = useState<string | null>(null); // propriété en cours d'impression
+  // « Enregistrer au format PDF » de la fenêtre d'impression laisse choisir la destination (DOM-108).
+  const exporter = (id: string, nom: string) => {
+    flushSync(() => setExportee(id)); // le carnet doit être dans la page avant l'impression
+    imprimer(`${t("hi.carnet")} - ${nom}`, () => setExportee(null));
+  };
   const relire = (message: string) => {
     setAnnonce(message);
     setRev((n) => n + 1);
@@ -81,7 +90,15 @@ export default function Historique() {
   const actif = proprieteId || tacheId || du || au;
 
   const groupes = new Map<string, Realisation[]>();
-  liste.forEach((r) => groupes.set(r.propriete, [...(groupes.get(r.propriete) ?? []), r]));
+  // Par identifiant : deux propriétés de même nom ne doivent pas partager un carnet.
+  liste.forEach((r) => groupes.set(r.proprieteId, [...(groupes.get(r.proprieteId) ?? []), r]));
+  const carnet = exportee ? groupes.get(exportee) : undefined;
+  const tache = taches.find((o) => o.id === tacheId);
+  const filtres = [
+    tache && `${t("hi.tache")} : ${tache.libelle}`,
+    du && `${t("hi.du")} ${du}`,
+    au && `${t("hi.au")} ${au}`,
+  ].filter((f): f is string => !!f);
 
   return (
     <section className="ecran" aria-labelledby="titre-historique">
@@ -135,9 +152,18 @@ export default function Historique() {
         </div>
       )}
       {liste.length === 0 && !erreur && <p>{t("hi.aucun")}</p>}
-      {[...groupes].map(([nom, rs]) => (
-        <section key={nom} className="groupe-historique" aria-label={nom}>
-          <h3>{nom}</h3>
+      {liste.length > 0 && <p>{t("hi.aidePdf")}</p>}
+      {[...groupes].map(([id, rs]) => (
+        <section key={id} className="groupe-historique" aria-label={rs[0].propriete}>
+          <h3>{rs[0].propriete}</h3>
+          <button
+            type="button"
+            className="btn-secondaire"
+            aria-label={t("hi.exporterTitre", { nom: rs[0].propriete })}
+            onClick={() => exporter(id, rs[0].propriete)}
+          >
+            {t("hi.exporter")}
+          </button>
           <ul>
             {rs.map((r) => (
               <li key={r.id}>
@@ -160,6 +186,9 @@ export default function Historique() {
         </section>
       ))}
       {erreur && <p role="alert">{erreur}</p>}
+      {carnet && (
+        <CarnetImprime propriete={carnet[0].propriete} lignes={carnet} filtres={filtres} />
+      )}
     </section>
   );
 }
