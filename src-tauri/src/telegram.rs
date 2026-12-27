@@ -43,7 +43,7 @@ impl Client {
         Self::avec_base(&format!("{API}/bot{jeton}"))
     }
 
-    fn avec_base(base: &str) -> Self {
+    pub(crate) fn avec_base(base: &str) -> Self {
         let agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(10)))
             .build()
@@ -74,9 +74,15 @@ impl Client {
     }
 
     pub fn mises_a_jour(&self) -> Result<Value, Erreur> {
+        self.mises_a_jour_depuis(None)
+    }
+
+    /// Avec `offset`, Telegram oublie les mises à jour antérieures (acquittement).
+    pub fn mises_a_jour_depuis(&self, offset: Option<i64>) -> Result<Value, Erreur> {
+        let suite = offset.map_or(String::new(), |o| format!("&offset={o}"));
         Self::lire(
             self.agent
-                .get(&format!("{}/getUpdates?limit=100", self.base))
+                .get(&format!("{}/getUpdates?limit=100{suite}", self.base))
                 .call(),
         )
     }

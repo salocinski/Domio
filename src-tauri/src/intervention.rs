@@ -130,6 +130,17 @@ const VALEUR_MAX: i64 = 100_000_000;
 
 /// Termine l'intervention : enregistre la réalisation indépendante et clôt l'occurrence. Retourne l'id de la réalisation.
 pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> {
+    let tx = c
+        .unchecked_transaction()
+        .map_err(|_| "Enregistrement impossible.".to_string())?;
+    let rid = terminer_dans(&tx, id, s)?;
+    tx.commit()
+        .map_err(|_| "Enregistrement de la réalisation impossible.".to_string())?;
+    Ok(rid)
+}
+
+/// `terminer` sans transaction propre : l'appelant doit en avoir ouvert une (DOM-109).
+pub(crate) fn terminer_dans(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> {
     if !date_valide(c, &s.realisee_le) {
         return Err("Date effective invalide (AAAA-MM-JJ attendu).".into());
     }
@@ -165,11 +176,8 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
         )
         .map_err(|_| "Intervention introuvable.".to_string())?;
     let rid = nouvel_id()?;
-    let tx = c
-        .unchecked_transaction()
-        .map_err(|_| "Enregistrement impossible.".to_string())?;
     let echec = |_| "Enregistrement de la réalisation impossible.".to_string();
-    tx.execute(
+    c.execute(
         &format!(
             "INSERT INTO realisation (id, propriete_id, occurrence_id, tache_id, realisee_le, duree_min,
                  cout_cents, commentaire, created_at, updated_at)
@@ -178,14 +186,14 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
         params![rid, propriete_id, occurrence_id, tache_id, s.realisee_le, s.duree_min, s.cout_cents, commentaire],
     )
     .map_err(echec)?;
-    tx.execute(
+    c.execute(
         &format!("UPDATE occurrence SET statut = 'terminee', updated_at = {MAJ} WHERE id = ?1"),
         [&occurrence_id],
     )
     .map_err(echec)?;
     // Prochaine échéance = date effective + fréquence ; ignorée si la tâche a déjà une occurrence ouverte
     // (ou une occurrence à cette date : index `occurrence_unique`).
-    tx.execute(
+    c.execute(
         &format!(
             "INSERT OR IGNORE INTO occurrence (id, propriete_id, composant_id, tache_id, echeance, created_at, updated_at)
              SELECT ?2, o.propriete_id, o.composant_id, o.tache_id,
@@ -203,9 +211,8 @@ pub fn terminer(c: &Connection, id: &str, s: &Saisie) -> Result<String, String> 
         params![occurrence_id, nouvel_id()?, s.realisee_le],
     )
     .map_err(echec)?;
-    tx.execute("DELETE FROM intervention WHERE id = ?1", [id])
+    c.execute("DELETE FROM intervention WHERE id = ?1", [id])
         .map_err(echec)?;
-    tx.commit().map_err(echec)?;
     Ok(rid)
 }
 

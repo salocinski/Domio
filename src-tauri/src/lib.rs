@@ -20,6 +20,7 @@ mod planificateur;
 mod propriete;
 mod propriete_info;
 mod realisation;
+mod reponses;
 mod sauvegarde;
 mod secrets;
 mod suivi;
@@ -93,6 +94,17 @@ async fn telegram_verifier(jeton: Option<String>, code: String) -> Result<Verifi
             bot,
             conversation_liee: liee,
         })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Applique les réponses « fait » / « reporter » reçues depuis le dernier passage (DOM-109).
+#[tauri::command]
+async fn telegram_reponses(app: tauri::AppHandle) -> Result<usize, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dossier = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        reponses::au_lancement(&dossier)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -607,6 +619,7 @@ pub fn run() {
             corbeille_vider,
             telegram_verifier,
             telegram_tester,
+            telegram_reponses,
             notification::notification_planifier,
             notification::notification_deplanifier,
             sauvegarde::sauvegarde_etat,

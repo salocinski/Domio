@@ -3,7 +3,7 @@
 //! Codes de sortie de `--notify` : 0 = envoyé ou rien à envoyer, 1 = échec (consigné au journal),
 //! 2 = argument invalide. Aucun message d'erreur réseau ni jeton n'est écrit : codes fixes seulement.
 
-use crate::{CONVERSATION, JETON, db, journal, secrets, telegram};
+use crate::{db, journal, reponses, secrets};
 use rusqlite::Connection;
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
@@ -15,6 +15,9 @@ const TACHE: &str = "Domio - Notifications";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// Lignes max. du message : Telegram refuse au-delà de 4096 caractères.
 const MAX_LIGNES: usize = 30;
+/// Longueur au-delà de laquelle on n'ajoute plus de tâche : garde la place des garanties et du mode d'emploi.
+const MAX_CARACTERES: usize = 2800;
+const AIDE_REPONSE: &str = "\n\nPour répondre, touchez /fait_… (terminée) ou /reporter_… (+7 jours). Domio lit les réponses à son prochain lancement ou envoi ; Telegram ne les garde que 24 h.";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cadence {
@@ -96,6 +99,8 @@ impl Types {
 }
 
 struct Ligne {
+    /// Début de l'identifiant d'occurrence, repris dans les commandes de réponse.
+    code: String,
     titre: String,
     echeance: String,
     obligatoire: bool,
@@ -106,7 +111,7 @@ struct Ligne {
 fn lignes(conn: &Connection, c: Cadence) -> Result<(String, Vec<Ligne>), rusqlite::Error> {
     let aujourdhui: String = conn.query_row("SELECT date('now','localtime')", [], |r| r.get(0))?;
     let mut st = conn.prepare(
-        "SELECT tt.titre, o.echeance, ta.niveau = 'obligatoire'
+        "SELECT tt.titre, o.echeance, ta.niveau = 'obligatoire', substr(o.id, 1, ?2)
          FROM occurrence o
          JOIN tache ta ON ta.id = o.tache_id
          JOIN tache_traduction tt ON tt.tache_id = ta.id AND tt.langue = 'fr'
@@ -117,13 +122,17 @@ fn lignes(conn: &Connection, c: Cadence) -> Result<(String, Vec<Ligne>), rusqlit
          ORDER BY o.echeance, tt.titre",
     )?;
     let v = st
-        .query_map([c.horizon()], |r| {
-            Ok(Ligne {
-                titre: r.get(0)?,
-                echeance: r.get(1)?,
-                obligatoire: r.get(2)?,
-            })
-        })?
+        .query_map(
+            rusqlite::params![c.horizon(), reponses::LONGUEUR_CODE as i64],
+            |r| {
+                Ok(Ligne {
+                    code: r.get(3)?,
+                    titre: r.get(0)?,
+                    echeance: r.get(1)?,
+                    obligatoire: r.get(2)?,
+                })
+            },
+        )?
         .collect::<Result<Vec<_>, _>>()?;
     Ok((aujourdhui, v))
 }
@@ -166,7 +175,12 @@ fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Opt
     let mut triees = lignes.clone();
     triees.sort_by_key(|l| section(l)); // tri stable : l'ordre par échéance est conservé
     let mut courante = None;
+    let mut affichees = 0;
     for l in triees.iter().take(MAX_LIGNES) {
+        if m.chars().count() > MAX_CARACTERES {
+            break;
+        }
+        affichees += 1;
         let s = section(l);
         if courante != Some(s) {
             courante = Some(s);
@@ -187,10 +201,12 @@ fn composer(c: Cadence, aujourdhui: &str, lignes: &[Ligne], types: Types) -> Opt
             ""
         };
         m += &format!("\n- {} : {}{retard}{prio}", l.echeance, l.titre);
+        m += &format!("\n  /fait_{0}  /reporter_{0}", l.code);
     }
-    if lignes.len() > MAX_LIGNES {
-        m += &format!("\n… et {} autres.", lignes.len() - MAX_LIGNES);
+    if lignes.len() > affichees {
+        m += &format!("\n… et {} autres.", lignes.len() - affichees);
     }
+    m += AIDE_REPONSE;
     Some(m)
 }
 
@@ -272,6 +288,13 @@ fn recapitulatif(c: Cadence, types: Types) -> Result<&'static str, &'static str>
     }
     let cle = secrets::cle_base(true).map_err(|_| "notify_cle")?;
     let conn = db::ouvrir(&chemin, &cle).map_err(|_| "notify_base")?;
+    // Les réponses d'abord, pour que le récapitulatif en tienne compte ; un échec n'empêche pas l'envoi.
+    let liaison = reponses::liaison();
+    if let Some((client, conversation)) = &liaison
+        && let Err(code) = reponses::lire(&conn, client, *conversation)
+    {
+        journal::consigner(code);
+    }
     let (aujourdhui, l) = lignes(&conn, c).map_err(|_| "notify_lecture")?;
     // Les garanties suivent le type « à venir » des préférences.
     let g = if types.a_venir {
@@ -282,16 +305,8 @@ fn recapitulatif(c: Cadence, types: Types) -> Result<&'static str, &'static str>
     let Some(texte) = avec_garanties(composer(c, &aujourdhui, &l, types), &g) else {
         return Ok("notify_rien");
     };
-    let jeton = secrets::lire(JETON)
-        .ok()
-        .flatten()
-        .ok_or("notify_non_configure")?;
-    let conversation: i64 = secrets::lire(CONVERSATION)
-        .ok()
-        .flatten()
-        .and_then(|v| v.parse().ok())
-        .ok_or("notify_non_configure")?;
-    telegram::Client::new(&jeton)
+    let (client, conversation) = liaison.ok_or("notify_non_configure")?;
+    client
         .envoyer(conversation, &texte)
         .map_err(|_| "notify_echec")?;
     marquer_alertees(&conn, &g).map_err(|_| "notify_marquage")?;
@@ -461,6 +476,7 @@ mod tests {
 
     fn ligne(titre: &str, echeance: &str, obligatoire: bool) -> Ligne {
         Ligne {
+            code: "0123abcd".into(),
             titre: titre.into(),
             echeance: echeance.into(),
             obligatoire,
@@ -636,7 +652,14 @@ mod tests {
             .map(|i| ligne(&format!("t{i}"), "2026-05-10", false))
             .collect();
         let m = composer(Cadence::Quotidienne, "2026-05-10", &l, Types::TOUS).unwrap();
-        assert!(m.ends_with("… et 5 autres."));
+        assert!(m.contains("… et 5 autres."));
+        assert!(m.contains("/fait_0123abcd  /reporter_0123abcd") && m.ends_with("24 h."));
+        // Titres longs : la liste s'arrête avant la limite de Telegram (4096).
+        let longs: Vec<Ligne> = (0..MAX_LIGNES)
+            .map(|_| ligne(&"x".repeat(200), "2026-05-10", false))
+            .collect();
+        let m = composer(Cadence::Quotidienne, "2026-05-10", &longs, Types::TOUS).unwrap();
+        assert!(m.chars().count() < 3500 && m.contains("autres."));
         assert!(m.len() < 4096);
     }
 
