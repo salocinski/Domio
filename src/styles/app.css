@@ -801,6 +801,48 @@ article {
   margin-top: var(--space-5);
 }
 
+/* Carnet d'entretien imprimable (DOM-108) : seul contenu imprimé lorsqu'il est présent. */
+.impression {
+  display: none;
+}
+
+@media print {
+  body:has(> .impression) {
+    min-height: 0;
+    background: none;
+  }
+
+  body:has(> .impression) > :not(.impression) {
+    display: none;
+  }
+
+  .impression {
+    display: block;
+  }
+
+  .impression table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .impression th,
+  .impression td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .impression .nombre {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .impression tr {
+    break-inside: avoid;
+  }
+}
+
 /* Petits écrans */
 @media (max-width: 720px) {
   .bandeau {
