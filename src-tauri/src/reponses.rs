@@ -6,7 +6,7 @@
 //! commence par `telegram` : une restauration de sauvegarde ne l'efface pas (voir `archive::TABLES`).
 
 use crate::moteur_report::reporter;
-use crate::{CONVERSATION, JETON, db, intervention, journal, secrets, telegram};
+use crate::{CONVERSATION, JETON, db, intervention, journal, realisation, secrets, telegram};
 use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde_json::Value;
 use std::path::Path;
@@ -17,26 +17,173 @@ pub const LONGUEUR_CODE: usize = 8;
 /// Un message récent d'une autre conversation privée peut être un code de liaison en cours : pas acquitté.
 const DELAI_LIAISON_S: i64 = 3600;
 
+/// Durée (minutes) et coût (centimes) saisis après « fait », tous deux facultatifs.
+#[derive(Debug, Default, PartialEq, Clone, Copy)]
+struct Valeurs {
+    duree_min: Option<i64>,
+    cout_cents: Option<i64>,
+}
+
 #[derive(Debug, PartialEq)]
 enum Action {
-    Fait,
+    /// `None` : valeurs illisibles, rien ne doit être enregistré.
+    Fait(Option<Valeurs>),
     Reporter,
+    /// Durée ou coût envoyés sans commande : à signaler plutôt qu'à perdre.
+    ValeursSeules,
+}
+
+fn chiffres(s: &str) -> Option<i64> {
+    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| s.parse().ok())
+        .flatten()
+}
+
+/// « 45min », « 1h30 », « 12€ », « 12,50 € » : l'unité est obligatoire, une seule durée et un seul coût.
+fn valeurs(texte: &str) -> Option<Valeurs> {
+    let mut jetons: Vec<String> = Vec::new();
+    for t in texte.split_whitespace() {
+        let t = t.to_lowercase();
+        match jetons.last_mut() {
+            Some(d)
+                if matches!(t.as_str(), "min" | "h" | "€" | "eur")
+                    && d.ends_with(|c: char| c.is_ascii_digit()) =>
+            {
+                d.push_str(&t)
+            }
+            _ => jetons.push(t),
+        }
+    }
+    let mut v = Valeurs::default();
+    for j in &jetons {
+        if let Some(montant) = j.strip_suffix('€').or_else(|| j.strip_suffix("eur")) {
+            let (euros, decimales) = match montant.split_once([',', '.']) {
+                Some((e, d)) if d.len() == 1 => (e, chiffres(d)? * 10),
+                Some((e, d)) if d.len() == 2 => (e, chiffres(d)?),
+                Some(_) => return None,
+                None => (montant, 0),
+            };
+            let cents = chiffres(euros)?.checked_mul(100)?.checked_add(decimales)?;
+            if v.cout_cents.replace(cents).is_some() {
+                return None;
+            }
+        } else {
+            let minutes = if let Some((h, m)) = j.split_once('h') {
+                let m = match m.strip_suffix("min").unwrap_or(m) {
+                    "" => 0,
+                    m => chiffres(m).filter(|m| *m < 60)?,
+                };
+                chiffres(h)?.checked_mul(60)?.checked_add(m)?
+            } else {
+                chiffres(j.strip_suffix("min")?)?
+            };
+            if v.duree_min.replace(minutes).is_some() {
+                return None;
+            }
+        }
+    }
+    Some(v)
 }
 
 fn commande(texte: &str) -> Option<(Action, &str)> {
     let t = texte.trim();
-    let (action, code) = if let Some(c) = t.strip_prefix("/fait_") {
-        (Action::Fait, c)
+    if !t.starts_with('/') {
+        return valeurs(t)
+            .filter(|v| *v != Valeurs::default())
+            .map(|_| (Action::ValeursSeules, ""));
+    }
+    let (mot, reste) = t.split_once(char::is_whitespace).unwrap_or((t, ""));
+    let (action, code) = if let Some(c) = mot.strip_prefix("/fait_") {
+        (Action::Fait(valeurs(reste)), c)
+    } else if reste.is_empty() {
+        (Action::Reporter, mot.strip_prefix("/reporter_")?)
     } else {
-        (Action::Reporter, t.strip_prefix("/reporter_")?)
+        return None;
     };
     let valide =
         code.len() == LONGUEUR_CODE && code.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
     valide.then_some((action, code))
 }
 
+/// « 45 min, 12,50 € », pour la confirmation.
+fn resume(v: Valeurs) -> String {
+    let duree = v.duree_min.map(|d| format!("{d} min"));
+    let cout = v
+        .cout_cents
+        .map(|c| format!("{},{:02} €", c / 100, c % 100));
+    [duree, cout]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn invalide(code: &str) -> String {
+    format!(
+        "/fait_{code} : durée ou coût invalide, rien n'a été enregistré. Exemple : /fait_{code} 45min 12,50€ (ou 1h30). / Invalid duration or cost, nothing was saved."
+    )
+}
+
+/// « /fait » renvoyé avec des valeurs après la clôture : complète la réalisation, sans en créer une seconde.
+fn completer(c: &Connection, code: &str, v: Valeurs) -> Result<String, String> {
+    let erreur = |_| "Traitement de la réponse impossible.".to_string();
+    type Existante = (String, String, Option<i64>, Option<i64>);
+    let trouvees: Vec<Existante> = c
+        .prepare(
+            "SELECT r.id, tt.titre, r.duree_min, r.cout_cents FROM occurrence o
+             JOIN realisation r ON r.occurrence_id = o.id
+             JOIN tache_traduction tt ON tt.tache_id = o.tache_id AND tt.langue = 'fr'
+             WHERE substr(o.id, 1, ?2) = ?1 AND o.statut = 'terminee'",
+        )
+        .map_err(erreur)?
+        .query_map(params![code, LONGUEUR_CODE as i64], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+        })
+        .map_err(erreur)?
+        .collect::<Result<_, _>>()
+        .map_err(erreur)?;
+    let [(id, titre, duree, cout)] = trouvees.as_slice() else {
+        return Err(format!("Tâche {code} introuvable ou déjà terminée."));
+    };
+    let differe = |ancien: &Option<i64>, nouveau: Option<i64>| {
+        ancien.zip(nouveau).is_some_and(|(a, n)| a != n)
+    };
+    if differe(duree, v.duree_min) || differe(cout, v.cout_cents) {
+        return Err(format!(
+            "« {titre} » : déjà terminée avec une autre durée ou un autre coût, rien n'a changé. Corrigez dans Domio. / Already done with other values, nothing changed. Edit it in Domio."
+        ));
+    }
+    let ajout = Valeurs {
+        duree_min: v.duree_min.filter(|_| duree.is_none()),
+        cout_cents: v.cout_cents.filter(|_| cout.is_none()),
+    };
+    if ajout == Valeurs::default() {
+        return Err(format!(
+            "« {titre} » : valeurs déjà enregistrées. / Already saved."
+        ));
+    }
+    c.execute(
+        "UPDATE realisation SET duree_min = COALESCE(duree_min, ?2), cout_cents = COALESCE(cout_cents, ?3),
+             updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?1",
+        params![id, ajout.duree_min, ajout.cout_cents],
+    )
+    .map_err(erreur)?;
+    Ok(format!("« {titre} » : ajouté {}.", resume(ajout)))
+}
+
 /// Applique l'action à l'unique occurrence ouverte (et non masquée) désignée par le code.
 fn agir(c: &Connection, action: &Action, code: &str, envoye_le: i64) -> Result<String, String> {
+    let v = match action {
+        Action::ValeursSeules => {
+            return Err("Durée ou coût reçus sans commande, rien n'a été enregistré. Envoyez par exemple /fait_… 45min 12,50€ avec le code du rappel. / Duration or cost received without a command, nothing was saved.".into());
+        }
+        Action::Fait(None) => return Err(invalide(code)),
+        Action::Fait(Some(v)) => *v,
+        Action::Reporter => Valeurs::default(),
+    };
+    // Mêmes bornes que la saisie dans l'application.
+    realisation::controler(c, "2000-01-01", v.duree_min, v.cout_cents)
+        .map_err(|_| invalide(code))?;
     let erreur = |_| "Traitement de la réponse impossible.".to_string();
     let trouvees: Vec<(String, String, String)> = c
         .prepare(
@@ -53,6 +200,9 @@ fn agir(c: &Connection, action: &Action, code: &str, envoye_le: i64) -> Result<S
         .map_err(erreur)?
         .collect::<Result<_, _>>()
         .map_err(erreur)?;
+    if trouvees.is_empty() && v != Valeurs::default() {
+        return completer(c, code, v);
+    }
     let [(id, titre, echeance)] = trouvees.as_slice() else {
         return Err(format!("Tâche {code} introuvable ou déjà terminée."));
     };
@@ -65,7 +215,7 @@ fn agir(c: &Connection, action: &Action, code: &str, envoye_le: i64) -> Result<S
         )
         .map_err(erreur)?;
     match action {
-        Action::Fait => {
+        Action::Fait(_) => {
             let existante: Option<String> = c
                 .query_row(
                     "SELECT id FROM intervention WHERE occurrence_id = ?1",
@@ -80,10 +230,18 @@ fn agir(c: &Connection, action: &Action, code: &str, envoye_le: i64) -> Result<S
             };
             let saisie = intervention::Saisie {
                 realisee_le: jour.clone(),
+                duree_min: v.duree_min,
+                cout_cents: v.cout_cents,
                 ..Default::default()
             };
             intervention::terminer_dans(c, &i, &saisie)?;
-            Ok(format!("« {titre} » : terminée le {jour}."))
+            Ok(if v == Valeurs::default() {
+                format!(
+                    "« {titre} » : terminée le {jour}. Durée ou coût / duration or cost : /fait_{code} 45min 12,50€"
+                )
+            } else {
+                format!("« {titre} » : terminée le {jour} ({}).", resume(v))
+            })
         }
         Action::Reporter => {
             // Une semaine après l'échéance, ou après la réponse si la tâche est déjà en retard.
@@ -97,6 +255,7 @@ fn agir(c: &Connection, action: &Action, code: &str, envoye_le: i64) -> Result<S
             reporter(c, id, &nouvelle)?;
             Ok(format!("« {titre} » : reportée au {nouvelle}."))
         }
+        Action::ValeursSeules => unreachable!("traité en tête de fonction"),
     }
 }
 
@@ -294,7 +453,7 @@ mod tests {
     fn commandes_reconnues_et_refusees() {
         assert_eq!(
             commande(" /fait_0123abcd "),
-            Some((Action::Fait, "0123abcd"))
+            Some((Action::Fait(Some(Valeurs::default())), "0123abcd"))
         );
         assert_eq!(
             commande("/reporter_0123abcd"),
@@ -365,9 +524,15 @@ mod tests {
     fn un_echec_ne_laisse_rien_a_moitie_et_un_code_de_liaison_reste_en_attente() {
         let (_d, c) = base();
         // Code inconnu : signalé, rien ne change.
-        let r = traiter(&c, 1, 0, &Action::Fait, "cccccccc")
-            .unwrap()
-            .unwrap();
+        let r = traiter(
+            &c,
+            1,
+            0,
+            &Action::Fait(Some(Valeurs::default())),
+            "cccccccc",
+        )
+        .unwrap()
+        .unwrap();
         assert!(!r.0);
         // Deux occurrences pour le même code : refus.
         c.execute_batch(
@@ -376,10 +541,16 @@ mod tests {
         )
         .unwrap();
         assert!(
-            !traiter(&c, 2, 0, &Action::Fait, "aaaaaaaa")
-                .unwrap()
-                .unwrap()
-                .0
+            !traiter(
+                &c,
+                2,
+                0,
+                &Action::Fait(Some(Valeurs::default())),
+                "aaaaaaaa"
+            )
+            .unwrap()
+            .unwrap()
+            .0
         );
         assert_eq!(
             un(&c, "SELECT CAST(count(*) AS TEXT) FROM realisation"),
@@ -398,5 +569,83 @@ mod tests {
         assert_eq!(lire(&c, &client, 42), Ok(0));
         rx.recv().unwrap();
         assert!(rx.recv().unwrap().contains("offset=20"));
+    }
+
+    fn v(duree_min: Option<i64>, cout_cents: Option<i64>) -> Valeurs {
+        Valeurs {
+            duree_min,
+            cout_cents,
+        }
+    }
+
+    #[test]
+    fn durees_et_couts_lus_ou_refuses() {
+        for (t, attendu) in [
+            ("", v(None, None)),
+            ("45min", v(Some(45), None)),
+            ("1h30", v(Some(90), None)),
+            ("2 H", v(Some(120), None)),
+            ("12€", v(None, Some(1200))),
+            ("12,5 €", v(None, Some(1250))),
+            ("0.05eur 45 min", v(Some(45), Some(5))),
+        ] {
+            assert_eq!(valeurs(t), Some(attendu), "{t}");
+        }
+        for t in [
+            "45",
+            "12,50",
+            "-1min",
+            "1h75",
+            "12,505€",
+            "€12",
+            "1min 2min",
+            "1€ 2€",
+            "abc",
+            "99999999999999999999€",
+        ] {
+            assert_eq!(valeurs(t), None, "{t}");
+        }
+        assert_eq!(commande("12€"), Some((Action::ValeursSeules, "")));
+        assert_eq!(commande("/reporter_0123abcd 12€"), None);
+    }
+
+    fn repondre(c: &Connection, id: i64, texte: &str) -> (bool, String) {
+        let (action, code) = commande(texte).unwrap();
+        traiter(c, id, 1_781_524_800, &action, code)
+            .unwrap()
+            .unwrap()
+    }
+
+    const SAISIE: &str = "SELECT count(*) || ' ' || ifnull(max(duree_min),'-') || ' ' || ifnull(max(cout_cents),'-') FROM realisation";
+
+    #[test]
+    fn fait_avec_valeurs_invalides_ou_hors_bornes_n_enregistre_rien() {
+        let (_d, c) = base();
+        for (id, t) in ["/fait_aaaaaaaa 45", "/fait_aaaaaaaa 100000001min", "45min"]
+            .into_iter()
+            .enumerate()
+        {
+            let (change, m) = repondre(&c, id as i64, t);
+            assert!(!change && m.contains("nothing was saved"), "{t} : {m}");
+        }
+        assert_eq!(un(&c, SAISIE), "0 - -");
+        let (change, m) = repondre(&c, 9, "/fait_aaaaaaaa 1h 12,50€");
+        assert!(change && m.contains("(60 min, 12,50 €)"), "{m}");
+        assert_eq!(un(&c, SAISIE), "1 60 1250");
+    }
+
+    #[test]
+    fn commande_touchee_puis_renvoyee_complete_sans_doublon_ni_ecrasement() {
+        let (_d, c) = base();
+        assert!(repondre(&c, 1, "/fait_aaaaaaaa").0);
+        assert!(repondre(&c, 2, "/fait_aaaaaaaa 45min").0);
+        assert_eq!(un(&c, SAISIE), "1 45 -");
+        // Valeur différente : rien n'est écrasé, même le champ encore vide.
+        let (change, m) = repondre(&c, 3, "/fait_aaaaaaaa 50min 3€");
+        assert!(!change && m.contains("nothing changed"), "{m}");
+        assert!(repondre(&c, 4, "/fait_aaaaaaaa 45min 3€").0);
+        assert!(!repondre(&c, 5, "/fait_aaaaaaaa 3€").0);
+        assert!(!repondre(&c, 6, "/fait_aaaaaaaa").0);
+        assert_eq!(un(&c, SAISIE), "1 45 300");
     }
 }
