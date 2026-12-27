@@ -16,8 +16,8 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// Lignes max. du message : Telegram refuse au-delà de 4096 caractères.
 const MAX_LIGNES: usize = 30;
 /// Longueur au-delà de laquelle on n'ajoute plus de tâche : garde la place des garanties et du mode d'emploi.
-const MAX_CARACTERES: usize = 2800;
-const AIDE_REPONSE: &str = "\n\nPour répondre, touchez /fait_… (terminée) ou /reporter_… (+7 jours). Domio lit les réponses à son prochain lancement ou envoi ; Telegram ne les garde que 24 h.";
+const MAX_CARACTERES: usize = 2500;
+const AIDE_REPONSE: &str = "\n\nPour répondre, touchez /fait_… (terminée) ou /reporter_… (+7 jours). Durée et coût facultatifs : envoyez /fait_… 45min 12,50€ (l'un, l'autre ou les deux ; 1h30 accepté), même après avoir touché la commande. / Optional duration and cost: send /fait_… 45min 12.50€, even after tapping the command. Domio lit les réponses à son prochain lancement ou envoi ; Telegram ne les garde que 24 h.";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cadence {

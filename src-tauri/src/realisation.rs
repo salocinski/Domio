@@ -45,7 +45,7 @@ fn texte(v: &Option<String>, max: usize, nom: &str) -> Result<Option<String>, St
 }
 
 /// Date effective réelle et passée, durée et coût positifs bornés.
-fn controler(
+pub(crate) fn controler(
     c: &Connection,
     realisee_le: &str,
     duree_min: Option<i64>,
