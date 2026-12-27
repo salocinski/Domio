@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { Fragment, useEffect, useState } from "react";
 import Corbeille, { AnnulerSuppression } from "./Corbeille";
 import { useI18n } from "./i18n";
@@ -14,6 +15,7 @@ import Interventions, { INTERVENTION_DEMARREE } from "./Interventions";
 import Historique from "./Historique";
 import Onboarding, { ETAPES } from "./Onboarding";
 import { lireOnboarding } from "./etatOnboarding";
+import { lirePreferences } from "./prefsNotif";
 
 const VUES = [
   "accueil",
@@ -30,6 +32,13 @@ export default function App() {
   const [vue, setVue] = useState<(typeof VUES)[number]>("accueil");
   // Une restauration remonte la vue pour relire ses données.
   const [rev, setRev] = useState(0);
+  // Réponses Telegram « fait » / « reporter » (DOM-109) : seulement avec le consentement.
+  useEffect(() => {
+    if (!lirePreferences().consentement) return;
+    invoke<number>("telegram_reponses")
+      .then((n) => n > 0 && setRev((r) => r + 1))
+      .catch(() => {}); // Hors ligne : relues au prochain lancement (consigné au journal).
+  }, []);
   // Démarrer une intervention depuis le planificateur mène à son suivi.
   useEffect(() => {
     const ouvrir = () => setVue("interventions");
